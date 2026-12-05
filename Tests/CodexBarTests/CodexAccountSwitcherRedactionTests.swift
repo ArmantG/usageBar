@@ -117,10 +117,10 @@ struct CodexAccountSwitcherRedactionTests {
     }
 
     @Test
-    func `no rendered switcher title or tooltip leaks an email when hiding personal info`() {
+    func `private switcher shows safe aliases and hides email aliases`() {
         let accounts = [
-            self.account(id: "a", email: "person@example.com", workspace: "Acme"),
-            self.account(id: "b", email: "other@example.com"),
+            self.account(id: "a", email: "person@example.com", workspace: "Acme").withCustomName("Main"),
+            self.account(id: "b", email: "other@example.com").withCustomName("other@example.com"),
         ]
         let view = CodexAccountSwitcherView(
             accounts: accounts,
@@ -129,6 +129,7 @@ struct CodexAccountSwitcherRedactionTests {
             hidePersonalInfo: true,
             onSelect: { _ in })
         view.layoutSubtreeIfNeeded()
+        #expect(view._test_buttonTitles().contains("Main"))
         for title in view._test_buttonTitles() + view._test_buttonToolTips().compactMap(\.self) {
             #expect(!title.contains("@"), "leaked: \(title)")
             #expect(!title.isEmpty)

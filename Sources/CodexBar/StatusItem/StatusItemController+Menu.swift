@@ -1058,6 +1058,7 @@ extension StatusItemController {
             accounts: display.accounts,
             selectedIndex: display.activeIndex,
             width: width,
+            hidePersonalInfo: self.settings.hidePersonalInfo,
             onSelect: { [weak self, weak menu] index -> Task<Void, Never>? in
                 guard let self, let menu, display.accounts.indices.contains(index) else { return nil }
                 let selectedAccount = display.accounts[index]
@@ -1073,6 +1074,7 @@ extension StatusItemController {
                     await ProviderInteractionContext.$current.withValue(.userInitiated) {
                         await self.store.refreshProvider(display.provider)
                     }
+                    self.store.persistWidgetSnapshot(reason: "token-account-switch")
                     guard let menu else { return }
                     self.deferSwitcherMenuRebuildIfStillVisible(menu, provider: display.provider)
                 }
@@ -1238,6 +1240,7 @@ extension StatusItemController {
                     }
                 }
             }
+            self.store.persistWidgetSnapshot(reason: "menu-open-refresh")
             let stillNeedsRetry = retryProviders.contains {
                 self.store.needsUsageRefreshRetry(for: $0)
             }

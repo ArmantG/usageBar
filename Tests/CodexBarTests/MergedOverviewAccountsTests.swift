@@ -238,6 +238,28 @@ struct MergedOverviewAccountsTests {
             #expect(tcrRows.allSatisfy { $0.accountID?.hasPrefix("tcr:") == true })
         }
     }
+
+    @Test
+    func `private overview preserves safe token aliases and hides email labels`() {
+        let defaults = InMemoryUserDefaults()
+        let config = testConfigStore(suiteName: "MergedOverviewAccountsTests-token-privacy")
+        let settings = ProviderUsageItemVisibilityTests.settings(defaults: defaults, configStore: config)
+        let store = UsageStore(
+            fetcher: UsageFetcher(),
+            browserDetection: BrowserDetection(cacheTTL: 0),
+            settings: settings,
+            startupBehavior: .testing)
+        settings.setProviderEnabled(provider: .antigravity, metadata: store.metadata(for: .antigravity), enabled: true)
+        settings.addTokenAccount(provider: .antigravity, label: "Main", token: "fixture-main")
+        settings.addTokenAccount(provider: .antigravity, label: "Secondary", token: "fixture-secondary")
+        settings.addTokenAccount(provider: .antigravity, label: "third@example.com", token: "fixture-third")
+        settings.mergedOverviewAllAccounts = true
+        settings.hidePersonalInfo = true
+
+        let rows = store.mergedOverviewRows(for: [.antigravity])
+        #expect(rows.compactMap { $0.model?.email } == ["Main", "Secondary", "Account 3"])
+        #expect(rows.allSatisfy { $0.model?.email.contains("@") == false })
+    }
 }
 
 @MainActor

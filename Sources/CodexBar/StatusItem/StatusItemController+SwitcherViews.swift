@@ -1178,6 +1178,7 @@ extension ProviderSwitcherView {
 
 final class TokenAccountSwitcherView: NSView {
     private let accounts: [ProviderTokenAccount]
+    private let hidePersonalInfo: Bool
     private let onSelect: (Int) -> Task<Void, Never>?
     private var selectedIndex: Int
     private var buttons: [NSButton] = []
@@ -1193,9 +1194,11 @@ final class TokenAccountSwitcherView: NSView {
         accounts: [ProviderTokenAccount],
         selectedIndex: Int,
         width: CGFloat,
+        hidePersonalInfo: Bool = false,
         onSelect: @escaping (Int) -> Task<Void, Never>?)
     {
         self.accounts = accounts
+        self.hidePersonalInfo = hidePersonalInfo
         self.onSelect = onSelect
         self.selectedIndex = min(max(selectedIndex, 0), max(0, accounts.count - 1))
         let useTwoRows = accounts.count > 3
@@ -1246,17 +1249,21 @@ final class TokenAccountSwitcherView: NSView {
             row.translatesAutoresizingMaskIntoConstraints = false
 
             for account in rowAccounts {
+                let title = CodexAccountSwitcherLabeling.tokenAccountLabel(
+                    displayName: account.displayName,
+                    ordinal: globalIndex + 1,
+                    hidePersonalInfo: self.hidePersonalInfo)
                 let button = PaddedToggleButton(
-                    title: account.displayName,
+                    title: title,
                     target: self,
                     action: #selector(self.handleSelect))
                 button.tag = globalIndex
-                button.toolTip = account.displayName
+                button.toolTip = title
                 button.isBordered = false
                 button.setButtonType(.toggle)
                 button.controlSize = .small
                 button.font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-                button.cell?.lineBreakMode = account.displayName.contains("@") ? .byTruncatingMiddle : .byTruncatingTail
+                button.cell?.lineBreakMode = title.contains("@") ? .byTruncatingMiddle : .byTruncatingTail
                 button.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
                 button.wantsLayer = true
                 button.layer?.cornerRadius = 6

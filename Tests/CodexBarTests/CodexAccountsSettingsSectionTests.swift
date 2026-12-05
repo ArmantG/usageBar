@@ -7,7 +7,7 @@ import Testing
 @Suite(CodexCredentialFixtures())
 struct CodexAccountsSettingsSectionTests {
     @Test
-    func `renaming persists presentation without changing auth or exposing names in private mode`() throws {
+    func `renaming persists a private mode alias without changing auth`() throws {
         let settings = Self.makeSettingsStore(suite: "CodexAccountsSettingsSectionTests-rename")
         settings._test_liveSystemCodexAccount = ObservedSystemCodexAccount(
             email: "user@example.com",
@@ -38,8 +38,7 @@ struct CodexAccountsSettingsSectionTests {
         #expect(renamed.selectionSource == account.selectionSource)
         #expect(renamed.authFingerprint == account.authFingerprint)
         #expect(settings.codexVisibleAccountProjectionForMenuDisplay?.visibleAccounts.first?.customName == "School")
-        #expect(CodexAccountSwitcherLabeling.label(for: renamed, ordinal: 1, hidePersonalInfo: true)
-            .contains("School") == false)
+        #expect(CodexAccountSwitcherLabeling.label(for: renamed, ordinal: 1, hidePersonalInfo: true) == "School")
         #expect(store.codexAccountMenuCardModel(for: renamed, accountSnapshot: nil)?.providerName == "School")
         store.lastSourceLabels[.codex] = "pat"
         #expect(store.menuCardModel(for: .codex).providerName == "Codex")
@@ -51,8 +50,14 @@ struct CodexAccountsSettingsSectionTests {
         settings.hidePersonalInfo = true
         let pane = ProvidersPane(settings: settings, store: store)
         let privateState = try #require(pane._test_codexAccountsSectionState())
-        #expect(!privateState.systemDisplayName.contains("School"))
+        #expect(privateState.systemDisplayName == "School")
         #expect(store.codexAccountMenuCardModel(for: renamed, accountSnapshot: nil)?.providerName == "Codex")
+        settings.renameCodexAccount(renamed, to: "user@example.com")
+        let emailNamed = try #require(settings.codexVisibleAccounts.first)
+        #expect(CodexAccountSwitcherLabeling.label(for: emailNamed, ordinal: 1, hidePersonalInfo: true) == "Account 1")
+        let emailPrivateState = try #require(pane._test_codexAccountsSectionState())
+        #expect(emailPrivateState.systemDisplayName == "Account 1")
+        #expect(!emailPrivateState.systemDisplayName.contains("@"))
         settings.renameCodexAccount(renamed, to: " ")
         #expect(settings.codexAccountNames.isEmpty)
         #expect(settings.codexVisibleAccounts.first?.displayName == account.displayName)

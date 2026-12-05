@@ -30,11 +30,34 @@ enum CodexAccountSwitcherLabeling {
 
     static func label(for account: CodexVisibleAccount, ordinal: Int?, hidePersonalInfo: Bool) -> String {
         guard hidePersonalInfo else { return account.menuDisplayName }
+        if let alias = self.privateCustomName(for: account) {
+            return alias
+        }
         let number = self.accountLabel(ordinal: ordinal)
         guard let workspace = PersonalInfoRedactor.redactEmails(in: account.menuWorkspaceLabel, isEnabled: true),
               !workspace.isEmpty, !workspace.contains("@")
         else { return number }
         // A number on every private label also prevents collisions with user-supplied workspace names.
         return "\(number) · \(workspace)"
+    }
+
+    static func tokenAccountLabel(
+        displayName: String,
+        ordinal: Int,
+        hidePersonalInfo: Bool) -> String
+    {
+        guard hidePersonalInfo else { return displayName }
+        let alias = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !alias.isEmpty, !alias.contains("@") else {
+            return self.accountLabel(ordinal: ordinal)
+        }
+        return alias
+    }
+
+    private static func privateCustomName(for account: CodexVisibleAccount) -> String? {
+        guard account.customName != nil else { return nil }
+        let alias = account.menuDisplayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !alias.isEmpty, !alias.contains("@") else { return nil }
+        return alias
     }
 }

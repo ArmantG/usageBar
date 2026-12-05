@@ -95,13 +95,20 @@ extension UsageStore {
         let accounts = self.settings.tokenAccounts(for: provider)
         guard accounts.count > 1, self.settings.effectiveSelectedTokenAccount(for: provider) != nil else { return [] }
         let cached = self.validTokenAccountSnapshots(provider: provider, accounts: accounts)
-        return accounts.map { account in
+        return accounts.enumerated().map { index, account in
             let record = cached.first { $0.id == account.id } ?? TokenAccountUsageSnapshot(
                 account: account, snapshot: nil, error: nil, sourceLabel: nil, cacheKey: "")
+            var model = self.tokenAccountMenuCardModel(for: provider, accountSnapshot: record)
+            if self.settings.hidePersonalInfo {
+                model?.email = CodexAccountSwitcherLabeling.tokenAccountLabel(
+                    displayName: account.displayName,
+                    ordinal: index + 1,
+                    hidePersonalInfo: true)
+            }
             return MergedOverviewRow(
                 provider: provider.instanceID,
                 accountID: account.id.uuidString,
-                model: self.tokenAccountMenuCardModel(for: provider, accountSnapshot: record))
+                model: model)
         }
     }
 }

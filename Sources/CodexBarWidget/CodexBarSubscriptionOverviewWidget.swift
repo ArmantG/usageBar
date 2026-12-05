@@ -239,7 +239,12 @@ struct SubscriptionOverviewTile: View {
                         isLow: QuotaSeverity.isLow(remaining: remaining),
                         height: 3)
                     if showsReset, let date = lane.resetsAt, date > self.entry.date {
-                        WidgetDateText.reset(date).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                        WidgetDateText.offset(date)
+                            .font(.caption2)
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .layoutPriority(1)
                     }
                 }
             }
