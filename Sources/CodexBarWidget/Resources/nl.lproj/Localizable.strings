@@ -54,13 +54,6 @@
 "Claude and GPT" = "Claude en GPT";
 "Code 7-day" = "Codeer 7-daags Quotum";
 "Code review" = "Codebeoordeling";
-"CodexBar Account Usage" = "CodexBar-accountgebruik";
-"CodexBar Burn Down" = "CodexBar Quotum afbranden";
-"CodexBar Burn Down (Combined)" = "CodexBar Quotum afbranden (gecombineerd)";
-"CodexBar History" = "CodexBar-geschiedenis";
-"CodexBar Metric" = "CodexBar Metriek";
-"CodexBar Switcher" = "CodexBar-schakelaar";
-"CodexBar Usage" = "CodexBar-gebruik";
 "Compact widget for credits or cost." = "Compacte widget voor Kredieten of kosten.";
 "Core 5h" = "Kern 5 uur";
 "Core 7-day" = "Kern 7-daagse Quotum";
@@ -76,8 +69,8 @@
 "Daily usage" = "Dagelijks gebruik";
 "Deployment" = "Inzet";
 "Edit predictions" = "Voorspellingen bewerken";
-"Enable a provider in CodexBar → Settings → Providers." = "Schakel een provider in via CodexBar → Instellingen → Providers.";
-"Enable account widgets in CodexBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Schakel accountwidgets in CodexBar → Instellingen → Menu → Widgets in. Bewerk vervolgens deze widget om een ​​account te kiezen.";
+"Enable a provider in UsageBar → Settings → Providers." = "Schakel een provider in via UsageBar → Instellingen → Providers.";
+"Enable account widgets in UsageBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Schakel accountwidgets in UsageBar → Instellingen → Menu → Widgets in. Bewerk vervolgens deze widget om een ​​account te kiezen.";
 "Extra usage" = "Extra gebruik";
 "Extra usage balance" = "Extra gebruikssaldo";
 "Five-hour quota" = "Vijf uur Quotum";
@@ -102,8 +95,8 @@
 "No data" = "Geen gegevens";
 "Not reported by %@" = "Niet gerapporteerd door %@";
 "On-demand" = "On-demand gebruik";
-"Open CodexBar" = "Open CodexBar";
-"Open CodexBar to refresh, or edit this widget to choose another account." = "Open CodexBar om te vernieuwen of bewerk deze widget om een ander account te kiezen.";
+"Open UsageBar" = "Open UsageBar";
+"Open UsageBar to refresh, or edit this widget to choose another account." = "Open UsageBar om te vernieuwen of bewerk deze widget om een ander account te kiezen.";
 "Overage" = "Meerverbruik";
 "Peak %@" = "Piek %@";
 "Personal" = "Persoonlijk";
@@ -124,6 +117,7 @@
 "Ran out" = "Quotum is uitgeput";
 "Rate limit" = "Verzoeksnelheidslimiet";
 "Refill" = "Bijvullen";
+"Remaining allowances for up to four saved subscriptions." = "Resterende quota voor maximaal vier opgeslagen abonnementen.";
 "Remaining budget compared with an ideal steady burn rate." = "Resterend budget vergeleken met een ideale stabiele brandsnelheid.";
 "Requests" = "Verzoeken";
 "Reset: %@" = "Resetten: %@";
@@ -149,6 +143,7 @@
 "Shared pool" = "Gedeeld quotum";
 "Sonnet" = "Sonnet";
 "Spend" = "Uitgaven";
+"Stale" = "Verouderd";
 "Standard" = "Standaard";
 "Status" = "Status";
 "Subscription" = "Abonnement";
@@ -164,6 +159,7 @@
 "Tokens" = "tokens";
 "Total" = "Totaal";
 "Two quota burn-down charts in one tile." = "Twee Quotum burn-down charts in één tegel.";
+"Unavailable" = "Niet beschikbaar";
 "Unavailable account" = "Account: Niet beschikbaar";
 "Usage" = "Gebruik";
 "Usage history chart with recent totals." = "Gebruiksgeschiedenisgrafiek met recente totalen.";
@@ -171,6 +167,14 @@
 "Usage limits and reset countdowns for one saved account." = "Gebruikslimieten en reset-countdowns voor één opgeslagen account.";
 "Usage widget with a provider switcher." = "Gebruikswidget met een providerwisselaar.";
 "Usage window" = "Gebruiksvenster";
+"UsageBar Account Usage" = "UsageBar-accountgebruik";
+"UsageBar Burn Down" = "UsageBar Quotum afbranden";
+"UsageBar Burn Down (Combined)" = "UsageBar Quotum afbranden (gecombineerd)";
+"UsageBar History" = "UsageBar-geschiedenis";
+"UsageBar Metric" = "UsageBar Metriek";
+"UsageBar Subscription Overview" = "UsageBar-abonnementsoverzicht";
+"UsageBar Switcher" = "UsageBar-schakelaar";
+"UsageBar Usage" = "UsageBar-gebruik";
 "Voices" = "Stemmen";
 "Weekly" = "Wekelijks";
 "Weekly (7-day)" = "Wekelijks (7 dagen)";

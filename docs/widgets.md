@@ -29,7 +29,7 @@ read_when:
 - If no snapshot is available, widgets fall back to preview/empty data.
 - Provider-pinned widgets (Usage, History, Metric) retain their configured provider. If it is absent from a nonempty snapshot's `enabledProviders`, the empty state names it as unavailable and points at Edit Widget. That list records enabled, available, widget-capable providers; missing credentials can therefore produce this state too. With no available providers or no saved snapshot, widgets point at provider setup in Settings. Enabled providers awaiting a measurement show **No data**. The Switcher has no provider editor, so its recovery always points at app settings. Burn Down uses the same **No data** label in its own empty-state layout; account widgets keep their own setup guidance.
 
-Persistence must finish before requesting a timeline reload. Failed attempts retain the reload request but clear suppression state so the next publication retries. The first publication in each app process is never suppressed, including after an upgrade. Only successful writes establish a baseline; removed files or changed file contents force another attempt. Duplicate checks retain only two hashes and use bounded file reads. Tests opt in with an in-memory save override or test-owned snapshot URL; neither reloads WidgetKit. Use the helper's explicit test-mode decision and per-store reload callback to verify ordering without changing process-wide isolation or calling WidgetKit.
+Persistence must succeed before requesting a timeline reload. Failed attempts clear suppression state so the next publication retries. The first publication in each app process is never suppressed, including after an upgrade. Only successful writes establish a baseline, and removed files or changed file contents force another attempt. Duplicate checks retain only two hashes and use bounded file reads. Tests use an in-memory save override or a test-owned snapshot path and reload callback.
 
 ## Extension
 - `Sources/CodexBarWidget` contains timeline + views.
@@ -38,24 +38,25 @@ Persistence must finish before requesting a timeline reload. Failed attempts ret
 - Keep data shape in sync with `WidgetSnapshot` in the main app.
 
 ## Widget types
-- **CodexBar Switcher** (`CodexBarSwitcherWidget`): static provider switcher widget, small/medium/large.
-- **CodexBar Usage** (`CodexBarUsageWidget`): configurable provider usage widget, small/medium/large.
-- **CodexBar Account Usage** (`CodexBarAccountUsageWidget`): pins one saved account’s quota windows, small/medium/large.
-- **CodexBar Accounts** (`CodexBarAccountsWidget`): quota-only overview for one provider, medium/large.
-- **CodexBar History** (`CodexBarHistoryWidget`): configurable usage-history chart, medium/large.
-- **CodexBar Metric** (`CodexBarCompactWidget`): credits/today-cost/Cost widget, small only. **Cost** follows the app's [reporting period](cost-reporting-periods.md), including month-to-date and all available history; the period label travels with the snapshot.
-- **CodexBar Burn Down** (`CodexBarBurnDownWidget`): configurable quota burn-down chart, medium only.
-- **CodexBar Burn Down (Combined)** (`CodexBarCombinedBurnDownWidget`): two quota burn-down charts, medium only.
+- **UsageBar Switcher** (`CodexBarSwitcherWidget`): static provider switcher widget, small/medium/large.
+- **UsageBar Usage** (`CodexBarUsageWidget`): configurable provider usage widget, small/medium/large.
+- **UsageBar Account Usage** (`CodexBarAccountUsageWidget`): pins one saved account’s quota windows, small/medium/large.
+- **UsageBar Accounts** (`CodexBarAccountsWidget`): quota-only overview for one provider, medium/large.
+- **UsageBar Subscription Overview** (`CodexBarSubscriptionOverviewWidget`): up to four pinned subscriptions across providers, medium/large.
+- **UsageBar History** (`CodexBarHistoryWidget`): configurable usage-history chart, medium/large.
+- **UsageBar Metric** (`CodexBarCompactWidget`): credits/today-cost/Cost widget, small only. **Cost** follows the app's [reporting period](cost-reporting-periods.md), including month-to-date and all available history; the period label travels with the snapshot.
+- **UsageBar Burn Down** (`CodexBarBurnDownWidget`): configurable quota burn-down chart, medium only.
+- **UsageBar Burn Down (Combined)** (`CodexBarCombinedBurnDownWidget`): two quota burn-down charts, medium only.
 
-Switcher widgets share one remembered provider selection, so switching one updates all Switcher widgets. To keep Claude and Codex visible side by side, add two **CodexBar Usage** widgets and configure each widget's **Provider** separately. Usage widgets read their own configured provider instead of the shared Switcher selection.
+Switcher widgets share one remembered provider selection, so switching one updates all Switcher widgets. To keep Claude and Codex visible side by side, add two **UsageBar Usage** widgets and configure each widget's **Provider** separately. Usage widgets read their own configured provider instead of the shared Switcher selection.
 
 Switching providers saves the selection before requesting a reload of the Switcher kind. Other widget kinds keep their own provider selections and timelines; paging the Switcher does not request a reload for them.
 
 ## Account selection
 
-Enable **Settings → Menu → Widgets → Keep accounts updated for widgets**, add **CodexBar Account Usage**, and choose **Provider** and **Account**. Each widget pins its own account with the usual Usage sizes, bars, and reset countdowns. Without an account it shows setup instructions, never the current account implicitly. Regular **CodexBar Usage** follows its configured provider.
+Enable **Settings → Menu → Widgets → Keep accounts updated for widgets**, add **UsageBar Account Usage**, and choose **Provider** and **Account**. Each widget pins its own account with the usual Usage sizes, bars, and reset countdowns. Without an account it shows setup instructions, never the current account implicitly. Regular **UsageBar Usage** follows its configured provider.
 
-The opt-in refreshes saved token accounts and visible Codex accounts independently of menu layout, bounded to six accounts. Claude-swap owns its polling and remains selectable with one slot. Slot labels and opaque ownership fingerprints prevent replacements from inheriting pins without persisting the adapter's personal identity fields. **Hide personal info** replaces other account labels with ordinals without changing pin identities.
+The opt-in refreshes saved token accounts and visible Codex accounts independently of menu layout, bounded to six accounts. Claude-swap owns its polling and remains selectable with one slot. Slot labels and opaque ownership fingerprints prevent replacements from inheriting pins without persisting the adapter's personal identity fields. **Hide personal info** replaces email labels with ordinals without changing pin identities. Explicit Codex aliases and Antigravity labels without email addresses remain visible in widgets. Use a label such as Main or Secondary if you keep personal details hidden.
 
 Saved-token pins combine the source UUID with a verified returned owner and any explicit usage scope. Claude OAuth requests the account profile with the same token only when account widgets are enabled. A profile failure keeps the last verified quota at its original age while the credential scope matches; labels never establish ownership. The general usage identity stays unchanged for Cloud Sync and hook throttling. A private app cache stores the verified opaque pin, a one-way credential-scope guard, and quota-only data for offline restarts; it stores no account labels or credentials and is separate from the shared widget JSON. Opt-out, removal, authentication failure, and credential replacement retire the corresponding cached data.
 
@@ -63,11 +64,17 @@ Codex pins combine managed account UUIDs with verified owners or normalized sour
 
 Selected accounts never fall back to another account or provider. Transient failures retain that account's last-good quota at its original age; authentication failures and owner changes cannot borrow prior data. Disabling account refresh removes choices and data from the shared snapshot while provider-only widgets keep working.
 
+Antigravity saved-account monitoring verifies the Google user ID with the effective access token. **Auto**
+uses an isolated saved-account CLI report when available, then tries saved-account OAuth. **OAuth**
+fetches directly from Google. The explicit ambient **CLI** source does not fan out saved accounts.
+Sources may report different quota windows. A measured Claude/GPT window can publish when Gemini or
+a five-hour window is unavailable.
+
 Account snapshots contain quota windows only: provider-level cost, credits, and history may have different owners. Usage, History, Metric, Switcher, and Burn Down remain provider-only.
 
 ### Multi-account overview
 
-Enable **Keep accounts updated for widgets**, add **CodexBar Accounts**, and choose its **Provider**.
+Enable **Keep accounts updated for widgets**, add **UsageBar Accounts**, and choose its **Provider**.
 Medium shows up to four account rows; large supports up to eight. Published accounts are sorted by their
 most constrained general quota's remaining percentage, lowest first, using the same quota selection as
 Account Usage. Ties keep snapshot order, and unavailable accounts follow measured accounts. The
@@ -85,6 +92,16 @@ The overview uses current snapshot labels, including **Hide personal info** ordi
 existing account ownership and refresh opt-in rules. It has no paging, combined history, credits, or costs.
 Existing single-account pins and provider widgets keep their configurations. Older snapshots without
 the optional `accountOverflowCounts` field remain readable and cannot report accounts outside their saved set.
+
+### Cross-provider subscription overview
+
+With **Keep accounts updated for widgets** enabled, add **UsageBar Subscription Overview** and select
+up to four saved accounts in the order you want them displayed. The large widget shows up to four quota
+lanes per account with available reset times. The medium widget displays each account's most constrained
+general allowance and counts the other lanes. Both show remaining percentages and measurement age,
+with a stale label after a failed refresh. Removed or ambiguous pins display as unavailable.
+
+See [subscription monitoring](subscription-monitoring.md) for an isolated build and live verification.
 
 ### Upgrade and rollback compatibility
 

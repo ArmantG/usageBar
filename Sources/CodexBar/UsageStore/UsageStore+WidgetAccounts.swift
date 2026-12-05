@@ -14,7 +14,7 @@ extension UsageStore {
                 count = self.claudeSwapAccountSnapshots.count
             } else if provider == .codex {
                 // Provider-specific by design: Codex publishes the reconciled visible account inventory.
-                count = self.settings.codexVisibleAccountProjectionForMenuDisplay?.visibleAccounts.count ?? 0
+                count = self.widgetCodexAccountProjection.visibleAccounts.count
             } else if self.settings.effectiveSelectedTokenAccount(for: provider) != nil {
                 count = self.settings.tokenAccounts(for: provider).count
             } else {
@@ -66,12 +66,13 @@ extension UsageStore {
         // Provider-specific by design: Codex accounts come from its reconciled managed/profile projection.
         if provider == .codex {
             // Use the reconciled visible projection to drop removed accounts and retain unavailable ones.
-            let projection = self.settings.codexVisibleAccountProjectionForMenuDisplay
+            let projection = self.widgetCodexAccountProjection
             let accounts = self.limitedCodexVisibleAccounts(
-                projection?.visibleAccounts ?? [],
+                projection.visibleAccounts,
                 snapshots: self.codexAccountSnapshots,
-                activeVisibleAccountID: projection?.activeVisibleAccountID)
-            return accounts.enumerated().compactMap { index, account in
+                activeVisibleAccountID: projection.activeVisibleAccountID)
+            let ordinals = CodexAccountSwitcherLabeling.ordinals(for: projection.visibleAccounts)
+            return accounts.compactMap { account in
                 guard let id = Self.widgetCodexAccountID(account) else { return nil }
                 let matches = self.codexAccountSnapshots.filter {
                     Self.widgetCodexAccountID($0.account) == id &&
@@ -81,9 +82,13 @@ extension UsageStore {
                 return self.widgetAccountEntry(
                     provider: provider,
                     id: id,
-                    label: self.settings.hidePersonalInfo ? "Account \(index + 1)" : account.menuDisplayName,
+                    label: self.widgetAccountLabel(
+                        displayName: account.menuDisplayName,
+                        alias: account.customName == nil ? nil : account.menuDisplayName,
+                        ordinal: ordinals[account.id] ?? 1),
                     snapshot: snapshot,
-                    now: now)
+                    now: now,
+                    refreshFailed: matches.count == 1 && matches.first?.error != nil ? true : nil)
             }
         }
         guard self.settings.effectiveSelectedTokenAccount(for: provider) != nil else {
@@ -104,19 +109,26 @@ extension UsageStore {
                 guard matches.count <= 1 else { return nil }
                 let current = matches.first
                 let record: WidgetVerifiedTokenSnapshot
+                var refreshFailed = current?.error != nil
                 if let snapshot = current?.snapshot,
                    let id = Self.widgetTokenAccountID(provider: provider, account: account, snapshot: snapshot)
                 {
-                    record = WidgetVerifiedTokenSnapshot(
-                        credentialScope: scope,
-                        widgetID: id,
-                        usage: self.widgetAccountQuota(provider: provider, snapshot: snapshot, now: now))
+                    let usage = self.widgetAccountQuota(provider: provider, snapshot: snapshot, now: now)
+                    if provider == .antigravity, usage.usageRows?.contains(where: { $0.percentLeft != nil }) != true,
+                       let prior = previous[account.id], prior.credentialScope == scope, prior.widgetID == id
+                    {
+                        record = prior
+                        refreshFailed = true
+                    } else {
+                        record = WidgetVerifiedTokenSnapshot(credentialScope: scope, widgetID: id, usage: usage)
+                    }
                 } else if let prior = previous[account.id], prior.credentialScope == scope,
                           prior.usage.provider == provider.instanceID,
                           Self.canRetainWidgetSnapshot(after: current)
                 {
                     // Keep the last verified quota at its original age only while the exact credential scope remains.
                     record = prior
+                    refreshFailed = true
                 } else {
                     return nil
                 }
@@ -124,11 +136,26 @@ extension UsageStore {
                 return WidgetSnapshot.AccountEntry(
                     id: record.widgetID,
                     provider: provider.instanceID,
-                    label: self.settings.hidePersonalInfo ? "Account \(index + 1)" : account.displayName,
-                    usage: record.usage)
+                    label: self.widgetAccountLabel(
+                        displayName: account.displayName,
+                        alias: provider == .antigravity ? account.displayName : nil,
+                        ordinal: index + 1),
+                    usage: record.usage,
+                    refreshFailed: refreshFailed ? true : nil)
             }
         self.widgetVerifiedTokenSnapshots[provider] = verified
         return entries
+    }
+
+    private func widgetAccountLabel(displayName: String, alias: String?, ordinal: Int) -> String {
+        guard self.settings.hidePersonalInfo else { return displayName }
+        if let alias, !alias.isEmpty, !alias.contains("@") { return alias }
+        return "Account \(ordinal)"
+    }
+
+    private var widgetCodexAccountProjection: CodexVisibleAccountProjection {
+        // Renewal for another provider can invalidate the cached menu projection before widget publication.
+        self.settings.codexVisibleAccountProjectionForMenuDisplay ?? self.settings.codexVisibleAccountProjection
     }
 
     private static func canRetainWidgetSnapshot(
@@ -243,10 +270,12 @@ extension UsageStore {
         id: String,
         label: String,
         snapshot: UsageSnapshot?,
-        now: Date) -> WidgetSnapshot.AccountEntry
+        now: Date,
+        refreshFailed: Bool? = nil) -> WidgetSnapshot.AccountEntry
     {
         let usage = snapshot.map { self.widgetAccountQuota(provider: provider, snapshot: $0, now: now) }
-        return WidgetSnapshot.AccountEntry(id: id, provider: provider.instanceID, label: label, usage: usage)
+        return WidgetSnapshot.AccountEntry(
+            id: id, provider: provider.instanceID, label: label, usage: usage, refreshFailed: refreshFailed)
     }
 
     private func widgetAccountQuota(
@@ -255,13 +284,15 @@ extension UsageStore {
         now: Date) -> WidgetSnapshot.ProviderEntry
     {
         // Only account-owned quotas cross this boundary. Provider-level scans and dashboard extras have other owners.
-        WidgetSnapshot.ProviderEntry(
+        let accountRows = provider == .antigravity
+            ? Self.antigravityWidgetRows(snapshot: snapshot, includesIdleFamilies: true) : nil
+        return WidgetSnapshot.ProviderEntry(
             provider: provider,
             updatedAt: snapshot.updatedAt,
             primary: snapshot.primary,
             secondary: snapshot.secondary,
             tertiary: snapshot.tertiary,
-            usageRows: self.widgetUsageRows(provider: provider, snapshot: snapshot, now: now),
+            usageRows: accountRows ?? self.widgetUsageRows(provider: provider, snapshot: snapshot, now: now),
             creditsRemaining: nil,
             codeReviewRemainingPercent: nil,
             tokenUsage: nil,

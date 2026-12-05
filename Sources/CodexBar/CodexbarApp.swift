@@ -130,7 +130,7 @@ struct CodexBarApp: App {
         }
         .commands {
             CommandGroup(replacing: .appInfo) {
-                Button(L("About CodexBar")) {
+                Button(L("About UsageBar")) {
                     self.appDelegate.openSettings(pane: .about)
                 }
             }
@@ -141,8 +141,8 @@ struct CodexBarApp: App {
                 .keyboardShortcut(",", modifiers: .command)
             }
             CommandGroup(replacing: .help) {
-                Button(L("CodexBar Help")) {
-                    guard let url = URL(string: "https://github.com/steipete/CodexBar/blob/main/README.md")
+                Button(L("UsageBar Help")) {
+                    guard let url = URL(string: "https://github.com/ArmantG/usageBar")
                     else { return }
                     NSWorkspace.shared.open(url)
                 }
@@ -492,6 +492,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         WidgetExtensionRecovery.launch(reload: UsageStore.reloadWidgetTimelines)
         self.dockIconController.start()
         self.memoryPressureMonitor.start()
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(self.refreshAfterWake), name: NSWorkspace.didWakeNotification, object: nil)
         Task { await OpenAIDashboardWebsiteDataStore.clearNetworkCaches() }
         #if DEBUG
         self.installDebugMemoryPressureObserverIfNeeded()
@@ -537,6 +539,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    @objc private func refreshAfterWake() {
+        guard self.settings?.refreshFrequency != .manual else { return }
+        Task { @MainActor [weak self] in
+            // A timer tick already running at wake can satisfy this refresh.
+            await self?.store?.refresh(enrichmentMode: .automatic)
+        }
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard !self.isWaitingForConfigPersistence else { return .terminateLater }
         let serverStop = self.settings?.httpServer.stopForTermination()
@@ -560,6 +570,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        NSWorkspace.shared.notificationCenter.removeObserver(
+            self, name: NSWorkspace.didWakeNotification, object: nil)
         self.cloudSyncCoordinator?.stop()
         self.memoryPressureMonitor.stop()
         #if DEBUG

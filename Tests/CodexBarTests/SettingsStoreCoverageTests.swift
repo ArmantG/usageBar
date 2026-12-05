@@ -703,14 +703,14 @@ struct SettingsStoreCoverageTests {
             email: "user@example.com")
 
         settings.upsertAntigravityOAuthAccount(first)
+        let original = try #require(settings.selectedTokenAccount(for: .antigravity))
+        settings.updateTokenAccount(provider: .antigravity, accountID: original.id, label: "Main")
         settings.upsertAntigravityOAuthAccount(updated)
 
-        let accounts = settings.tokenAccounts(for: .antigravity)
-        #expect(accounts.count == 1)
-        let account = try #require(accounts.first)
-        #expect(account.label == "user@example.com")
+        let account = try #require(settings.selectedTokenAccount(for: .antigravity))
+        #expect(settings.tokenAccounts(for: .antigravity).map(\.id) == [original.id])
+        #expect(account.label == "Main")
         #expect(account.externalIdentifier == "user@example.com")
-        #expect(settings.selectedTokenAccount(for: .antigravity)?.id == account.id)
 
         let decoded = try #require(AntigravityOAuthCredentialsStore.credentials(fromTokenAccountValue: account.token))
         #expect(decoded.accessToken == "updated-access")

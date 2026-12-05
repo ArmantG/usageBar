@@ -54,13 +54,6 @@
 "Claude and GPT" = "Claude 和 GPT";
 "Code 7-day" = "编程额度 · 7 天";
 "Code review" = "代码审查";
-"CodexBar Account Usage" = "CodexBar 账户用量";
-"CodexBar Burn Down" = "CodexBar 额度消耗趋势";
-"CodexBar Burn Down (Combined)" = "CodexBar 额度消耗趋势（组合）";
-"CodexBar History" = "CodexBar 历史记录";
-"CodexBar Metric" = "CodexBar 指标";
-"CodexBar Switcher" = "CodexBar切换器";
-"CodexBar Usage" = "CodexBar 用量";
 "Compact widget for credits or cost." = "紧凑显示额度或费用的小组件。";
 "Core 5h" = "核心额度 · 5 小时";
 "Core 7-day" = "核心额度 · 7 天";
@@ -76,8 +69,8 @@
 "Daily usage" = "每日用量";
 "Deployment" = "部署";
 "Edit predictions" = "编辑预测";
-"Enable a provider in CodexBar → Settings → Providers." = "在 CodexBar → 设置 → 提供商中启用一个提供商。";
-"Enable account widgets in CodexBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "在 CodexBar → 设置 → 菜单 → 小部件中启用帐户小部件。然后编辑此小部件以选择一个帐户。";
+"Enable a provider in UsageBar → Settings → Providers." = "在 UsageBar → 设置 → 提供商中启用一个提供商。";
+"Enable account widgets in UsageBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "在 UsageBar → 设置 → 菜单 → 小部件中启用帐户小部件。然后编辑此小部件以选择一个帐户。";
 "Extra usage" = "额外用量";
 "Extra usage balance" = "额外用量余额";
 "Five-hour quota" = "5 小时额度";
@@ -102,8 +95,8 @@
 "No data" = "暂无数据";
 "Not reported by %@" = "%@ 未报告";
 "On-demand" = "按需使用";
-"Open CodexBar" = "打开CodexBar";
-"Open CodexBar to refresh, or edit this widget to choose another account." = "打开 CodexBar 进行刷新，或编辑此小部件以选择另一个帐户。";
+"Open UsageBar" = "打开UsageBar";
+"Open UsageBar to refresh, or edit this widget to choose another account." = "打开 UsageBar 进行刷新，或编辑此小部件以选择另一个帐户。";
 "Overage" = "超额";
 "Peak %@" = "峰值%@";
 "Personal" = "个人";
@@ -124,6 +117,7 @@
 "Ran out" = "配额 已耗尽";
 "Rate limit" = "速率限制";
 "Refill" = "补充额度";
+"Remaining allowances for up to four saved subscriptions." = "查看最多四个已保存订阅的剩余额度。";
 "Remaining budget compared with an ideal steady burn rate." = "比较剩余额度与理想的均匀使用速度。";
 "Requests" = "请求";
 "Reset: %@" = "重置：%@";
@@ -149,6 +143,7 @@
 "Shared pool" = "共享额度池";
 "Sonnet" = "Sonnet";
 "Spend" = "花费";
+"Stale" = "未更新";
 "Standard" = "标准型";
 "Status" = "状态";
 "Subscription" = "订阅";
@@ -164,6 +159,7 @@
 "Tokens" = "token";
 "Total" = "总计";
 "Two quota burn-down charts in one tile." = "一张图块中包含两个 配额 燃尽图。";
+"Unavailable" = "不可用";
 "Unavailable account" = "账户: 不可用";
 "Usage" = "用量";
 "Usage history chart with recent totals." = "使用历史记录图表以及最近的总计。";
@@ -171,6 +167,14 @@
 "Usage limits and reset countdowns for one saved account." = "一个已保存帐户的使用限制和重置倒计时。";
 "Usage widget with a provider switcher." = "可切换提供商的用量小组件。";
 "Usage window" = "配额周期";
+"UsageBar Account Usage" = "UsageBar 账户用量";
+"UsageBar Burn Down" = "UsageBar 额度消耗趋势";
+"UsageBar Burn Down (Combined)" = "UsageBar 额度消耗趋势（组合）";
+"UsageBar History" = "UsageBar 历史记录";
+"UsageBar Metric" = "UsageBar 指标";
+"UsageBar Subscription Overview" = "UsageBar 订阅概览";
+"UsageBar Switcher" = "UsageBar切换器";
+"UsageBar Usage" = "UsageBar 用量";
 "Voices" = "语音";
 "Weekly" = "每周";
 "Weekly (7-day)" = "每周（7 天）";

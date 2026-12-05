@@ -54,13 +54,6 @@
 "Claude and GPT" = "Claude dan GPT";
 "Code 7-day" = "Kode 7 hari Kuota";
 "Code review" = "Tinjauan kode";
-"CodexBar Account Usage" = "Penggunaan Akun CodexBar";
-"CodexBar Burn Down" = "CodexBar Kuota terbakar";
-"CodexBar Burn Down (Combined)" = "Pembakaran CodexBar Kuota (gabungan)";
-"CodexBar History" = "CodexBar Sejarah";
-"CodexBar Metric" = "CodexBar Metrik";
-"CodexBar Switcher" = "Pengalih CodexBar";
-"CodexBar Usage" = "Penggunaan CodexBar";
 "Compact widget for credits or cost." = "Widget ringkas untuk Kredit atau biaya.";
 "Core 5h" = "Inti 5 jam";
 "Core 7-day" = "Kuota inti 7 hari";
@@ -76,8 +69,8 @@
 "Daily usage" = "Penggunaan sehari-hari";
 "Deployment" = "Penempatan";
 "Edit predictions" = "Sunting prediksi";
-"Enable a provider in CodexBar → Settings → Providers." = "Aktifkan penyedia di CodexBar → Pengaturan → Penyedia.";
-"Enable account widgets in CodexBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Aktifkan widget akun di CodexBar → Pengaturan → Menu → Widget. Kemudian edit widget ini untuk memilih akun.";
+"Enable a provider in UsageBar → Settings → Providers." = "Aktifkan penyedia di UsageBar → Pengaturan → Penyedia.";
+"Enable account widgets in UsageBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Aktifkan widget akun di UsageBar → Pengaturan → Menu → Widget. Kemudian edit widget ini untuk memilih akun.";
 "Extra usage" = "Penggunaan ekstra";
 "Extra usage balance" = "Saldo penggunaan ekstra";
 "Five-hour quota" = "Kuota lima jam";
@@ -102,8 +95,8 @@
 "No data" = "Tidak ada data";
 "Not reported by %@" = "Tidak dilaporkan oleh %@";
 "On-demand" = "Penggunaan sesuai permintaan";
-"Open CodexBar" = "Buka CodexBar";
-"Open CodexBar to refresh, or edit this widget to choose another account." = "Buka CodexBar untuk menyegarkan, atau edit widget ini untuk memilih akun lain.";
+"Open UsageBar" = "Buka UsageBar";
+"Open UsageBar to refresh, or edit this widget to choose another account." = "Buka UsageBar untuk menyegarkan, atau edit widget ini untuk memilih akun lain.";
 "Overage" = "Kelebihan";
 "Peak %@" = "Puncak %@";
 "Personal" = "Pribadi";
@@ -124,6 +117,7 @@
 "Ran out" = "Kuota habis";
 "Rate limit" = "Batas frekuensi permintaan";
 "Refill" = "Isi ulang";
+"Remaining allowances for up to four saved subscriptions." = "Sisa kuota hingga empat langganan tersimpan.";
 "Remaining budget compared with an ideal steady burn rate." = "Anggaran yang tersisa dibandingkan dengan tingkat pembakaran stabil yang ideal.";
 "Requests" = "Permintaan";
 "Reset: %@" = "Atur Ulang: %@";
@@ -149,6 +143,7 @@
 "Shared pool" = "Kuota bersama";
 "Sonnet" = "Sonnet";
 "Spend" = "Pengeluaran";
+"Stale" = "Belum diperbarui";
 "Standard" = "Standar";
 "Status" = "Status";
 "Subscription" = "Berlangganan";
@@ -164,6 +159,7 @@
 "Tokens" = "token";
 "Total" = "Jumlah";
 "Two quota burn-down charts in one tile." = "Dua grafik burn-down Kuota dalam satu ubin.";
+"Unavailable" = "Tidak tersedia";
 "Unavailable account" = "Akun: Tidak tersedia";
 "Usage" = "Penggunaan";
 "Usage history chart with recent totals." = "Bagan riwayat penggunaan dengan total terkini.";
@@ -171,6 +167,14 @@
 "Usage limits and reset countdowns for one saved account." = "Batas penggunaan dan setel ulang hitungan mundur untuk satu akun tersimpan.";
 "Usage widget with a provider switcher." = "Widget penggunaan dengan pengalih penyedia.";
 "Usage window" = "Jendela penggunaan";
+"UsageBar Account Usage" = "Penggunaan Akun UsageBar";
+"UsageBar Burn Down" = "UsageBar Kuota terbakar";
+"UsageBar Burn Down (Combined)" = "Pembakaran UsageBar Kuota (gabungan)";
+"UsageBar History" = "UsageBar Sejarah";
+"UsageBar Metric" = "UsageBar Metrik";
+"UsageBar Subscription Overview" = "Ringkasan Langganan UsageBar";
+"UsageBar Switcher" = "Pengalih UsageBar";
+"UsageBar Usage" = "Penggunaan UsageBar";
 "Voices" = "Suara";
 "Weekly" = "Mingguan";
 "Weekly (7-day)" = "Mingguan (7 hari)";

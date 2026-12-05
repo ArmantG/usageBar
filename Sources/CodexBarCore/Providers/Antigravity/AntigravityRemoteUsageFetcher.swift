@@ -7,6 +7,7 @@ public enum AntigravityRemoteFetchError: LocalizedError, Sendable, Equatable {
     case notLoggedIn
     case reauthenticationRequired
     case permissionDenied(String)
+    case temporarilyUnavailable(status: Int)
     case apiError(String)
     case parseFailed(String)
 
@@ -19,6 +20,8 @@ public enum AntigravityRemoteFetchError: LocalizedError, Sendable, Equatable {
                 + "Sign in to it again."
         case let .permissionDenied(message):
             "Antigravity remote API permission denied: \(message)"
+        case let .temporarilyUnavailable(status):
+            "Antigravity quota service is temporarily unavailable (HTTP \(status))."
         case let .apiError(message):
             "Antigravity remote API error: \(message)"
         case let .parseFailed(message):
@@ -98,6 +101,12 @@ public struct AntigravityRemoteUsageFetcher: Sendable {
     }
 
     public func fetch() async throws -> AntigravityStatusSnapshot {
+        try await self.fetch(verifyAccount: false).0
+    }
+
+    func fetch(verifyAccount: Bool) async throws -> (
+        AntigravityStatusSnapshot, AntigravityScopedAgyStaging.GoogleAccount?)
+    {
         let source = try Self.resolveCredentialSource(homeDirectory: self.homeDirectory, environment: self.environment)
         guard let initialCredentials = source.credentials else {
             throw AntigravityRemoteFetchError.notLoggedIn
@@ -125,12 +134,29 @@ public struct AntigravityRemoteUsageFetcher: Sendable {
                 context: context)
             accessToken = refreshed.accessToken
             credentials = refreshed.credentials
-            if let store {
-                credentials = try store.load() ?? credentials
-            }
             credentials.accessToken = credentials.accessToken?.trimmedNonEmpty ?? accessToken
         }
 
+        let verifiedAccount: AntigravityScopedAgyStaging.GoogleAccount?
+        if verifyAccount, store == nil {
+            verifiedAccount = try await AntigravityScopedAgyStaging.effectiveAccount(
+                accessToken: accessToken, timeout: self.timeout, dataLoader: self.dataLoader)
+            let expected = initialCredentials.resolvedAccountEmail
+            if let found = verifiedAccount?.verifiedEmail,
+               !AntigravitySelectedAccountGuard.matches(snapshotAccountEmail: found, expectedAccountEmail: expected)
+            {
+                Self.log.warning("Antigravity OAuth quota rejected: Google profile does not match the saved account")
+                throw AntigravityStatusProbeError.accountMismatch(expected: expected, found: found)
+            }
+            if verifiedAccount?.verifiedEmail == nil || verifiedAccount?.id?.trimmedNonEmpty == nil {
+                Self.log.debug("Antigravity OAuth quota has no verified Google owner for account widgets")
+            }
+        } else {
+            verifiedAccount = nil
+        }
+        if accessToken != storedAccessToken || credentials != initialCredentials {
+            try await context.persistCredentials(credentials)
+        }
         let claims = Self.extractClaims(from: credentials)
         let codeAssist = try await Self.loadCodeAssist(
             accessToken: accessToken,
@@ -169,12 +195,13 @@ public struct AntigravityRemoteUsageFetcher: Sendable {
                        $0.usageKnown && $0.window.windowMinutes == 300
                    }) == true
                 {
-                    return try response.snapshot(accountEmail: claims.email, source: .remote)
+                    return try (response.snapshot(accountEmail: claims.email, source: .remote), verifiedAccount)
                 }
-                return summary
+                return (summary, verifiedAccount)
             }
         } catch {
             if error is CancellationError || (error as? URLError)?.code == .cancelled ||
+                Self.isTemporaryResponse(error) ||
                 (error as? AntigravityRemoteFetchError) == .notLoggedIn
             {
                 throw error
@@ -187,11 +214,16 @@ public struct AntigravityRemoteUsageFetcher: Sendable {
             timeout: self.timeout,
             dataLoader: self.dataLoader)
 
-        return AntigravityStatusSnapshot(
+        return (AntigravityStatusSnapshot(
             modelQuotas: models,
             accountEmail: claims.email,
             accountPlan: plan,
-            source: .remote)
+            source: .remote), verifiedAccount)
+    }
+
+    private static func isTemporaryResponse(_ error: Error) -> Bool {
+        if case .temporarilyUnavailable = error as? AntigravityRemoteFetchError { return true }
+        return false
     }
 
     private static func loadCodeAssist(
@@ -404,6 +436,8 @@ public struct AntigravityRemoteUsageFetcher: Sendable {
         case 403:
             let message = String(data: httpResponse.data, encoding: .utf8)?.trimmedNonEmpty ?? "HTTP 403"
             throw AntigravityRemoteFetchError.permissionDenied(message)
+        case 408, 429, 500...599:
+            throw AntigravityRemoteFetchError.temporarilyUnavailable(status: httpResponse.statusCode)
         default:
             let message = String(data: httpResponse.data, encoding: .utf8)?.trimmedNonEmpty
                 ?? "HTTP \(httpResponse.statusCode)"
@@ -538,6 +572,9 @@ public struct AntigravityRemoteUsageFetcher: Sendable {
         ])
 
         let httpResponse = try await ProviderHTTPTransportHandler(context.dataLoader).response(for: request)
+        if httpResponse.statusCode == 408 || httpResponse.statusCode == 429 || httpResponse.statusCode >= 500 {
+            throw AntigravityRemoteFetchError.temporarilyUnavailable(status: httpResponse.statusCode)
+        }
         guard httpResponse.statusCode == 200 else {
             throw AntigravityRemoteFetchError.notLoggedIn
         }
@@ -548,7 +585,6 @@ public struct AntigravityRemoteUsageFetcher: Sendable {
         }
 
         let updatedCredentials = Self.updatedCredentials(credentials, refreshResponse: json)
-        try await context.persistCredentials(updatedCredentials)
         return RefreshResult(accessToken: accessToken, credentials: updatedCredentials)
     }
 

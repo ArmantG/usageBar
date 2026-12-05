@@ -54,13 +54,6 @@
 "Claude and GPT" = "Claude och GPT";
 "Code 7-day" = "Kod 7-dagars Kvot";
 "Code review" = "Kodgranskning";
-"CodexBar Account Usage" = "CodexBar Kontoanvändning";
-"CodexBar Burn Down" = "CodexBar Kvot nedbränning";
-"CodexBar Burn Down (Combined)" = "CodexBar Kvot nedbränning (kombinerad)";
-"CodexBar History" = "CodexBar Historik";
-"CodexBar Metric" = "CodexBar Mått";
-"CodexBar Switcher" = "CodexBar Switcher";
-"CodexBar Usage" = "CodexBar användning";
 "Compact widget for credits or cost." = "Kompakt widget för Krediter eller kostnad.";
 "Core 5h" = "Kärna 5 timmar";
 "Core 7-day" = "Core 7-dagars Kvot";
@@ -76,8 +69,8 @@
 "Daily usage" = "Daglig användning";
 "Deployment" = "Distribution";
 "Edit predictions" = "Redigera förutsägelser";
-"Enable a provider in CodexBar → Settings → Providers." = "Aktivera en leverantör i CodexBar → Inställningar → Leverantörer.";
-"Enable account widgets in CodexBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Aktivera kontowidgetar i CodexBar → Inställningar → Meny → Widgets. Redigera sedan denna widget för att välja ett konto.";
+"Enable a provider in UsageBar → Settings → Providers." = "Aktivera en leverantör i UsageBar → Inställningar → Leverantörer.";
+"Enable account widgets in UsageBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Aktivera kontowidgetar i UsageBar → Inställningar → Meny → Widgets. Redigera sedan denna widget för att välja ett konto.";
 "Extra usage" = "Extra användning";
 "Extra usage balance" = "Extra användningsbalans";
 "Five-hour quota" = "Fem timmars Kvot";
@@ -102,8 +95,8 @@
 "No data" = "Inga data";
 "Not reported by %@" = "Inte rapporterad av %@";
 "On-demand" = "Användning på begäran";
-"Open CodexBar" = "Öppna CodexBar";
-"Open CodexBar to refresh, or edit this widget to choose another account." = "Öppna CodexBar för att uppdatera, eller redigera den här widgeten för att välja ett annat konto.";
+"Open UsageBar" = "Öppna UsageBar";
+"Open UsageBar to refresh, or edit this widget to choose another account." = "Öppna UsageBar för att uppdatera, eller redigera den här widgeten för att välja ett annat konto.";
 "Overage" = "Överförbrukning";
 "Peak %@" = "Topp %@";
 "Personal" = "Personligt";
@@ -124,6 +117,7 @@
 "Ran out" = "Kvot utarmat";
 "Rate limit" = "Gräns för anropsfrekvens";
 "Refill" = "Påfyllning";
+"Remaining allowances for up to four saved subscriptions." = "Återstående kvoter för upp till fyra sparade prenumerationer.";
 "Remaining budget compared with an ideal steady burn rate." = "Återstående budget jämfört med en idealisk jämn förbränningshastighet.";
 "Requests" = "Förfrågningar";
 "Reset: %@" = "Återställ: %@";
@@ -149,6 +143,7 @@
 "Shared pool" = "Gemensam kvot";
 "Sonnet" = "Sonnet";
 "Spend" = "Utgifter";
+"Stale" = "Inaktuell";
 "Standard" = "Standard";
 "Status" = "Status";
 "Subscription" = "Prenumeration";
@@ -164,6 +159,7 @@
 "Tokens" = "token";
 "Total" = "Totalt";
 "Two quota burn-down charts in one tile." = "Två Kvot nedbränningsdiagram i en bricka.";
+"Unavailable" = "Inte tillgänglig";
 "Unavailable account" = "Konto: Inte tillgänglig";
 "Usage" = "Användning";
 "Usage history chart with recent totals." = "Användningshistorikdiagram med senaste summor.";
@@ -171,6 +167,14 @@
 "Usage limits and reset countdowns for one saved account." = "Användningsgränser och återställ nedräkningar för ett sparat konto.";
 "Usage widget with a provider switcher." = "Användningswidget med en leverantörsväxlare.";
 "Usage window" = "Användningsfönster";
+"UsageBar Account Usage" = "UsageBar Kontoanvändning";
+"UsageBar Burn Down" = "UsageBar Kvot nedbränning";
+"UsageBar Burn Down (Combined)" = "UsageBar Kvot nedbränning (kombinerad)";
+"UsageBar History" = "UsageBar Historik";
+"UsageBar Metric" = "UsageBar Mått";
+"UsageBar Subscription Overview" = "Prenumerationsöversikt för UsageBar";
+"UsageBar Switcher" = "UsageBar Switcher";
+"UsageBar Usage" = "UsageBar användning";
 "Voices" = "Röster";
 "Weekly" = "Vecka";
 "Weekly (7-day)" = "Varje vecka (7 dagar)";

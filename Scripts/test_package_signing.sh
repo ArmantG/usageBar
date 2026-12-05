@@ -171,10 +171,28 @@ with tempfile.TemporaryDirectory(prefix='codexbar-identity-test-') as directory:
     mock_bin = root / 'bin'
     mock_bin.mkdir()
     security = mock_bin / 'security'
-    security.write_text('#!/bin/bash\n[[ "$*" == "find-identity -p codesigning -v" ]] || exit 99\nprintf "%s" "$MOCK_IDENTITIES"\nexit "$MOCK_SECURITY_EXIT"\n')
+    security.write_text(f'''#!/bin/bash
+if [[ "$*" == "find-identity -p codesigning -v" ]]; then
+  printf '%s' "$MOCK_IDENTITIES"
+  exit "$MOCK_SECURITY_EXIT"
+fi
+[[ "$*" == "find-certificate -a -Z -p -c Apple Development: Fixture (PERSONID01)" ]] || exit 99
+printf '%s\n' 'SHA-1 hash: {second_hash}' '-----BEGIN CERTIFICATE-----' 'Wrong' '-----END CERTIFICATE-----'
+printf '%s\n' 'SHA-1 hash: {first_hash}' '-----BEGIN CERTIFICATE-----' 'Fixture' '-----END CERTIFICATE-----'
+''')
     security.chmod(0o755)
+    openssl = mock_bin / 'openssl'
+    openssl.write_text('''#!/bin/bash
+[[ "$*" == "x509 -noout -subject -nameopt multiline" ]] || exit 99
+grep -qx Fixture || exit 99
+printf '%s\n' 'subject=' '    organizationalUnitName = TESTTEAM01'
+''')
+    openssl.chmod(0o755)
     for case, (configuration, lldb) in itertools.product(cases, [('release', '0'), ('debug', '1')]):
         label, identity, override, identities, query_exit, expected_team = case
+        development = identity == 'Apple Development:'
+        if development and configuration == 'debug':
+            expected_team = 'TESTTEAM01'
         case_root = root / (label + configuration)
         case_root.mkdir()
         env = dict(os.environ, ROOT=str(case_root), LOWER_CONF=configuration, SIGNING_MODE='identity',
@@ -191,7 +209,7 @@ with tempfile.TemporaryDirectory(prefix='codexbar-identity-test-') as directory:
             assert not app_path.exists(), label
             continue
         assert result.returncode == 0, (label, result.stderr)
-        assert result.stdout == second_hash, (label, result.stdout)
+        assert result.stdout == (first_hash if development else second_hash), (label, result.stdout)
         app_entitlements = plistlib.loads(app_path.read_bytes())
         widget_entitlements = plistlib.loads((app_path.parent / 'CodexBarWidget.entitlements').read_bytes())
         suffix = '.debug' if configuration == 'debug' else ''

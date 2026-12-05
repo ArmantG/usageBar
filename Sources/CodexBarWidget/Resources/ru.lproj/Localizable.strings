@@ -54,13 +54,6 @@
 "Claude and GPT" = "Claude и GPT";
 "Code 7-day" = "Код 7-дневный Квота";
 "Code review" = "Ревью кода";
-"CodexBar Account Usage" = "Использование учетной записи CodexBar";
-"CodexBar Burn Down" = "CodexBar Квота выгорание";
-"CodexBar Burn Down (Combined)" = "CodexBar Квота выгорание (комбинированное)";
-"CodexBar History" = "CodexBar История";
-"CodexBar Metric" = "CodexBar Показатель";
-"CodexBar Switcher" = "Коммутатор CodexBar";
-"CodexBar Usage" = "Использование CodexBar";
 "Compact widget for credits or cost." = "Компактный виджет за Кредиты или стоимость.";
 "Core 5h" = "Базовый 5-часовой";
 "Core 7-day" = "Базовый 7-дневный Квота";
@@ -76,8 +69,8 @@
 "Daily usage" = "Ежедневное использование";
 "Deployment" = "Развёртывание";
 "Edit predictions" = "Редактировать прогнозы";
-"Enable a provider in CodexBar → Settings → Providers." = "Включите провайдера в CodexBar → Настройки → Провайдеры.";
-"Enable account widgets in CodexBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Включите виджеты аккаунта в CodexBar → Настройки → Меню → Виджеты. Затем отредактируйте этот виджет, чтобы выбрать учетную запись.";
+"Enable a provider in UsageBar → Settings → Providers." = "Включите провайдера в UsageBar → Настройки → Провайдеры.";
+"Enable account widgets in UsageBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Включите виджеты аккаунта в UsageBar → Настройки → Меню → Виджеты. Затем отредактируйте этот виджет, чтобы выбрать учетную запись.";
 "Extra usage" = "Дополнительное использование";
 "Extra usage balance" = "Дополнительный баланс использования";
 "Five-hour quota" = "Пятичасовой Квота";
@@ -102,8 +95,8 @@
 "No data" = "Нет данных";
 "Not reported by %@" = "Не сообщил %@";
 "On-demand" = "Использование по требованию";
-"Open CodexBar" = "Открыть CodexBar";
-"Open CodexBar to refresh, or edit this widget to choose another account." = "Откройте CodexBar, чтобы обновить, или отредактируйте этот виджет, чтобы выбрать другую учетную запись.";
+"Open UsageBar" = "Открыть UsageBar";
+"Open UsageBar to refresh, or edit this widget to choose another account." = "Откройте UsageBar, чтобы обновить, или отредактируйте этот виджет, чтобы выбрать другую учетную запись.";
 "Overage" = "Перерасход";
 "Peak %@" = "Пик %@";
 "Personal" = "Личное";
@@ -124,6 +117,7 @@
 "Ran out" = "Квота исчерпан";
 "Rate limit" = "Ограничение скорости";
 "Refill" = "Пополнить";
+"Remaining allowances for up to four saved subscriptions." = "Остатки квот для четырёх сохранённых подписок.";
 "Remaining budget compared with an ideal steady burn rate." = "Оставшийся бюджет по сравнению с идеальной постоянной скоростью расходования средств.";
 "Requests" = "Запросы";
 "Reset: %@" = "Сброс: %@";
@@ -149,6 +143,7 @@
 "Shared pool" = "Общая квота";
 "Sonnet" = "Sonnet";
 "Spend" = "Расходы";
+"Stale" = "Устарело";
 "Standard" = "Стандартный";
 "Status" = "Статус";
 "Subscription" = "Подписка";
@@ -164,6 +159,7 @@
 "Tokens" = "токены";
 "Total" = "Всего";
 "Two quota burn-down charts in one tile." = "Две диаграммы сгорания Квота в одной плитке.";
+"Unavailable" = "Недоступно";
 "Unavailable account" = "Аккаунт: Недоступно";
 "Usage" = "Использование";
 "Usage history chart with recent totals." = "Диаграмма истории использования с последними итогами.";
@@ -171,6 +167,14 @@
 "Usage limits and reset countdowns for one saved account." = "Ограничения использования и сброс обратного отсчета для одной сохраненной учетной записи.";
 "Usage widget with a provider switcher." = "Виджет использования с переключателем провайдера.";
 "Usage window" = "Окно использования";
+"UsageBar Account Usage" = "Использование учетной записи UsageBar";
+"UsageBar Burn Down" = "UsageBar Квота выгорание";
+"UsageBar Burn Down (Combined)" = "UsageBar Квота выгорание (комбинированное)";
+"UsageBar History" = "UsageBar История";
+"UsageBar Metric" = "UsageBar Показатель";
+"UsageBar Subscription Overview" = "Обзор подписок UsageBar";
+"UsageBar Switcher" = "Коммутатор UsageBar";
+"UsageBar Usage" = "Использование UsageBar";
 "Voices" = "Голоса";
 "Weekly" = "Недельный";
 "Weekly (7-day)" = "Еженедельно (7 дней)";

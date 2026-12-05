@@ -596,7 +596,7 @@ struct WidgetEmptyState: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(W("Open CodexBar"))
+            Text(W("Open UsageBar"))
                 .font(.subheadline.weight(.semibold))
             Text(self.message)
                 .font(.caption)

@@ -229,6 +229,9 @@ public enum AntigravityProviderDescriptor {
         case .oauth:
             return [oauth]
         case .auto:
+            if context.includeAccountIdentity, context.selectedTokenAccountID != nil {
+                return [cli, oauth]
+            }
             if context.selectedTokenAccountID != nil ||
                 context.env[AntigravityOAuthCredentialsStore.environmentCredentialsKey] != nil ||
                 self.hasSharedOAuthCredentials(context: context)
@@ -527,6 +530,11 @@ struct AntigravityCLIHTTPSFetchStrategy: ProviderFetchStrategy {
         #else
         let scopedReportFetch: (@Sendable () async throws -> ProviderFetchResult)? = nil
         #endif
+        if context.sourceMode == .auto, context.includeAccountIdentity, context.selectedTokenAccountID != nil {
+            // Independent monitoring can use only the saved grant, including for the richer CLI report.
+            guard let scopedReportFetch else { throw AntigravityStatusProbeError.notRunning }
+            return try await scopedReportFetch()
+        }
         return try await Self.fetchWithReportFallback(
             context: context,
             legacyFetch: {
@@ -988,10 +996,11 @@ struct AntigravityOAuthFetchStrategy: ProviderFetchStrategy {
 
     static func usageSnapshot(
         from snapshot: AntigravityStatusSnapshot,
-        updatedAt: Date = Date()) throws -> UsageSnapshot
+        updatedAt: Date = Date(),
+        verifiedAccount: AntigravityScopedAgyStaging.GoogleAccount? = nil) throws -> UsageSnapshot
     {
-        if snapshot.modelQuotas.isEmpty, snapshot.quotaSummary == nil {
-            return UsageSnapshot(
+        let usage: UsageSnapshot = if snapshot.modelQuotas.isEmpty, snapshot.quotaSummary == nil {
+            UsageSnapshot(
                 primary: nil,
                 secondary: nil,
                 tertiary: nil,
@@ -1001,16 +1010,19 @@ struct AntigravityOAuthFetchStrategy: ProviderFetchStrategy {
                     accountEmail: snapshot.accountEmail,
                     accountOrganization: nil,
                     loginMethod: snapshot.accountPlan))
+        } else {
+            try snapshot.toUsageSnapshot()
         }
-        return try snapshot.toUsageSnapshot()
+        return verifiedAccount?.identify(usage) ?? usage
     }
 
     func fetch(_ context: ProviderFetchContext) async throws -> ProviderFetchResult {
         let fetcher = AntigravityRemoteUsageFetcher(
             environment: context.env,
             credentialsUpdateHandler: { try await Self.persistCredentials($0, context: context) })
-        let snapshot = try await fetcher.fetch()
-        let usage = try Self.usageSnapshot(from: snapshot)
+        let (snapshot, account) = try await fetcher.fetch(
+            verifyAccount: context.includeAccountIdentity && context.selectedTokenAccountID != nil)
+        let usage = try Self.usageSnapshot(from: snapshot, verifiedAccount: account)
         return self.makeResult(
             usage: usage,
             sourceLabel: "oauth")
@@ -1123,7 +1135,7 @@ struct AntigravityOfflineFetchStrategy: ProviderFetchStrategy {
             switch remoteError {
             case .notLoggedIn, .reauthenticationRequired:
                 return remoteError.localizedDescription
-            case .permissionDenied, .apiError, .parseFailed:
+            case .permissionDenied, .temporarilyUnavailable, .apiError, .parseFailed:
                 break
             }
             return "the Antigravity API request failed"

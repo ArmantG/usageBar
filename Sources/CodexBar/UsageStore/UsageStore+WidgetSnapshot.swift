@@ -82,7 +82,7 @@ extension UsageStore {
             var comparable = snapshot
             comparable.generatedAt = Date(timeIntervalSince1970: 0)
             guard let contentHash = try? SHA256.hash(data: WidgetSnapshotStore.encodedData(comparable))
-            else { return (nil, true) }
+            else { return (nil, false) }
             if let previousPublication, previousPublication.contentHash == contentHash,
                let savedData = WidgetSnapshotStore.loadData(from: url),
                SHA256.hash(data: savedData) == previousPublication.fileHash
@@ -91,10 +91,9 @@ extension UsageStore {
             }
             guard let data = try? WidgetSnapshotStore.encodedData(snapshot),
                   WidgetSnapshotStore.save(data: data, to: url)
-            else { return (nil, true) }
+            else { return (nil, false) }
             return (WidgetSnapshotPublication(contentHash: contentHash, fileHash: SHA256.hash(data: data)), true)
         }.value
-        // Failed attempts keep the existing reload behavior but cannot suppress the next write.
         // Opting into file persistence in tests never opts into WidgetKit side effects.
         if shouldReload, !isRunningTests { reloadTimelines() }
         return publication
@@ -575,12 +574,13 @@ extension UsageStore {
     private nonisolated static let antigravityQuotaSummaryWindowIDPrefix = "antigravity-quota-summary-"
     private nonisolated static let antigravityCompactFallbackWindowIDPrefix = "antigravity-compact-fallback-"
 
-    private nonisolated static func antigravityWidgetRows(
-        snapshot: UsageSnapshot) -> [WidgetSnapshot.WidgetUsageRowSnapshot]?
+    nonisolated static func antigravityWidgetRows(
+        snapshot: UsageSnapshot,
+        includesIdleFamilies: Bool = false) -> [WidgetSnapshot.WidgetUsageRowSnapshot]?
     {
         let windows = snapshot.extraRateWindows ?? []
         // Match the menu card and drop model families the account never touches.
-        let idleIDs = AntigravityQuotaFamilyVisibility.idleWindowIDs(in: snapshot)
+        let idleIDs = includesIdleFamilies ? [] : AntigravityQuotaFamilyVisibility.idleWindowIDs(in: snapshot)
         var visible = windows.filter {
             $0.id.hasPrefix(Self.antigravityQuotaSummaryWindowIDPrefix) && !idleIDs.contains($0.id)
         }

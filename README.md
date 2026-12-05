@@ -1,4 +1,8 @@
-# CodexBar 🎚️ — May your tokens never run out.
+# UsageBar
+
+UsageBar is a macOS fork of CodexBar with saved subscription monitoring and a cross-provider WidgetKit overview.
+See [subscription monitoring](docs/subscription-monitoring.md) to build and install the fork. The release
+and installation links below are for the upstream CodexBar project.
 
 > Every AI coding limit, in your menu bar.
 

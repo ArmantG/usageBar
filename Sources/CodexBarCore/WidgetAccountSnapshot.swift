@@ -8,12 +8,16 @@ extension WidgetSnapshot {
         public let provider: ProviderInstanceID
         public let label: String
         public let usage: ProviderEntry?
+        public let refreshFailed: Bool?
 
-        public init(id: String, provider: ProviderInstanceID, label: String, usage: ProviderEntry?) {
+        public init(
+            id: String, provider: ProviderInstanceID, label: String, usage: ProviderEntry?, refreshFailed: Bool? = nil)
+        {
             self.id = id
             self.provider = provider
             self.label = label
             self.usage = usage
+            self.refreshFailed = refreshFailed
         }
     }
 

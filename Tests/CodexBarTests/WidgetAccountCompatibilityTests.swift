@@ -9,6 +9,127 @@ struct WidgetAccountCompatibilityTests {
     private let measuredAt = Date(timeIntervalSince1970: 1_782_000_000)
 
     @Test
+    func `saved account retry backs off independently and permits explicit refresh`() {
+        let (_, store) = self.makeStore(provider: .antigravity)
+        let failure = ProviderFetchOutcome(
+            result: .failure(AntigravityRemoteFetchError.temporarilyUnavailable(status: 429)), attempts: [])
+        store.recordSavedAccountRefresh(provider: .antigravity, key: "limited", outcome: failure)
+        let nextTick = Date().addingTimeInterval(300)
+        #expect(!store.savedAccountRefreshIsDue(provider: .antigravity, key: "limited", now: nextTick))
+        #expect(store.savedAccountRefreshIsDue(provider: .antigravity, key: "other", now: nextTick))
+        ProviderInteractionContext.$current.withValue(.userInitiated) {
+            #expect(store.savedAccountRefreshIsDue(provider: .antigravity, key: "limited", now: nextTick))
+        }
+        #expect(store.savedAccountRefreshIsDue(
+            provider: .antigravity, key: "limited", now: nextTick.addingTimeInterval(600)))
+    }
+
+    @Test
+    func `saved Antigravity and Codex quota publish together with independent pins`() async throws {
+        let (settings, store) = self.makeStore(provider: .codex)
+        try settings.setProviderEnabled(
+            provider: .antigravity, metadata: #require(ProviderDefaults.metadata[.antigravity]), enabled: true)
+        let owner = self.observedAccount(email: "codex-main@example.test", workspace: "business-main")
+        let sibling = self.observedAccount(
+            email: "codex-other@example.test", workspace: "business-other", homeName: ".codex-other")
+        let reconciliation = self.reconciliation(owner: owner, siblings: [sibling])
+        settings._test_codexAccountSnapshotLoader = { _ in reconciliation }
+        self.publishCodexProjection(
+            CodexVisibleAccountProjection.make(from: reconciliation),
+            settings: settings,
+            store: store)
+        for n in 1...2 {
+            settings.addTokenAccount(provider: .antigravity, label: "Google \(n)", token: "fixture-grant-\(n)")
+        }
+        #expect(settings.codexVisibleAccountProjectionForMenuDisplay == nil)
+        let accounts = settings.tokenAccounts(for: .antigravity)
+        for (index, account) in accounts.enumerated() {
+            let usage = UsageSnapshot(
+                primary: nil,
+                secondary: nil,
+                extraRateWindows: [
+                    NamedRateWindow(
+                        id: "antigravity-quota-summary-3p-weekly",
+                        title: "Claude/GPT Weekly",
+                        window: RateWindow(
+                            usedPercent: index == 0 ? 100 : 50,
+                            windowMinutes: 10080,
+                            resetsAt: self.measuredAt.addingTimeInterval(600),
+                            resetDescription: nil)),
+                    NamedRateWindow(
+                        id: "antigravity-quota-summary-3p-5h",
+                        title: "Claude/GPT 5h",
+                        window: RateWindow(
+                            usedPercent: 0, windowMinutes: 300, resetsAt: nil, resetDescription: nil),
+                        usageKnown: false),
+                ],
+                updatedAt: self.measuredAt,
+                identity: ProviderIdentitySnapshot(
+                    providerID: .antigravity,
+                    accountEmail: "google-\(index)@example.test",
+                    accountOrganization: nil,
+                    loginMethod: "Google AI Pro",
+                    widgetAccountOwnerID: "google-owner-\(index)"))
+            store.cacheTokenAccountSnapshot(
+                provider: .antigravity,
+                account: account,
+                snapshot: usage,
+                sourceLabel: "oauth")
+        }
+
+        var published: WidgetSnapshot?
+        store._test_widgetSnapshotSaveOverride = { published = $0 }
+        store.persistWidgetSnapshot(reason: "fixture-four-pins")
+        await store.widgetSnapshotPersistTask?.value
+        let snapshot = try #require(published)
+        let google = snapshot.accounts.filter { $0.provider == .antigravity }
+        #expect(google.count == 2)
+        #expect(snapshot.accounts.filter { $0.provider == .codex }.count == 2)
+        let googleMain = try #require(google.first)
+        let googleOther = try #require(google.last)
+        let weeklyID = "antigravity-quota-summary-3p-weekly"
+        #expect(googleMain.usage?.usageRows?.first { $0.id == weeklyID }?.percentLeft == 0)
+        #expect(googleOther.usage?.usageRows?.first { $0.id == weeklyID }?.percentLeft == 50)
+        let unavailable = try #require(googleMain.usage?.usageRows?.first { $0.id.hasSuffix("-5h") })
+        #expect(unavailable.percentLeft == nil)
+        #expect(unavailable.window == nil)
+
+        let codexAccount = try #require(settings.codexVisibleAccountProjection.visibleAccounts.first)
+        let codexPin = try #require(UsageStore.widgetCodexAccountID(codexAccount))
+        settings.renameCodexAccount(codexAccount, to: "Main")
+        settings.updateTokenAccount(provider: .antigravity, accountID: accounts[0].id, label: "Main")
+        settings.updateTokenAccount(provider: .antigravity, accountID: accounts[1].id, label: "private@example.test")
+        settings.hidePersonalInfo = true
+        let renamed = store.makeWidgetAccountEntries(now: self.measuredAt)
+        #expect(renamed.first { $0.id == codexPin }?.label == "Main")
+        #expect(renamed.first { $0.id == googleMain.id }?.label == "Main")
+        #expect(renamed.first { $0.id == googleOther.id }?.label == "Account 2")
+        #expect(renamed.first { $0.id == googleMain.id }?.usage?.updatedAt == self.measuredAt)
+        #expect(renamed.first { $0.id == googleMain.id }?.refreshFailed == nil)
+
+        settings.setActiveTokenAccountIndex(1, for: .antigravity)
+        let first = try #require(store.accountSnapshots[.antigravity]?.first)
+        store.accountSnapshots[.antigravity]?[0] = TokenAccountUsageSnapshot(
+            account: first.account,
+            snapshot: first.snapshot,
+            error: "offline",
+            sourceLabel: first.sourceLabel,
+            cacheKey: first.cacheKey,
+            fetchError: URLError(.notConnectedToInternet))
+        let retained = store.makeWidgetAccountEntries(now: self.measuredAt.addingTimeInterval(900))
+        #expect(Set(retained.map(\.id)) == Set(snapshot.accounts.map(\.id)))
+        #expect(retained.first { $0.id == googleMain.id }?.usage?.updatedAt == self.measuredAt)
+        #expect(retained.first { $0.id == googleMain.id }?.refreshFailed == true)
+        #expect(retained.first { $0.id == googleOther.id }?.refreshFailed == nil)
+
+        settings.updateTokenAccount(provider: .antigravity, accountID: accounts[0].id, token: "replacement")
+        let updated = store.makeWidgetAccountEntries(now: self.measuredAt)
+        #expect(updated.count == 3)
+        #expect(!updated.contains { $0.id == googleMain.id })
+        #expect(updated.contains { $0.id == googleOther.id })
+    }
+
+    @Test
     func `overflow counts follow Claude Swap and Codex inventories without expanding publication`() throws {
         let (claudeSettings, claudeStore) = self.makeStore(provider: .claude)
         claudeSettings.claudeSwapEnabled = true

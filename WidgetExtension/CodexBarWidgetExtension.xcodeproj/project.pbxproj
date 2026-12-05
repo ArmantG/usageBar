@@ -23,6 +23,7 @@
 		882A41814588292DD631F525 /* CodexBarWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84672F595D2C0B83323E2C54 /* CodexBarWidgetViews.swift */; };
 		D1B3B06F03A2F05251AC0B42 /* BurnDownWidgetProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B99BBE05D3817388F9649AD0 /* BurnDownWidgetProvider.swift */; };
 		DA83EC1B33AD5AE43FAE16D3 /* CodexBarAccountUsageWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = E09EE9A805DF69C250848E39 /* CodexBarAccountUsageWidget.swift */; };
+		DA83EC1B33AD5AE43FAE16D4 /* CodexBarSubscriptionOverviewWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = E09EE9A805DF69C250848E3A /* CodexBarSubscriptionOverviewWidget.swift */; };
 		FB60A7A0640B8D1B32A925F7 /* WidgetTiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B6A8350FD0147A03637A88E /* WidgetTiles.swift */; };
 /* End PBXBuildFile section */
 
@@ -60,6 +61,7 @@
 		C5CA9E44B1FFD8DDA1A17B0A /* uk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk; path = uk.lproj/Localizable.strings; sourceTree = "<group>"; };
 		DC18F9CF3EFE89A73C796F8A /* ProviderPager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderPager.swift; sourceTree = "<group>"; };
 		E09EE9A805DF69C250848E39 /* CodexBarAccountUsageWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexBarAccountUsageWidget.swift; sourceTree = "<group>"; };
+		E09EE9A805DF69C250848E3A /* CodexBarSubscriptionOverviewWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexBarSubscriptionOverviewWidget.swift; sourceTree = "<group>"; };
 		E430B27E4F28973A5E77EA3F /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		E7789C4095C40CF60759F2B7 /* CodexBarWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CodexBarWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		EFBE36CB6481E7133E2A5CF3 /* CodexBar */ = {isa = PBXFileReference; lastKnownFileType = folder; name = CodexBar; path = ..; sourceTree = SOURCE_ROOT; };
@@ -116,6 +118,7 @@
 				B99BBE05D3817388F9649AD0 /* BurnDownWidgetProvider.swift */,
 				A57F0B3D6EEDEFD75EE3F3A0 /* BurnDownWidgetViews.swift */,
 				E09EE9A805DF69C250848E39 /* CodexBarAccountUsageWidget.swift */,
+				E09EE9A805DF69C250848E3A /* CodexBarSubscriptionOverviewWidget.swift */,
 				50E5C7D39315A8DA5DC9D18A /* CodexBarWidgetBundle.swift */,
 				549C61629C144C190B18EAD9 /* CodexBarWidgetProvider.swift */,
 				84672F595D2C0B83323E2C54 /* CodexBarWidgetViews.swift */,
@@ -246,6 +249,7 @@
 				D1B3B06F03A2F05251AC0B42 /* BurnDownWidgetProvider.swift in Sources */,
 				6AE8A91F50B5CE058EC3F7C3 /* BurnDownWidgetViews.swift in Sources */,
 				DA83EC1B33AD5AE43FAE16D3 /* CodexBarAccountUsageWidget.swift in Sources */,
+				DA83EC1B33AD5AE43FAE16D4 /* CodexBarSubscriptionOverviewWidget.swift in Sources */,
 				0972D036B563954337344F35 /* CodexBarWidgetBundle.swift in Sources */,
 				49DB3749D8E8748409CDC4FE /* CodexBarWidgetProvider.swift in Sources */,
 				882A41814588292DD631F525 /* CodexBarWidgetViews.swift in Sources */,

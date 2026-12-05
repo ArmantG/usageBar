@@ -14,7 +14,7 @@ struct CodexBarAccountUsageWidget: Widget {
         { entry in
             CodexBarAccountUsageWidgetView(entry: entry)
         }
-        .configurationDisplayName(Text(W("CodexBar Account Usage")))
+        .configurationDisplayName(Text(W("UsageBar Account Usage")))
         .description(Text(W("Usage limits and reset countdowns for one saved account.")))
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
@@ -44,11 +44,15 @@ struct CodexBarAccountWidgetEntry: TimelineEntry {
         self.usageEntry.date
     }
 
-    var accountLabel: String? {
+    var account: WidgetSnapshot.AccountEntry? {
         let provider = self.usageEntry.provider.instanceID
         guard let accountID, self.usageEntry.snapshot.enabledProviders.contains(provider) else { return nil }
         // Saved intent labels may predate privacy changes; only the current snapshot may supply identity.
-        return self.usageEntry.snapshot.account(id: accountID, provider: provider)?.label
+        return self.usageEntry.snapshot.account(id: accountID, provider: provider)
+    }
+
+    var accountLabel: String? {
+        self.account?.label
     }
 }
 
@@ -137,7 +141,7 @@ struct CodexBarAccountUsageWidgetView: View {
             self.notice(
                 title: W("Choose an account"),
                 message: W(
-                    "Enable account widgets in CodexBar → Settings → Menu → Widgets. "
+                    "Enable account widgets in UsageBar → Settings → Menu → Widgets. "
                         + "Then edit this widget to choose an account."))
         } else if let usage = self.entry.usageEntry.snapshot.entries.first(where: {
             $0.provider == self.entry.usageEntry.provider.instanceID
@@ -149,10 +153,14 @@ struct CodexBarAccountUsageWidgetView: View {
                         updatedAt: usage.updatedAt,
                         size: WidgetTileSize(family: self.family))
                     if let label = self.entry.accountLabel {
-                        Text(label)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
+                        HStack(spacing: 4) {
+                            Text(label).lineLimit(1)
+                            if self.entry.account?.refreshFailed == true {
+                                Text(W("Stale")).fontWeight(.medium)
+                            }
+                        }
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
                     }
                 }
             }
@@ -162,7 +170,7 @@ struct CodexBarAccountUsageWidgetView: View {
         } else {
             self.notice(
                 title: W("Account unavailable"),
-                message: W("Open CodexBar to refresh, or edit this widget to choose another account."))
+                message: W("Open UsageBar to refresh, or edit this widget to choose another account."))
         }
     }
 
@@ -196,7 +204,7 @@ struct CodexBarAccountsWidget: Widget {
         { entry in
             CodexBarAccountsWidgetView(entry: entry)
         }
-        .configurationDisplayName(Text(W("%@ %@", "CodexBar", W("Accounts"))))
+        .configurationDisplayName(Text(W("%@ %@", "UsageBar", W("Accounts"))))
         .description(Text(W("Account Usage")))
         .supportedFamilies([.systemMedium, .systemLarge])
     }
@@ -264,7 +272,7 @@ struct AccountsOverviewTile: View {
                     ?? self.entry.snapshot.generatedAt,
                 size: .medium)
             if overview.rows.isEmpty {
-                WidgetEmptyState(message: W("Open CodexBar"))
+                WidgetEmptyState(message: W("Open UsageBar"))
             }
             ForEach(overview.rows) { row in
                 self.accountRow(row)

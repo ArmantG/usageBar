@@ -114,7 +114,7 @@ extension AntigravityCLIHTTPSFetchStrategyTests {
                       "name": "Five Hour Limit Remaining",
                       "window": "5h",
                       "remaining_fraction": 1.0,
-                      "reset_time": "2026-09-13T05:29:19Z"
+                      "reset_time": "1970-01-01T00:00:00Z"
                     }
                   ]
                 }
@@ -130,6 +130,10 @@ extension AntigravityCLIHTTPSFetchStrategyTests {
         #expect(usage.primary != nil)
         #expect(usage.secondary != nil)
         #expect(usage.extraRateWindows?.count == 4)
+        let thirdPartySession = try #require(usage.extraRateWindows?.first { $0.id.hasSuffix("3p-5h") })
+        #expect(thirdPartySession.usageKnown)
+        #expect(thirdPartySession.window.remainingPercent == 100)
+        #expect(thirdPartySession.window.resetsAt == nil)
     }
 
     @Test

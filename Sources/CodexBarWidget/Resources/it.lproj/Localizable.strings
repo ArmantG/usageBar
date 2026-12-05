@@ -54,13 +54,6 @@
 "Claude and GPT" = "Claude e GPT";
 "Code 7-day" = "Codice 7 giorni Limite";
 "Code review" = "Revisione codice";
-"CodexBar Account Usage" = "CodexBar Utilizzo dell'account";
-"CodexBar Burn Down" = "CodexBar Limite bruciatura";
-"CodexBar Burn Down (Combined)" = "CodexBar Limite bruciatura (combinato)";
-"CodexBar History" = "CodexBar Storia";
-"CodexBar Metric" = "CodexBar Metrica";
-"CodexBar Switcher" = "Commutatore CodexBar";
-"CodexBar Usage" = "Utilizzo CodexBar";
 "Compact widget for credits or cost." = "Widget compatto per Crediti o costo.";
 "Core 5h" = "Core 5 ore";
 "Core 7-day" = "Nucleo 7 giorni Limite";
@@ -76,8 +69,8 @@
 "Daily usage" = "Utilizzo quotidiano";
 "Deployment" = "Distribuzione";
 "Edit predictions" = "Modifica previsioni";
-"Enable a provider in CodexBar → Settings → Providers." = "Abilita un provider in CodexBar → Impostazioni → Provider.";
-"Enable account widgets in CodexBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Abilita i widget dell'account in CodexBar → Impostazioni → Menu → Widget. Quindi modifica questo widget per scegliere un account.";
+"Enable a provider in UsageBar → Settings → Providers." = "Abilita un provider in UsageBar → Impostazioni → Provider.";
+"Enable account widgets in UsageBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Abilita i widget dell'account in UsageBar → Impostazioni → Menu → Widget. Quindi modifica questo widget per scegliere un account.";
 "Extra usage" = "Utilizzo extra";
 "Extra usage balance" = "Saldo di utilizzo extra";
 "Five-hour quota" = "Cinque ore Limite";
@@ -102,8 +95,8 @@
 "No data" = "Nessun dato";
 "Not reported by %@" = "Non segnalato da %@";
 "On-demand" = "Utilizzo su richiesta";
-"Open CodexBar" = "Apri CodexBar";
-"Open CodexBar to refresh, or edit this widget to choose another account." = "Apri CodexBar per aggiornare o modifica questo widget per scegliere un altro account.";
+"Open UsageBar" = "Apri UsageBar";
+"Open UsageBar to refresh, or edit this widget to choose another account." = "Apri UsageBar per aggiornare o modifica questo widget per scegliere un altro account.";
 "Overage" = "Eccedenza";
 "Peak %@" = "Picco %@";
 "Personal" = "Personale";
@@ -124,6 +117,7 @@
 "Ran out" = "Limite esaurito";
 "Rate limit" = "Limite di richieste";
 "Refill" = "Ricarica";
+"Remaining allowances for up to four saved subscriptions." = "Quote rimanenti per un massimo di quattro abbonamenti salvati.";
 "Remaining budget compared with an ideal steady burn rate." = "Budget rimanente rispetto a una velocità di combustione costante ideale.";
 "Requests" = "Richieste";
 "Reset: %@" = "Ripristina: %@";
@@ -149,6 +143,7 @@
 "Shared pool" = "Quota condivisa";
 "Sonnet" = "Claude Sonnet";
 "Spend" = "Spesa";
+"Stale" = "Non aggiornato";
 "Standard" = "Norma";
 "Status" = "Stato";
 "Subscription" = "Abbonamento";
@@ -164,6 +159,7 @@
 "Tokens" = "token";
 "Total" = "Totale";
 "Two quota burn-down charts in one tile." = "Due grafici burn-down Limite in un unico riquadro.";
+"Unavailable" = "Non disponibile";
 "Unavailable account" = "Account: Non disponibile";
 "Usage" = "Utilizzo";
 "Usage history chart with recent totals." = "Grafico della cronologia di utilizzo con i totali recenti.";
@@ -171,6 +167,14 @@
 "Usage limits and reset countdowns for one saved account." = "Limiti di utilizzo e ripristino dei conti alla rovescia per un account salvato.";
 "Usage widget with a provider switcher." = "Widget di utilizzo con un cambio di provider.";
 "Usage window" = "Finestra di utilizzo";
+"UsageBar Account Usage" = "UsageBar Utilizzo dell'account";
+"UsageBar Burn Down" = "UsageBar Limite bruciatura";
+"UsageBar Burn Down (Combined)" = "UsageBar Limite bruciatura (combinato)";
+"UsageBar History" = "UsageBar Storia";
+"UsageBar Metric" = "UsageBar Metrica";
+"UsageBar Subscription Overview" = "Riepilogo abbonamenti UsageBar";
+"UsageBar Switcher" = "Commutatore UsageBar";
+"UsageBar Usage" = "Utilizzo UsageBar";
 "Voices" = "Voci";
 "Weekly" = "Settimanale";
 "Weekly (7-day)" = "Settimanale (7 giorni)";

@@ -58,7 +58,6 @@ extension SettingsStore {
             self.updateTokenAccount(
                 provider: .antigravity,
                 accountID: account.id,
-                label: label,
                 token: token,
                 externalIdentifier: .some(email))
             self.setActiveTokenAccountIndex(index, for: .antigravity)

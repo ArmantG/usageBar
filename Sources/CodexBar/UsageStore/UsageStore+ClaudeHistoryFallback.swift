@@ -112,6 +112,7 @@ extension UsageStore {
         if self.isPreservableNetworkTransportError(error) || BrowserSessionFailurePolicy.isTransient(error) {
             return true
         }
+        if self.savedQuotaServiceStatus(error) != nil { return true }
         if error is ProviderBrowserSessionFailure { return false }
 
         let message = error.localizedDescription.lowercased()
@@ -120,6 +121,18 @@ extension UsageStore {
             message.contains("cancelled") ||
             message.contains("network connection was lost") ||
             message.contains("not connected to the internet")
+    }
+
+    nonisolated static func savedQuotaServiceStatus(_ error: Error) -> Int? {
+        if case let .temporarilyUnavailable(status) = error as? AntigravityRemoteFetchError {
+            return status
+        }
+        if case let .serverError(status, _) = error as? CodexOAuthFetchError,
+           status == 408 || status == 429 || status >= 500
+        {
+            return status
+        }
+        return nil
     }
 
     nonisolated static func lastAvailableFailedFetchKind(

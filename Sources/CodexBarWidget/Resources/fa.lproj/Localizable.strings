@@ -54,13 +54,6 @@
 "Claude and GPT" = "Claude و GPT";
 "Code 7-day" = "کد 7 روزه سهمیه";
 "Code review" = "بررسی کد";
-"CodexBar Account Usage" = "استفاده از حساب CodexBar";
-"CodexBar Burn Down" = "سوختگی CodexBar سهمیه";
-"CodexBar Burn Down (Combined)" = "سوختگی CodexBar سهمیه (ترکیبی)";
-"CodexBar History" = "تاریخچه CodexBar";
-"CodexBar Metric" = "CodexBar معیار";
-"CodexBar Switcher" = "سوئیچر CodexBar";
-"CodexBar Usage" = "استفاده از CodexBar";
 "Compact widget for credits or cost." = "ویجت فشرده برای اعتبارات یا هزینه.";
 "Core 5h" = "هسته 5 ساعته";
 "Core 7-day" = "هسته 7 روزه سهمیه";
@@ -76,8 +69,8 @@
 "Daily usage" = "استفاده روزانه";
 "Deployment" = "استقرار";
 "Edit predictions" = "ویرایش پیش بینی ها";
-"Enable a provider in CodexBar → Settings → Providers." = "یک ارائه‌دهنده را در CodexBar → تنظیمات → ارائه‌دهندگان فعال کنید.";
-"Enable account widgets in CodexBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "ویجت های حساب را در CodexBar → تنظیمات → منو → ابزارک ها فعال کنید. سپس این ویجت را ویرایش کنید تا یک حساب کاربری انتخاب کنید.";
+"Enable a provider in UsageBar → Settings → Providers." = "یک ارائه‌دهنده را در UsageBar → تنظیمات → ارائه‌دهندگان فعال کنید.";
+"Enable account widgets in UsageBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "ویجت های حساب را در UsageBar → تنظیمات → منو → ابزارک ها فعال کنید. سپس این ویجت را ویرایش کنید تا یک حساب کاربری انتخاب کنید.";
 "Extra usage" = "استفاده اضافی";
 "Extra usage balance" = "موجودی استفاده اضافی";
 "Five-hour quota" = "پنج ساعته سهمیه";
@@ -102,8 +95,8 @@
 "No data" = "داده ای وجود ندارد";
 "Not reported by %@" = "توسط %@ گزارش نشده است";
 "On-demand" = "استفاده بر حسب تقاضا";
-"Open CodexBar" = "CodexBar را باز کنید";
-"Open CodexBar to refresh, or edit this widget to choose another account." = "CodexBar را برای بازخوانی باز کنید، یا این ویجت را ویرایش کنید تا حساب دیگری انتخاب کنید.";
+"Open UsageBar" = "UsageBar را باز کنید";
+"Open UsageBar to refresh, or edit this widget to choose another account." = "UsageBar را برای بازخوانی باز کنید، یا این ویجت را ویرایش کنید تا حساب دیگری انتخاب کنید.";
 "Overage" = "اضافه هزینه";
 "Peak %@" = "پیک %@";
 "Personal" = "زندگی شخصی";
@@ -124,6 +117,7 @@
 "Ran out" = "سهمیه تخلیه شد";
 "Rate limit" = "محدودیت نرخ";
 "Refill" = "دوباره پر کنید";
+"Remaining allowances for up to four saved subscriptions." = "سهمیهٔ باقی‌مانده برای حداکثر چهار اشتراک ذخیره‌شده.";
 "Remaining budget compared with an ideal steady burn rate." = "بودجه باقی مانده در مقایسه با نرخ سوزاندن ثابت ایده آل.";
 "Requests" = "درخواست ها";
 "Reset: %@" = "تنظیم مجدد: %@";
@@ -149,6 +143,7 @@
 "Shared pool" = "سهمیه مشترک";
 "Sonnet" = "Sonnet";
 "Spend" = "هزینه";
+"Stale" = "قدیمی";
 "Standard" = "استاندارد";
 "Status" = "وضعیت";
 "Subscription" = "اشتراک";
@@ -164,6 +159,7 @@
 "Tokens" = "توکن ها";
 "Total" = "مجموع";
 "Two quota burn-down charts in one tile." = "دو نمودار سوختگی سهمیه در یک کاشی.";
+"Unavailable" = "در دسترس نیست";
 "Unavailable account" = "حساب: در دسترس نیست";
 "Usage" = "کاربرد";
 "Usage history chart with recent totals." = "نمودار تاریخچه استفاده با مجموع اخیر.";
@@ -171,6 +167,14 @@
 "Usage limits and reset countdowns for one saved account." = "محدودیت های استفاده و بازنشانی شمارش معکوس برای یک حساب ذخیره شده.";
 "Usage widget with a provider switcher." = "استفاده از ویجت با تغییر دهنده ارائه دهنده.";
 "Usage window" = "پنجره استفاده";
+"UsageBar Account Usage" = "استفاده از حساب UsageBar";
+"UsageBar Burn Down" = "سوختگی UsageBar سهمیه";
+"UsageBar Burn Down (Combined)" = "سوختگی UsageBar سهمیه (ترکیبی)";
+"UsageBar History" = "تاریخچه UsageBar";
+"UsageBar Metric" = "UsageBar معیار";
+"UsageBar Subscription Overview" = "نمای کلی اشتراک‌های UsageBar";
+"UsageBar Switcher" = "سوئیچر UsageBar";
+"UsageBar Usage" = "استفاده از UsageBar";
 "Voices" = "صداها";
 "Weekly" = "هفتگی";
 "Weekly (7-day)" = "هفتگی (7 روزه)";

@@ -74,7 +74,10 @@ extension AntigravityStatusProbe {
         let bucketId = (payload.bucketId ?? payload.id)?.trimmingCharacters(in: .whitespacesAndNewlines)
         let displayName = (payload.displayName ?? payload.name)?.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let resolvedBucketId = bucketId, !resolvedBucketId.isEmpty else { return nil }
-        let resetTime = payload.resetTime.flatMap { Self.parseDate($0) }
+        let resetTime: Date? = payload.resetTime.flatMap { value in
+            guard let date = Self.parseDate(value), date.timeIntervalSince1970 > 0 else { return nil }
+            return date
+        }
         return AntigravityQuotaSummaryBucket(
             bucketId: resolvedBucketId,
             displayName: self.nonEmpty(displayName) ?? resolvedBucketId,

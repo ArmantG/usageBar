@@ -47,7 +47,7 @@ struct AboutPane: View {
                 AboutLinkRow(
                     icon: "chevron.left.slash.chevron.right",
                     title: L("link_github"),
-                    url: "https://github.com/steipete/CodexBar")
+                    url: "https://github.com/ArmantG/usageBar")
                 AboutLinkRow(icon: "globe", title: L("link_website"), url: "https://codexbar.app")
                 AboutLinkRow(icon: "bird", title: L("link_twitter"), url: "https://twitter.com/steipete")
                 AboutLinkRow(icon: "envelope", title: L("link_email"), url: "mailto:peter@steipete.me")
@@ -159,7 +159,7 @@ struct AboutPane: View {
             }
 
             VStack(spacing: 2) {
-                Text("CodexBar")
+                Text(verbatim: "UsageBar")
                     .font(.title3).bold()
                 Text(String(format: L("version_format"), AppVersion.displayString))
                     .foregroundStyle(.secondary)
@@ -190,7 +190,7 @@ struct AboutPane: View {
     }
 
     private func openProjectHome() {
-        guard let url = URL(string: "https://github.com/steipete/CodexBar") else { return }
+        guard let url = URL(string: "https://github.com/ArmantG/usageBar") else { return }
         NSWorkspace.shared.open(url)
     }
 }
@@ -210,10 +210,10 @@ struct AboutHomebrewUpdateStatusView: View {
         case .checking:
             Self.progressRow(L("Checking for updates…"))
         case .upToDate:
-            Label(L("CodexBar is up to date"), systemImage: "checkmark.circle.fill")
+            Label(L("UsageBar is up to date"), systemImage: "checkmark.circle.fill")
                 .foregroundStyle(.secondary)
         case let .available(version):
-            LabeledContent(String(format: L("CodexBar %@ is available"), version)) {
+            LabeledContent(String(format: L("UsageBar %@ is available"), version)) {
                 Button(String(format: L("Update to %@"), version)) { self.updater.installUpdate() }
                     .buttonStyle(.borderedProminent)
                     .accessibilityIdentifier("about-homebrew-install-update")

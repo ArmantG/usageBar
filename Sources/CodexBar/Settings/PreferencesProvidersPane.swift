@@ -126,6 +126,7 @@ struct ProvidersPane: View {
                         },
                         renameAccount: { account, name in
                             self.settings.renameCodexAccount(account, to: name)
+                            self.store.persistWidgetSnapshot(reason: "codex-account-rename")
                         })
                 }
             })
@@ -520,6 +521,9 @@ struct ProvidersPane: View {
             })
         descriptor.editAccount = { accountID, label, token in
             self.settings.updateTokenAccount(provider: provider, accountID: accountID, label: label, token: token)
+            if provider == .antigravity {
+                self.store.persistWidgetSnapshot(reason: "antigravity-account-rename")
+            }
         }
         descriptor.moveAccount = { accountID, destination in
             self.settings.moveTokenAccount(provider: provider, accountID: accountID, to: destination)

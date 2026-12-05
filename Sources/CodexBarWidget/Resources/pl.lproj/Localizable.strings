@@ -54,13 +54,6 @@
 "Claude and GPT" = "Claude i GPT";
 "Code 7-day" = "Kod 7-dniowy Limit";
 "Code review" = "Przegląd kodu";
-"CodexBar Account Usage" = "Użycie konta CodexBar";
-"CodexBar Burn Down" = "Przepalenie CodexBar Limit";
-"CodexBar Burn Down (Combined)" = "CodexBar Limit wypalanie (połączone)";
-"CodexBar History" = "Historia CodexBar";
-"CodexBar Metric" = "CodexBar Wskaźnik";
-"CodexBar Switcher" = "Przełącznik CodexBar";
-"CodexBar Usage" = "Użycie CodexBar";
 "Compact widget for credits or cost." = "Kompaktowy widget dla Kredyty lub koszt.";
 "Core 5h" = "Rdzeń 5-godzinny";
 "Core 7-day" = "Core 7-dniowy Limit";
@@ -76,8 +69,8 @@
 "Daily usage" = "Codzienne użytkowanie";
 "Deployment" = "Wdrożenie";
 "Edit predictions" = "Edytuj prognozy";
-"Enable a provider in CodexBar → Settings → Providers." = "Włącz dostawcę w CodexBar → Ustawienia → Dostawcy.";
-"Enable account widgets in CodexBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Włącz widżety konta w CodexBar → Ustawienia → Menu → Widżety. Następnie edytuj ten widget, aby wybrać konto.";
+"Enable a provider in UsageBar → Settings → Providers." = "Włącz dostawcę w UsageBar → Ustawienia → Dostawcy.";
+"Enable account widgets in UsageBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Włącz widżety konta w UsageBar → Ustawienia → Menu → Widżety. Następnie edytuj ten widget, aby wybrać konto.";
 "Extra usage" = "Dodatkowe użycie";
 "Extra usage balance" = "Dodatkowe saldo użytkowania";
 "Five-hour quota" = "Pięciogodzinny Limit";
@@ -102,8 +95,8 @@
 "No data" = "Brak danych";
 "Not reported by %@" = "Nie zgłoszone przez %@";
 "On-demand" = "Użycie na żądanie";
-"Open CodexBar" = "Otwórz CodexBar";
-"Open CodexBar to refresh, or edit this widget to choose another account." = "Otwórz CodexBar, aby odświeżyć, lub edytuj ten widget, aby wybrać inne konto.";
+"Open UsageBar" = "Otwórz UsageBar";
+"Open UsageBar to refresh, or edit this widget to choose another account." = "Otwórz UsageBar, aby odświeżyć, lub edytuj ten widget, aby wybrać inne konto.";
 "Overage" = "Nadwyżka";
 "Peak %@" = "Szczyt %@";
 "Personal" = "Osobiste";
@@ -124,6 +117,7 @@
 "Ran out" = "Limit wyczerpany";
 "Rate limit" = "Limit częstotliwości żądań";
 "Refill" = "Uzupełnij";
+"Remaining allowances for up to four saved subscriptions." = "Pozostałe limity maksymalnie czterech zapisanych subskrypcji.";
 "Remaining budget compared with an ideal steady burn rate." = "Pozostały budżet w porównaniu z idealnym, stałym współczynnikiem spalania.";
 "Requests" = "Żądania";
 "Reset: %@" = "Resetuj: %@";
@@ -149,6 +143,7 @@
 "Shared pool" = "Wspólny limit";
 "Sonnet" = "Sonnet";
 "Spend" = "Wydatki";
+"Stale" = "Nieaktualne";
 "Standard" = "Standardowe";
 "Status" = "Stan";
 "Subscription" = "Subskrypcja";
@@ -164,6 +159,7 @@
 "Tokens" = "tokeny";
 "Total" = "Łącznie";
 "Two quota burn-down charts in one tile." = "Dwa wykresy spalania Limit na jednym kafelku.";
+"Unavailable" = "Niedostępne";
 "Unavailable account" = "Konto: Niedostępne";
 "Usage" = "Zużycie";
 "Usage history chart with recent totals." = "Wykres historii użytkowania z ostatnimi sumami.";
@@ -171,6 +167,14 @@
 "Usage limits and reset countdowns for one saved account." = "Limity wykorzystania i resetowanie odliczania dla jednego zapisanego konta.";
 "Usage widget with a provider switcher." = "Widżet użytkowania z przełącznikiem dostawców.";
 "Usage window" = "Okno użytkowania";
+"UsageBar Account Usage" = "Użycie konta UsageBar";
+"UsageBar Burn Down" = "Przepalenie UsageBar Limit";
+"UsageBar Burn Down (Combined)" = "UsageBar Limit wypalanie (połączone)";
+"UsageBar History" = "Historia UsageBar";
+"UsageBar Metric" = "UsageBar Wskaźnik";
+"UsageBar Subscription Overview" = "Przegląd subskrypcji UsageBar";
+"UsageBar Switcher" = "Przełącznik UsageBar";
+"UsageBar Usage" = "Użycie UsageBar";
 "Voices" = "Głosy";
 "Weekly" = "Tydzień";
 "Weekly (7-day)" = "Tygodniowy (7-dniowy)";

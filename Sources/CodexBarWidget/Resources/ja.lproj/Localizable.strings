@@ -54,13 +54,6 @@
 "Claude and GPT" = "Claude および GPT";
 "Code 7-day" = "コード 7 日間 クォータ";
 "Code review" = "コードレビュー";
-"CodexBar Account Usage" = "CodexBar アカウントの使用状況";
-"CodexBar Burn Down" = "CodexBar クォータ バーンダウン";
-"CodexBar Burn Down (Combined)" = "CodexBar クォータ バーンダウン（複合）";
-"CodexBar History" = "CodexBarの歴史";
-"CodexBar Metric" = "CodexBar 指標";
-"CodexBar Switcher" = "CodexBar スイッチャー";
-"CodexBar Usage" = "CodexBarの使用法";
 "Compact widget for credits or cost." = "クレジット またはコストのコンパクトなウィジェット。";
 "Core 5h" = "コア5時間";
 "Core 7-day" = "コア 7 日間 クォータ";
@@ -76,8 +69,8 @@
 "Daily usage" = "毎日の使用量";
 "Deployment" = "デプロイメント";
 "Edit predictions" = "予測の編集";
-"Enable a provider in CodexBar → Settings → Providers." = "CodexBar → 設定 → プロバイダーでプロバイダーを有効にしてください。";
-"Enable account widgets in CodexBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "CodexBar → 設定 → メニュー → ウィジェットでアカウント ウィジェットを有効にします。次に、このウィジェットを編集してアカウントを選択します。";
+"Enable a provider in UsageBar → Settings → Providers." = "UsageBar → 設定 → プロバイダーでプロバイダーを有効にしてください。";
+"Enable account widgets in UsageBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "UsageBar → 設定 → メニュー → ウィジェットでアカウント ウィジェットを有効にします。次に、このウィジェットを編集してアカウントを選択します。";
 "Extra usage" = "追加使用量";
 "Extra usage balance" = "追加使用残高";
 "Five-hour quota" = "5時間 クォータ";
@@ -102,8 +95,8 @@
 "No data" = "データなし";
 "Not reported by %@" = "%@ では報告されていません";
 "On-demand" = "オンデマンドでの使用";
-"Open CodexBar" = "CodexBarを開く";
-"Open CodexBar to refresh, or edit this widget to choose another account." = "CodexBar を開いて更新するか、このウィジェットを編集して別のアカウントを選択します。";
+"Open UsageBar" = "UsageBarを開く";
+"Open UsageBar to refresh, or edit this widget to choose another account." = "UsageBar を開いて更新するか、このウィジェットを編集して別のアカウントを選択します。";
 "Overage" = "超過分";
 "Peak %@" = "ピーク %@";
 "Personal" = "個人";
@@ -124,6 +117,7 @@
 "Ran out" = "クォータ が枯渇しました";
 "Rate limit" = "レート制限";
 "Refill" = "リフィル";
+"Remaining allowances for up to four saved subscriptions." = "保存した最大4件のサブスクリプションの残り枠を表示します。";
 "Remaining budget compared with an ideal steady burn rate." = "理想的な安定した燃焼速度と比較した残りの予算。";
 "Requests" = "リクエスト";
 "Reset: %@" = "リセット: %@";
@@ -149,6 +143,7 @@
 "Shared pool" = "共有プール";
 "Sonnet" = "Sonnet";
 "Spend" = "支出";
+"Stale" = "未更新";
 "Standard" = "標準";
 "Status" = "ステータス";
 "Subscription" = "定期購入";
@@ -164,6 +159,7 @@
 "Tokens" = "トークン";
 "Total" = "合計";
 "Two quota burn-down charts in one tile." = "1 つのタイルに 2 つの クォータ バーンダウン チャート。";
+"Unavailable" = "利用不可";
 "Unavailable account" = "アカウント: 利用不可";
 "Usage" = "使用量";
 "Usage history chart with recent totals." = "最近の合計を含む使用履歴グラフ。";
@@ -171,6 +167,14 @@
 "Usage limits and reset countdowns for one saved account." = "保存された 1 つのアカウントの使用制限とカウントダウンのリセット。";
 "Usage widget with a provider switcher." = "プロバイダースイッチャーを使用した使用状況ウィジェット。";
 "Usage window" = "利用窓口";
+"UsageBar Account Usage" = "UsageBar アカウントの使用状況";
+"UsageBar Burn Down" = "UsageBar クォータ バーンダウン";
+"UsageBar Burn Down (Combined)" = "UsageBar クォータ バーンダウン（複合）";
+"UsageBar History" = "UsageBarの歴史";
+"UsageBar Metric" = "UsageBar 指標";
+"UsageBar Subscription Overview" = "UsageBar サブスクリプション概要";
+"UsageBar Switcher" = "UsageBar スイッチャー";
+"UsageBar Usage" = "UsageBarの使用法";
 "Voices" = "声";
 "Weekly" = "週間";
 "Weekly (7-day)" = "毎週（7日間）";

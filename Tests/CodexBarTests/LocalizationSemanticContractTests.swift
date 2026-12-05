@@ -41,7 +41,7 @@ struct LocalizationSemanticContractTests {
         ("tr", "API keys", "anahtarları"),
         ("tr", "Bank cap", "üst sınırı"),
         ("uk", "Routed", "Маршрутизовано"),
-        ("ar", "CodexBar Switcher", "مبدّل"),
+        ("ar", "UsageBar Switcher", "مبدّل"),
         ("tr", "Runs out in", "kalan süre"),
         ("th", "Sonnet", "Sonnet"),
         ("ar", "Workspace spend · 30d", "يومًا"),

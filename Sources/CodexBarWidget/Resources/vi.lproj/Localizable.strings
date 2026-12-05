@@ -54,13 +54,6 @@
 "Claude and GPT" = "Claude và GPT";
 "Code 7-day" = "Mã 7 ngày Hạn mức";
 "Code review" = "Xem xét mã";
-"CodexBar Account Usage" = "Sử dụng tài khoản CodexBar";
-"CodexBar Burn Down" = "Sự cố cháy CodexBar Hạn mức";
-"CodexBar Burn Down (Combined)" = "Đốt cháy CodexBar Hạn mức (kết hợp)";
-"CodexBar History" = "Lịch sử CodexBar";
-"CodexBar Metric" = "CodexBar Chỉ số";
-"CodexBar Switcher" = "Bộ chuyển đổi CodexBar";
-"CodexBar Usage" = "Cách sử dụng CodexBar";
 "Compact widget for credits or cost." = "Tiện ích nhỏ gọn dành cho Tín dụng hoặc có giá thành.";
 "Core 5h" = "Cốt lõi 5 giờ";
 "Core 7-day" = "Lõi 7 ngày Hạn mức";
@@ -76,8 +69,8 @@
 "Daily usage" = "sử dụng hàng ngày";
 "Deployment" = "Triển khai";
 "Edit predictions" = "Chỉnh sửa dự đoán";
-"Enable a provider in CodexBar → Settings → Providers." = "Bật một nhà cung cấp trong CodexBar → Cài đặt → Nhà cung cấp.";
-"Enable account widgets in CodexBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Kích hoạt tiện ích tài khoản trong CodexBar → Cài đặt → Menu → Tiện ích. Sau đó chỉnh sửa tiện ích này để chọn tài khoản.";
+"Enable a provider in UsageBar → Settings → Providers." = "Bật một nhà cung cấp trong UsageBar → Cài đặt → Nhà cung cấp.";
+"Enable account widgets in UsageBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Kích hoạt tiện ích tài khoản trong UsageBar → Cài đặt → Menu → Tiện ích. Sau đó chỉnh sửa tiện ích này để chọn tài khoản.";
 "Extra usage" = "Thêm Mức sử dụng";
 "Extra usage balance" = "Số dư sử dụng thêm";
 "Five-hour quota" = "Hạn mức năm giờ";
@@ -102,8 +95,8 @@
 "No data" = "Không có dữ liệu";
 "Not reported by %@" = "Không được báo cáo bởi %@";
 "On-demand" = "Sử dụng theo yêu cầu";
-"Open CodexBar" = "Mở CodexBar";
-"Open CodexBar to refresh, or edit this widget to choose another account." = "Mở CodexBar để làm mới hoặc chỉnh sửa tiện ích này để chọn tài khoản khác.";
+"Open UsageBar" = "Mở UsageBar";
+"Open UsageBar to refresh, or edit this widget to choose another account." = "Mở UsageBar để làm mới hoặc chỉnh sửa tiện ích này để chọn tài khoản khác.";
 "Overage" = "Vượt mức";
 "Peak %@" = "Đỉnh %@";
 "Personal" = "Cá nhân";
@@ -124,6 +117,7 @@
 "Ran out" = "Hạn mức đã cạn kiệt";
 "Rate limit" = "Giới hạn tỷ lệ";
 "Refill" = "Nạp tiền";
+"Remaining allowances for up to four saved subscriptions." = "Hạn mức còn lại của tối đa bốn gói đăng ký đã lưu.";
 "Remaining budget compared with an ideal steady burn rate." = "Ngân sách còn lại so với tốc độ đốt ổn định lý tưởng.";
 "Requests" = "Yêu cầu";
 "Reset: %@" = "Đặt lại: %@";
@@ -149,6 +143,7 @@
 "Shared pool" = "Hạn mức dùng chung";
 "Sonnet" = "Sonnet";
 "Spend" = "Chi phí";
+"Stale" = "Chưa cập nhật";
 "Standard" = "Tiêu chuẩn";
 "Status" = "Trạng thái";
 "Subscription" = "Đăng ký";
@@ -164,6 +159,7 @@
 "Tokens" = "mã thông báo";
 "Total" = "Tổng";
 "Two quota burn-down charts in one tile." = "Hai biểu đồ ghi lại Hạn mức trong một ô.";
+"Unavailable" = "Không có sẵn";
 "Unavailable account" = "Tài khoản: Không có sẵn";
 "Usage" = "Mức sử dụng";
 "Usage history chart with recent totals." = "Biểu đồ lịch sử sử dụng với tổng số gần đây.";
@@ -171,6 +167,14 @@
 "Usage limits and reset countdowns for one saved account." = "Giới hạn sử dụng và đặt lại đếm ngược cho một tài khoản đã lưu.";
 "Usage widget with a provider switcher." = "Tiện ích sử dụng với trình chuyển đổi nhà cung cấp.";
 "Usage window" = "Cửa sổ sử dụng";
+"UsageBar Account Usage" = "Sử dụng tài khoản UsageBar";
+"UsageBar Burn Down" = "Sự cố cháy UsageBar Hạn mức";
+"UsageBar Burn Down (Combined)" = "Đốt cháy UsageBar Hạn mức (kết hợp)";
+"UsageBar History" = "Lịch sử UsageBar";
+"UsageBar Metric" = "UsageBar Chỉ số";
+"UsageBar Subscription Overview" = "Tổng quan gói đăng ký UsageBar";
+"UsageBar Switcher" = "Bộ chuyển đổi UsageBar";
+"UsageBar Usage" = "Cách sử dụng UsageBar";
 "Voices" = "Tiếng nói";
 "Weekly" = "Hàng tuần";
 "Weekly (7-day)" = "Hàng tuần (7 ngày)";

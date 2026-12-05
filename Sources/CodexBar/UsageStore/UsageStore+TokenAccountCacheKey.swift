@@ -4,7 +4,7 @@ import Foundation
 
 struct TokenAccountUsageSnapshot: Identifiable {
     let id: UUID
-    let account: ProviderTokenAccount
+    var account: ProviderTokenAccount
     let snapshot: UsageSnapshot?
     let error: String?
     let sourceLabel: String?
@@ -39,7 +39,9 @@ extension UsageStore {
         encoder.outputFormatting = [.sortedKeys]
         var material = Data(provider.rawValue.utf8)
         material.append((try? encoder.encode(config)) ?? Data())
-        material.append((try? encoder.encode(account.withModelRateLimits(nil))) ?? Data())
+        // Saved Antigravity OAuth ownership comes from the credential and verified provider ID.
+        let fetchAccount = provider == .antigravity ? account.withLabel("") : account
+        material.append((try? encoder.encode(fetchAccount.withModelRateLimits(nil))) ?? Data())
         if Self.tokenCostRequiresProviderSnapshot(provider) {
             material.append(Data(self.tokenSnapshotScopeSignature(for: provider).utf8))
         }

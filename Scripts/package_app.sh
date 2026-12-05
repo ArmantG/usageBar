@@ -42,13 +42,29 @@ resolve_package_signing_identity() {
     echo "ERROR: APP_IDENTITY must match exactly one valid identity (found $matches); use its full name or SHA-1 hash." >&2
     return 1
   fi
-  # Developer ID names end in the Team ID; development names may end in a personal ID instead.
   local team_pattern='^Developer ID Application: .+ \(([A-Z0-9]{10})\)$'
-  if [[ ! "$selected_name" =~ $team_pattern ]]; then
-    echo "ERROR: Cannot derive a Team ID from APP_IDENTITY; use a Developer ID Application identity." >&2
+  local team certificate
+  if [[ "$selected_name" =~ $team_pattern ]]; then
+    team="${BASH_REMATCH[1]}"
+  elif [[ "$LOWER_CONF" == "debug" && "$selected_name" == "Apple Development: "* ]]; then
+    # A development identity's display name can end in a personal ID; use the exact certificate's OU.
+    if ! certificate=$(security find-certificate -a -Z -p -c "$selected_name" |
+      awk -v hash="$selected_hash" '
+        /^SHA-1 hash:/ { selected = ($3 == hash) }
+        selected && /^-----BEGIN CERTIFICATE-----$/ { pem = 1 }
+        pem { print }
+        /^-----END CERTIFICATE-----$/ { pem = 0 }
+      ') || [[ -z "$certificate" ]] ||
+      ! team=$(openssl x509 -noout -subject -nameopt multiline <<<"$certificate" |
+        sed -n 's/^[[:space:]]*organizationalUnitName[[:space:]]*=[[:space:]]*//p') ||
+      [[ ! "$team" =~ ^[A-Z0-9]{10}$ ]]; then
+      echo "ERROR: Cannot read the Team ID from the selected Apple Development certificate." >&2
+      return 1
+    fi
+  else
+    echo "ERROR: Use Developer ID Application for a release, or Apple Development for a debug build." >&2
     return 1
   fi
-  local team="${BASH_REMATCH[1]}"
   if [[ -n "${APP_TEAM_ID:-}" && "$APP_TEAM_ID" != "$team" ]]; then
     echo "ERROR: APP_TEAM_ID does not match the selected signing identity." >&2
     return 1
@@ -364,8 +380,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleName</key><string>CodexBar</string>
-    <key>CFBundleDisplayName</key><string>CodexBar</string>
+    <key>CFBundleName</key><string>UsageBar</string>
+    <key>CFBundleDisplayName</key><string>UsageBar</string>
     <key>CFBundleIdentifier</key><string>${BUNDLE_ID}</string>
     <key>CFBundleExecutable</key><string>CodexBar</string>
     <key>CFBundlePackageType</key><string>APPL</string>
@@ -588,6 +604,8 @@ if [[ "$SIGNING_MODE" == "adhoc" ]]; then
 elif [[ "$ALLOW_LLDB" == "1" ]]; then
   CODESIGN_ID="-"
   CODESIGN_ARGS=(--force --sign "$CODESIGN_ID")
+elif [[ "$LOWER_CONF" == "debug" ]]; then
+  CODESIGN_ARGS=(--force --timestamp=none --options runtime --sign "$CODESIGN_ID")
 else
   CODESIGN_ARGS=(--force --timestamp --options runtime --sign "$CODESIGN_ID")
 fi

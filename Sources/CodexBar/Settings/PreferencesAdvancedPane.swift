@@ -34,8 +34,8 @@ struct AdvancedPane: View {
                     SettingsSectionFooter {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(status)
-                            Link(L("CodexBar Help"), destination: URL(
-                                string: "https://github.com/steipete/CodexBar/blob/main/docs/cli.md#install")!)
+                            Link(L("UsageBar Help"), destination: URL(
+                                string: "https://github.com/ArmantG/usageBar/blob/main/docs/cli.md#install")!)
                         }
                     }
                 }

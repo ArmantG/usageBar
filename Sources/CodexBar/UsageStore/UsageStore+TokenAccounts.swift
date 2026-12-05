@@ -113,9 +113,13 @@ extension UsageStore {
         let accountsByID = Dictionary(grouping: accounts, by: \.id).compactMapValues { matches in
             matches.count == 1 ? matches[0] : nil
         }
-        return (self.accountSnapshots[provider.instanceID] ?? []).filter { cached in
-            guard let account = accountsByID[cached.account.id] else { return false }
-            return cached.cacheKey == self.tokenAccountSnapshotCacheKey(provider: provider, account: account)
+        return (self.accountSnapshots[provider.instanceID] ?? []).compactMap { cached in
+            guard let account = accountsByID[cached.id],
+                  cached.cacheKey == self.tokenAccountSnapshotCacheKey(provider: provider, account: account)
+            else { return nil }
+            var current = cached
+            current.account = account
+            return current
         }
     }
 
@@ -157,15 +161,8 @@ extension UsageStore {
         {
             return
         }
-        let accounts = self.limitedCodexVisibleAccounts(
-            projection.visibleAccounts.filter { requestedAccountIDs?.contains($0.id) ?? true },
-            snapshots: self.codexAccountSnapshots,
-            activeVisibleAccountID: projection.activeVisibleAccountID)
-        guard requestedAccountIDs != nil ? !accounts.isEmpty : accounts.count > 1 else {
-            if requestedAccountIDs != nil { return }
-            self.codexAccountSnapshots = []
-            return
-        }
+        let accounts = self.dueCodexAccounts(in: projection, requestedAccountIDs: requestedAccountIDs)
+        guard !accounts.isEmpty else { return }
         let managedAccountIDsWithReadableAuthAtStart = self.codexManagedAccountIDsWithReadableAuth()
 
         let originalVisibleAccountID = projection.activeVisibleAccountID
@@ -210,6 +207,10 @@ extension UsageStore {
                 }
                 continue
             }
+            self.recordSavedAccountRefresh(
+                provider: .codex,
+                key: Self.codexAccountBackoffKey(account),
+                outcome: outcome)
             let resolved = self.resolveCodexAccountOutcome(
                 outcome,
                 account: account,
@@ -521,7 +522,8 @@ extension UsageStore {
             self.reconcileSelectedTokenAccountSnapshotBeforeRefresh(provider: provider, accounts: accounts)
             return
         }
-        let limitedAccounts = self.limitedTokenAccounts(accounts, selected: selectedAccount)
+        let candidates = self.limitedTokenAccounts(accounts, selected: selectedAccount)
+        let limitedAccounts = self.dueTokenAccounts(candidates, allAccounts: accounts, provider: provider)
 
         // Capture the prior per-account snapshot state so we can preserve last-good
         // data when an in-flight refresh is cancelled (e.g. menu tab switches). Without
@@ -529,11 +531,13 @@ extension UsageStore {
         // misleading cards for accounts that previously had valid data.
         self.pruneTokenAccountSnapshots(provider: provider, accounts: accounts)
         self.activateCachedTokenAccountSnapshot(provider: provider, accountID: selectedAccount.id)
+        guard !limitedAccounts.isEmpty else { return }
         let priorSnapshots = self.accountSnapshots[provider.instanceID] ?? []
         let priorByAccountID = Dictionary(
             uniqueKeysWithValues: priorSnapshots.map { ($0.account.id, $0) })
 
-        var snapshots: [TokenAccountUsageSnapshot] = []
+        let skippedIDs = Set(candidates.map(\.id)).subtracting(limitedAccounts.map(\.id))
+        var snapshots = priorSnapshots.filter { skippedIDs.contains($0.id) }
         var historySamples: [(account: ProviderTokenAccount, snapshot: UsageSnapshot)] = []
         var selectedOutcome: ProviderFetchOutcome?
         var resolvedSelectedAccount: ProviderTokenAccount?
@@ -548,6 +552,10 @@ extension UsageStore {
             guard let account = self.uniqueTokenAccount(provider: provider, accountID: result.account.id)
             else { continue }
             let outcome = result.outcome
+            if provider == .antigravity {
+                let key = self.tokenAccountSnapshotCacheKey(provider: provider, account: account)
+                self.recordSavedAccountRefresh(provider: provider, key: key, outcome: outcome)
+            }
             let isCancellation: Bool = if case let .failure(error) = outcome.result {
                 Self.shouldSuppressProviderCancellation(error, priorSnapshot: priorByAccountID[account.id]?.snapshot)
             } else {
@@ -620,46 +628,6 @@ extension UsageStore {
             return true
         }
         return resultEmail == CodexIdentityResolver.normalizeEmail(account.email)
-    }
-
-    func limitedTokenAccounts(
-        _ accounts: [ProviderTokenAccount],
-        selected: ProviderTokenAccount?) -> [ProviderTokenAccount]
-    {
-        let limit = Self.tokenAccountMenuSnapshotLimit
-        if accounts.count <= limit {
-            return accounts
-        }
-        var limited = Array(accounts.prefix(limit))
-        if let selected, !limited.contains(where: { $0.id == selected.id }) {
-            limited.removeLast()
-            limited.append(selected)
-        }
-        return limited
-    }
-
-    func limitedCodexVisibleAccounts(
-        _ accounts: [CodexVisibleAccount],
-        snapshots: [CodexAccountUsageSnapshot] = [],
-        activeVisibleAccountID: String?) -> [CodexVisibleAccount]
-    {
-        let accounts = CodexAccountPresentationOrdering.orderedAccounts(
-            accounts,
-            snapshots: snapshots,
-            activeVisibleAccountID: activeVisibleAccountID)
-        let limit = Self.tokenAccountMenuSnapshotLimit
-        if accounts.count <= limit {
-            return accounts
-        }
-        var limited = Array(accounts.prefix(limit))
-        if let activeVisibleAccountID,
-           let active = accounts.first(where: { $0.id == activeVisibleAccountID }),
-           !limited.contains(where: { $0.id == activeVisibleAccountID })
-        {
-            limited.removeLast()
-            limited.append(active)
-        }
-        return limited
     }
 
     func fetchOutcome(

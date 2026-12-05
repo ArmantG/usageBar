@@ -277,7 +277,9 @@ struct ProviderSettingsTokenAccountsRowView: View {
                             }
                             .buttonStyle(.plain)
 
-                            if self.descriptor.primaryAddAction == nil, self.descriptor.editAccount != nil {
+                            if self.descriptor.editAccount != nil,
+                               self.descriptor.primaryAddAction == nil || self.descriptor.provider == .antigravity
+                            {
                                 Button(L("Edit")) {
                                     self.editingAccountID = account.id
                                     self.editLabel = account.label
@@ -455,10 +457,12 @@ struct ProviderSettingsTokenAccountsRowView: View {
     private func accountEditor(account: ProviderTokenAccount) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             TextField(L("Label"), text: self.$editLabel)
-            SecureField(L(self.descriptor.placeholder), text: self.$editToken)
-            Text(L("Leave blank to keep the saved credential."))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            if self.descriptor.provider != .antigravity {
+                SecureField(L(self.descriptor.placeholder), text: self.$editToken)
+                Text(L("Leave blank to keep the saved credential."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             HStack {
                 Button(L("Save")) {
                     let token = self.editToken.trimmingCharacters(in: .whitespacesAndNewlines)

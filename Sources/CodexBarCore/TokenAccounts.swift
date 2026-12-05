@@ -2,7 +2,7 @@ import Foundation
 
 public struct ProviderTokenAccount: Codable, Identifiable, Sendable {
     public let id: UUID
-    public let label: String
+    public private(set) var label: String
     public let token: String
     public let addedAt: TimeInterval
     public let lastUsed: TimeInterval?
@@ -107,6 +107,12 @@ public struct ProviderTokenAccount: Codable, Identifiable, Sendable {
 
     public var displayName: String {
         self.label
+    }
+
+    public func withLabel(_ label: String) -> Self {
+        var account = self
+        account.label = label
+        return account
     }
 
     public var sanitizedOrganizationID: String? {

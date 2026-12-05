@@ -54,13 +54,6 @@
 "Claude and GPT" = "Claude and GPT";
 "Code 7-day" = "Code 7-day";
 "Code review" = "Code review";
-"CodexBar Account Usage" = "CodexBar Account Usage";
-"CodexBar Burn Down" = "CodexBar Burn Down";
-"CodexBar Burn Down (Combined)" = "CodexBar Burn Down (Combined)";
-"CodexBar History" = "CodexBar History";
-"CodexBar Metric" = "CodexBar Metric";
-"CodexBar Switcher" = "CodexBar Switcher";
-"CodexBar Usage" = "CodexBar Usage";
 "Compact widget for credits or cost." = "Compact widget for credits or cost.";
 "Core 5h" = "Core 5h";
 "Core 7-day" = "Core 7-day";
@@ -76,8 +69,8 @@
 "Daily usage" = "Daily usage";
 "Deployment" = "Deployment";
 "Edit predictions" = "Edit predictions";
-"Enable a provider in CodexBar → Settings → Providers." = "Enable a provider in CodexBar → Settings → Providers.";
-"Enable account widgets in CodexBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Enable account widgets in CodexBar → Settings → Menu → Widgets. Then edit this widget to choose an account.";
+"Enable a provider in UsageBar → Settings → Providers." = "Enable a provider in UsageBar → Settings → Providers.";
+"Enable account widgets in UsageBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Enable account widgets in UsageBar → Settings → Menu → Widgets. Then edit this widget to choose an account.";
 "Extra usage" = "Extra usage";
 "Extra usage balance" = "Extra usage balance";
 "Five-hour quota" = "Five-hour quota";
@@ -102,8 +95,8 @@
 "No data" = "No data";
 "Not reported by %@" = "Not reported by %@";
 "On-demand" = "On-demand";
-"Open CodexBar" = "Open CodexBar";
-"Open CodexBar to refresh, or edit this widget to choose another account." = "Open CodexBar to refresh, or edit this widget to choose another account.";
+"Open UsageBar" = "Open UsageBar";
+"Open UsageBar to refresh, or edit this widget to choose another account." = "Open UsageBar to refresh, or edit this widget to choose another account.";
 "Overage" = "Overage";
 "Peak %@" = "Peak %@";
 "Personal" = "Personal";
@@ -124,6 +117,7 @@
 "Ran out" = "Ran out";
 "Rate limit" = "Rate limit";
 "Refill" = "Refill";
+"Remaining allowances for up to four saved subscriptions." = "Remaining allowances for up to four saved subscriptions.";
 "Remaining budget compared with an ideal steady burn rate." = "Remaining budget compared with an ideal steady burn rate.";
 "Requests" = "Requests";
 "Reset: %@" = "Reset: %@";
@@ -149,6 +143,7 @@
 "Shared pool" = "Shared pool";
 "Sonnet" = "Sonnet";
 "Spend" = "Spend";
+"Stale" = "Stale";
 "Standard" = "Standard";
 "Status" = "Status";
 "Subscription" = "Subscription";
@@ -164,6 +159,7 @@
 "Tokens" = "Tokens";
 "Total" = "Total";
 "Two quota burn-down charts in one tile." = "Two quota burn-down charts in one tile.";
+"Unavailable" = "Unavailable";
 "Unavailable account" = "Unavailable account";
 "Usage" = "Usage";
 "Usage history chart with recent totals." = "Usage history chart with recent totals.";
@@ -171,6 +167,14 @@
 "Usage limits and reset countdowns for one saved account." = "Usage limits and reset countdowns for one saved account.";
 "Usage widget with a provider switcher." = "Usage widget with a provider switcher.";
 "Usage window" = "Usage window";
+"UsageBar Account Usage" = "UsageBar Account Usage";
+"UsageBar Burn Down" = "UsageBar Burn Down";
+"UsageBar Burn Down (Combined)" = "UsageBar Burn Down (Combined)";
+"UsageBar History" = "UsageBar History";
+"UsageBar Metric" = "UsageBar Metric";
+"UsageBar Subscription Overview" = "UsageBar Subscription Overview";
+"UsageBar Switcher" = "UsageBar Switcher";
+"UsageBar Usage" = "UsageBar Usage";
 "Voices" = "Voices";
 "Weekly" = "Weekly";
 "Weekly (7-day)" = "Weekly (7-day)";

@@ -118,11 +118,11 @@ struct WidgetSnapshotPublicationTests {
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: false)
         await publish()
         #expect(publication == nil)
-        #expect(reloads == 6)
+        #expect(reloads == 5)
         try FileManager.default.removeItem(at: url)
         await publish()
         #expect(publication != nil)
-        #expect(reloads == 7)
+        #expect(reloads == 6)
     }
 
     @Test

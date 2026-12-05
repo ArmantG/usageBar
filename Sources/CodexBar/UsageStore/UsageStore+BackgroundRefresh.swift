@@ -43,6 +43,7 @@ extension UsageStore {
         self.lastSourceLabels.removeValue(forKey: provider.instanceID)
         self.lastFetchAttempts.removeValue(forKey: provider.instanceID)
         self.accountSnapshots.removeValue(forKey: provider.instanceID)
+        self.savedAccountRefreshBackoffs.removeValue(forKey: provider)
         if self.widgetVerifiedTokenSnapshots.removeValue(forKey: provider) != nil {
             self.widgetAccountSnapshotStore?.save(self.widgetVerifiedTokenSnapshots)
         }

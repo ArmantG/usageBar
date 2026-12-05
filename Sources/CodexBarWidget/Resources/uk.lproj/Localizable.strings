@@ -54,13 +54,6 @@
 "Claude and GPT" = "Claude і GPT";
 "Code 7-day" = "7-денна квота Code";
 "Code review" = "Огляд коду";
-"CodexBar Account Usage" = "Використання облікового запису CodexBar";
-"CodexBar Burn Down" = "CodexBar: темп вичерпання квоти";
-"CodexBar Burn Down (Combined)" = "CodexBar: темп вичерпання квоти (загальний)";
-"CodexBar History" = "Історія CodexBar";
-"CodexBar Metric" = "Показник CodexBar";
-"CodexBar Switcher" = "Перемикач CodexBar";
-"CodexBar Usage" = "Використання CodexBar";
 "Compact widget for credits or cost." = "Компактний віджет для кредитів або вартості.";
 "Core 5h" = "Основна 5-годинна квота";
 "Core 7-day" = "Основна 7-денна квота";
@@ -76,8 +69,8 @@
 "Daily usage" = "Щоденне використання";
 "Deployment" = "Розгортання";
 "Edit predictions" = "Прогнози змін у коді";
-"Enable a provider in CodexBar → Settings → Providers." = "Увімкніть постачальника в CodexBar → Налаштування → Постачальники.";
-"Enable account widgets in CodexBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Увімкніть віджети облікового запису в CodexBar → Налаштування → Меню → Віджети. Потім відредагуйте цей віджет, щоб вибрати обліковий запис.";
+"Enable a provider in UsageBar → Settings → Providers." = "Увімкніть постачальника в UsageBar → Налаштування → Постачальники.";
+"Enable account widgets in UsageBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Увімкніть віджети облікового запису в UsageBar → Налаштування → Меню → Віджети. Потім відредагуйте цей віджет, щоб вибрати обліковий запис.";
 "Extra usage" = "Додаткове використання";
 "Extra usage balance" = "Залишок додаткового використання";
 "Five-hour quota" = "П’ятигодинна квота";
@@ -102,8 +95,8 @@
 "No data" = "Немає даних";
 "Not reported by %@" = "Не повідомляє %@";
 "On-demand" = "Використання за вимогою";
-"Open CodexBar" = "Відкрити CodexBar";
-"Open CodexBar to refresh, or edit this widget to choose another account." = "Відкрийте CodexBar, щоб оновити, або змініть цей віджет, щоб вибрати інший обліковий запис.";
+"Open UsageBar" = "Відкрити UsageBar";
+"Open UsageBar to refresh, or edit this widget to choose another account." = "Відкрийте UsageBar, щоб оновити, або змініть цей віджет, щоб вибрати інший обліковий запис.";
 "Overage" = "Надлишок";
 "Peak %@" = "Пік %@";
 "Personal" = "Особистий";
@@ -124,6 +117,7 @@
 "Ran out" = "Вичерпано";
 "Rate limit" = "Обмеження частоти запитів";
 "Refill" = "Поповнення";
+"Remaining allowances for up to four saved subscriptions." = "Залишки квот для щонайбільше чотирьох збережених підписок.";
 "Remaining budget compared with an ideal steady burn rate." = "Залишок бюджету порівняно з рівномірним очікуваним темпом витрат.";
 "Requests" = "Запити";
 "Reset: %@" = "Скидання: %@";
@@ -149,6 +143,7 @@
 "Shared pool" = "Спільний пул";
 "Sonnet" = "Sonnet";
 "Spend" = "Витрати";
+"Stale" = "Застаріло";
 "Standard" = "Стандартний";
 "Status" = "Статус";
 "Subscription" = "Підписка";
@@ -164,6 +159,7 @@
 "Tokens" = "Токени";
 "Total" = "Усього";
 "Two quota burn-down charts in one tile." = "Два графіки вичерпання квоти в одному віджеті.";
+"Unavailable" = "Недоступний";
 "Unavailable account" = "Обліковий запис недоступний";
 "Usage" = "Використання";
 "Usage history chart with recent totals." = "Графік історії використання з останніми підсумками.";
@@ -171,6 +167,14 @@
 "Usage limits and reset countdowns for one saved account." = "Ліміти використання та зворотний відлік до їх скидання для одного збереженого облікового запису.";
 "Usage widget with a provider switcher." = "Віджет використання з перемикачем постачальників.";
 "Usage window" = "Вікно використання";
+"UsageBar Account Usage" = "Використання облікового запису UsageBar";
+"UsageBar Burn Down" = "UsageBar: темп вичерпання квоти";
+"UsageBar Burn Down (Combined)" = "UsageBar: темп вичерпання квоти (загальний)";
+"UsageBar History" = "Історія UsageBar";
+"UsageBar Metric" = "Показник UsageBar";
+"UsageBar Subscription Overview" = "Огляд підписок UsageBar";
+"UsageBar Switcher" = "Перемикач UsageBar";
+"UsageBar Usage" = "Використання UsageBar";
 "Voices" = "Голоси";
 "Weekly" = "Тижневий";
 "Weekly (7-day)" = "Тижневий (7 днів)";

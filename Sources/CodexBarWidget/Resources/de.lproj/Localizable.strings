@@ -54,13 +54,6 @@
 "Claude and GPT" = "Claude und GPT";
 "Code 7-day" = "Code 7-Tage-Kontingent";
 "Code review" = "Codeüberprüfung";
-"CodexBar Account Usage" = "CodexBar Kontonutzung";
-"CodexBar Burn Down" = "CodexBar Kontingent Abbrand";
-"CodexBar Burn Down (Combined)" = "CodexBar Kontingent Abbrand (kombiniert)";
-"CodexBar History" = "CodexBar Geschichte";
-"CodexBar Metric" = "CodexBar Kennzahl";
-"CodexBar Switcher" = "CodexBar Umschalter";
-"CodexBar Usage" = "CodexBar-Nutzung";
 "Compact widget for credits or cost." = "Kompaktes Widget für Credits oder Kosten.";
 "Core 5h" = "Kern 5 Stunden";
 "Core 7-day" = "Kern 7-Tage Kontingent";
@@ -76,8 +69,8 @@
 "Daily usage" = "Täglicher Gebrauch";
 "Deployment" = "Einsatz";
 "Edit predictions" = "Vorhersagen bearbeiten";
-"Enable a provider in CodexBar → Settings → Providers." = "Aktiviere einen Anbieter in CodexBar → Einstellungen → Anbieter.";
-"Enable account widgets in CodexBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Aktivieren Sie Konto-Widgets unter CodexBar → Einstellungen → Menü → Widgets. Bearbeiten Sie dann dieses Widget, um ein Konto auszuwählen.";
+"Enable a provider in UsageBar → Settings → Providers." = "Aktiviere einen Anbieter in UsageBar → Einstellungen → Anbieter.";
+"Enable account widgets in UsageBar → Settings → Menu → Widgets. Then edit this widget to choose an account." = "Aktivieren Sie Konto-Widgets unter UsageBar → Einstellungen → Menü → Widgets. Bearbeiten Sie dann dieses Widget, um ein Konto auszuwählen.";
 "Extra usage" = "Zusätzliche Nutzung";
 "Extra usage balance" = "Zusätzliches Nutzungsguthaben";
 "Five-hour quota" = "Fünf Stunden Kontingent";
@@ -102,8 +95,8 @@
 "No data" = "Keine Daten";
 "Not reported by %@" = "Nicht gemeldet von %@";
 "On-demand" = "On-Demand-Nutzung";
-"Open CodexBar" = "Öffnen Sie CodexBar";
-"Open CodexBar to refresh, or edit this widget to choose another account." = "Öffnen Sie CodexBar zum Aktualisieren oder bearbeiten Sie dieses Widget, um ein anderes Konto auszuwählen.";
+"Open UsageBar" = "Öffnen Sie UsageBar";
+"Open UsageBar to refresh, or edit this widget to choose another account." = "Öffnen Sie UsageBar zum Aktualisieren oder bearbeiten Sie dieses Widget, um ein anderes Konto auszuwählen.";
 "Overage" = "Überschreitung";
 "Peak %@" = "Spitze %@";
 "Personal" = "Persönlich";
@@ -124,6 +117,7 @@
 "Ran out" = "Kontingent erschöpft";
 "Rate limit" = "Ratenbegrenzung";
 "Refill" = "Nachfüllen";
+"Remaining allowances for up to four saved subscriptions." = "Verbleibende Kontingente für bis zu vier gespeicherte Abos.";
 "Remaining budget compared with an ideal steady burn rate." = "Verbleibendes Budget im Vergleich zu einer idealen konstanten Brennrate.";
 "Requests" = "Anfragen";
 "Reset: %@" = "Zurücksetzen: %@";
@@ -149,6 +143,7 @@
 "Shared pool" = "Gemeinsames Kontingent";
 "Sonnet" = "Sonnet";
 "Spend" = "Ausgaben";
+"Stale" = "Veraltet";
 "Standard" = "Standard";
 "Status" = "Status";
 "Subscription" = "Abonnement";
@@ -164,6 +159,7 @@
 "Tokens" = "Token";
 "Total" = "Gesamt";
 "Two quota burn-down charts in one tile." = "Zwei Kontingent-Burndown-Diagramme in einer Kachel.";
+"Unavailable" = "Nicht verfügbar";
 "Unavailable account" = "Konto: Nicht verfügbar";
 "Usage" = "Verwendung";
 "Usage history chart with recent totals." = "Nutzungsverlaufsdiagramm mit aktuellen Gesamtwerten.";
@@ -171,6 +167,14 @@
 "Usage limits and reset countdowns for one saved account." = "Nutzungsbeschränkungen und Reset-Countdowns für ein gespeichertes Konto.";
 "Usage widget with a provider switcher." = "Nutzungs-Widget mit Anbieterwechsel.";
 "Usage window" = "Nutzungsfenster";
+"UsageBar Account Usage" = "UsageBar Kontonutzung";
+"UsageBar Burn Down" = "UsageBar Kontingent Abbrand";
+"UsageBar Burn Down (Combined)" = "UsageBar Kontingent Abbrand (kombiniert)";
+"UsageBar History" = "UsageBar Geschichte";
+"UsageBar Metric" = "UsageBar Kennzahl";
+"UsageBar Subscription Overview" = "UsageBar-Aboübersicht";
+"UsageBar Switcher" = "UsageBar Umschalter";
+"UsageBar Usage" = "UsageBar-Nutzung";
 "Voices" = "Stimmen";
 "Weekly" = "Wöchentlich";
 "Weekly (7-day)" = "Wöchentlich (7 Tage)";

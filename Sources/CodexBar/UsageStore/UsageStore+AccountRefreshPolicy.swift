@@ -1,7 +1,123 @@
 import CodexBarCore
+import Foundation
+
+struct SavedAccountRefreshBackoff {
+    let retryAt: Date
+    private let failures: Int
+
+    init(previous: Self?, rateLimited: Bool, now: Date) {
+        self.failures = min(4, (previous?.failures ?? 0) + 1)
+        let delay = (rateLimited ? 600.0 : 120.0) * pow(2, Double(self.failures - 1))
+        self.retryAt = now.addingTimeInterval(min(900, delay))
+    }
+}
 
 extension UsageStore {
     static let tokenAccountMenuSnapshotLimit = 6
+
+    func savedAccountRefreshIsDue(provider: UsageProvider, key: String, now: Date) -> Bool {
+        ProviderInteractionContext.current == .userInitiated ||
+            (self.savedAccountRefreshBackoffs[provider]?[key]?.retryAt ?? .distantPast) <= now
+    }
+
+    func recordSavedAccountRefresh(provider: UsageProvider, key: String, outcome: ProviderFetchOutcome) {
+        switch outcome.result {
+        case .success:
+            self.savedAccountRefreshBackoffs[provider]?[key] = nil
+        case let .failure(error):
+            guard !Self.errorIsCancellation(error) else { return }
+            self.savedAccountRefreshBackoffs[provider, default: [:]][key] = SavedAccountRefreshBackoff(
+                previous: self.savedAccountRefreshBackoffs[provider]?[key],
+                rateLimited: Self.savedQuotaServiceStatus(error) == 429,
+                now: Date())
+        }
+    }
+
+    func limitedTokenAccounts(
+        _ accounts: [ProviderTokenAccount],
+        selected: ProviderTokenAccount?) -> [ProviderTokenAccount]
+    {
+        let limit = Self.tokenAccountMenuSnapshotLimit
+        if accounts.count <= limit {
+            return accounts
+        }
+        var limited = Array(accounts.prefix(limit))
+        if let selected, !limited.contains(where: { $0.id == selected.id }) {
+            limited.removeLast()
+            limited.append(selected)
+        }
+        return limited
+    }
+
+    func limitedCodexVisibleAccounts(
+        _ accounts: [CodexVisibleAccount],
+        snapshots: [CodexAccountUsageSnapshot] = [],
+        activeVisibleAccountID: String?) -> [CodexVisibleAccount]
+    {
+        let accounts = CodexAccountPresentationOrdering.orderedAccounts(
+            accounts,
+            snapshots: snapshots,
+            activeVisibleAccountID: activeVisibleAccountID)
+        let limit = Self.tokenAccountMenuSnapshotLimit
+        if accounts.count <= limit {
+            return accounts
+        }
+        var limited = Array(accounts.prefix(limit))
+        if let activeVisibleAccountID,
+           let active = accounts.first(where: { $0.id == activeVisibleAccountID }),
+           !limited.contains(where: { $0.id == activeVisibleAccountID })
+        {
+            limited.removeLast()
+            limited.append(active)
+        }
+        return limited
+    }
+
+    static func codexAccountBackoffKey(_ account: CodexVisibleAccount) -> String {
+        account.id + "\0" + (account.authFingerprint ?? "")
+    }
+
+    func dueCodexAccounts(
+        in projection: CodexVisibleAccountProjection,
+        requestedAccountIDs: Set<String>?) -> [CodexVisibleAccount]
+    {
+        let candidates = self.limitedCodexVisibleAccounts(
+            projection.visibleAccounts.filter { requestedAccountIDs?.contains($0.id) ?? true },
+            snapshots: self.codexAccountSnapshots,
+            activeVisibleAccountID: projection.activeVisibleAccountID)
+        if requestedAccountIDs != nil { return candidates }
+        guard candidates.count > 1 else {
+            self.codexAccountSnapshots = []
+            return []
+        }
+        let keys = Set(projection.visibleAccounts.map(Self.codexAccountBackoffKey))
+        self.savedAccountRefreshBackoffs[.codex] = self.savedAccountRefreshBackoffs[.codex]?.filter {
+            keys.contains($0.key)
+        }
+        let now = Date()
+        return candidates.filter {
+            self.savedAccountRefreshIsDue(provider: .codex, key: Self.codexAccountBackoffKey($0), now: now)
+        }
+    }
+
+    func dueTokenAccounts(
+        _ candidates: [ProviderTokenAccount],
+        allAccounts: [ProviderTokenAccount],
+        provider: UsageProvider) -> [ProviderTokenAccount]
+    {
+        guard provider == .antigravity else { return candidates }
+        let keys = Set(allAccounts.map { self.tokenAccountSnapshotCacheKey(provider: provider, account: $0) })
+        self.savedAccountRefreshBackoffs[provider] = self.savedAccountRefreshBackoffs[provider]?.filter {
+            keys.contains($0.key)
+        }
+        let now = Date()
+        return candidates.filter {
+            self.savedAccountRefreshIsDue(
+                provider: provider,
+                key: self.tokenAccountSnapshotCacheKey(provider: provider, account: $0),
+                now: now)
+        }
+    }
 
     func freshCodexVisibleAccountsForSnapshotHydration() -> [CodexVisibleAccount] {
         self.freshCodexVisibleAccountProjectionForAccountRefresh().visibleAccounts
