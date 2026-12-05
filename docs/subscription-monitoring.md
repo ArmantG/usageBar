@@ -135,3 +135,19 @@ showed Codex Main, Codex Secondary, Antigravity Main and Antigravity Secondary, 
 unavailable Antigravity five-hour windows. The old test bundle was archived. The reopened gallery
 listed both widgets under **UsageBar**, and Launch Services resolved only `UsageBar.app` for the debug
 identifier. Sleep/wake, a live OAuth reauthorization and a real network interruption remain untested.
+
+## Local MCP server
+
+While `UsageBar.app` is running, it exposes a loopback-only Streamable HTTP MCP server at
+`http://127.0.0.1:48123/mcp` (and `GET /health`). Cross-origin browser requests and non-loopback
+`Host` headers are rejected with `403`, and `USAGEBAR_MCP_TOKEN` optionally enforces a Bearer token.
+Set `USAGEBAR_MCP_PORT` to override the port or `USAGEBAR_DISABLE_MCP=1` to disable it.
+
+- `read_usage`: reads cached subscription quotas across enabled providers and saved accounts (with
+  optional `provider` and `account` filters), returning privacy-safe aliases, `measuredAt`,
+  staleness flags, reset timestamps, and `unavailable: true` (`percentLeft: null`) for disabled
+  lanes without triggering provider network calls.
+- `refresh_usage`: triggers a background-safe refresh for one provider or `"all"` (with a 15-second
+  per-provider cooldown), updates the widget snapshot, and returns the refreshed usage.
+
+To register it in T3 Code, point an HTTP MCP entry named `usagebar` at `http://127.0.0.1:48123/mcp`.

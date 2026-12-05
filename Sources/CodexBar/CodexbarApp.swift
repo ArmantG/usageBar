@@ -416,6 +416,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var managedCodexAccountCoordinator: ManagedCodexAccountCoordinator?
     private var codexAccountPromotionCoordinator: CodexAccountPromotionCoordinator?
     private var cloudSyncCoordinator: CloudSyncCoordinator?
+    private var localMCPServer: UsageBarMCPServer?
     private var settingsWindowController: SettingsWindowController?
     private var pendingUpdateSettingsOpen = false
     private lazy var placeholderSettingsWindowGuard = PlaceholderSettingsWindowGuard(
@@ -505,6 +506,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             fallbackVerificationRetriesRemaining: Self.settingsMenuFallbackVerificationRetryCount)
         self.cloudSyncCoordinator?.start()
         Task { await self.settings?.httpServer.startSaved() }
+        self.startLocalMCPServerIfNeeded()
         Task { @MainActor [weak self] in
             await Task.yield()
             guard let settings = self?.settings else { return }
@@ -572,6 +574,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         NSWorkspace.shared.notificationCenter.removeObserver(
             self, name: NSWorkspace.didWakeNotification, object: nil)
+        self.localMCPServer?.stop()
+        self.localMCPServer = nil
         self.cloudSyncCoordinator?.stop()
         self.memoryPressureMonitor.stop()
         #if DEBUG
@@ -815,6 +819,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.openSettings(pane: pane)
         }
         self.statusController = statusController
+    }
+
+    private func startLocalMCPServerIfNeeded() {
+        let environment = ProcessInfo.processInfo.environment
+        guard !SettingsStore.isRunningTests,
+              environment["USAGEBAR_DISABLE_MCP"] != "1",
+              let store = self.store
+        else {
+            return
+        }
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
+        let rawToken = environment["USAGEBAR_MCP_TOKEN"]?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let authToken = rawToken.flatMap { $0.isEmpty ? nil : $0 }
+        let service = UsageBarMCPService(store: store)
+        let dispatcher = UsageBarMCPDispatcher(
+            serverVersion: version,
+            authToken: authToken,
+            backend: service)
+        let server = UsageBarMCPServer(
+            port: UsageBarMCPServer.resolvePort(environment: environment),
+            dispatcher: dispatcher)
+        server.start()
+        self.localMCPServer = server
     }
 
     private func trimRebuildableCachesForMemoryPressure() -> MemoryPressureCacheTrimSummary {
