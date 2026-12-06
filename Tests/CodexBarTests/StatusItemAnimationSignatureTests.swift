@@ -293,6 +293,37 @@ struct StatusItemAnimationSignatureTests {
     }
 
     @Test
+    func `combined icon only layout displays the UsageBar mark`() throws {
+        let settings = testSettingsStore(suiteName: "StatusItemAnimationSignatureTests-combined-usagebar-mark")
+        settings.statusChecksEnabled = false
+        settings.refreshFrequency = .manual
+        settings.mergeIcons = true
+        settings.selectedMenuProvider = .codex
+        settings.menuBarIconStyle = .iconAndPercent
+        settings.menuBarShowsBrandIconWithPercent = true
+        settings.menuBarColorByProvider = false
+        settings.menuBarLayout = MenuBarLayout(lines: [[.icon]])
+        for provider in [UsageProvider.codex, .antigravity] {
+            let metadata = try #require(ProviderDefaults.metadata[provider])
+            settings.setProviderEnabled(provider: provider, metadata: metadata, enabled: true)
+        }
+
+        let fetcher = UsageFetcher(environment: [:])
+        let store = UsageStore(
+            fetcher: fetcher,
+            browserDetection: BrowserDetection(cacheTTL: 0),
+            settings: settings,
+            startupBehavior: .testing)
+        try withStatusItemControllerForTesting(store: store, settings: settings, fetcher: fetcher) { controller in
+            #expect(controller.shouldMergeIcons)
+            controller.applyIcon(phase: nil)
+            let mark = try #require(ProviderBrandIcon.usageBarMenuBarImage)
+            #expect(mark.isTemplate)
+            #expect(controller.statusItem.button?.image === mark)
+        }
+    }
+
+    @Test
     func `merged icon only content repairs stale title when cached render is skipped`() throws {
         let suite = "StatusItemAnimationSignatureTests-merged-icon-only-title-restore"
         let settings = testSettingsStore(suiteName: suite)

@@ -7,6 +7,37 @@ import Testing
 @MainActor
 struct MenuCardOverrideIsolationTests {
     @Test
+    func `saved Antigravity menus show Gemini even with a full allowance`() throws {
+        let store = self.makeStore()
+        let provider = UsageProvider.antigravity
+        let geminiID = "antigravity-quota-summary-gemini-model-quota"
+        let snapshot = UsageSnapshot(
+            primary: nil,
+            secondary: nil,
+            tertiary: nil,
+            extraRateWindows: [
+                NamedRateWindow(
+                    id: geminiID,
+                    title: "Gemini quota",
+                    window: RateWindow(usedPercent: 0, windowMinutes: nil, resetsAt: nil, resetDescription: nil)),
+                NamedRateWindow(
+                    id: "antigravity-quota-summary-3p-weekly",
+                    title: "Claude/GPT weekly",
+                    window: RateWindow(usedPercent: 50, windowMinutes: 10080, resetsAt: nil, resetDescription: nil)),
+            ],
+            updatedAt: Date())
+        store._setSnapshotForTesting(snapshot, provider: provider)
+        #expect(!store.menuCardModel(for: provider).metrics.contains { $0.id == geminiID })
+
+        store.settings.addTokenAccount(provider: provider, label: "Main", token: "fixture")
+        let account = try #require(store.settings.effectiveSelectedTokenAccount(for: provider))
+        #expect(store.menuCardModel(for: provider).metrics.contains { $0.id == geminiID })
+        let card = store.menuCardModel(
+            for: provider, context: .account(.init(snapshot: snapshot, tokenAccountID: account.id)))
+        #expect(card.metrics.contains { $0.id == geminiID })
+    }
+
+    @Test
     func `only the active mapped Claude token card receives local costs`() {
         let store = self.makeStore()
         store.settings.costUsageEnabled = true

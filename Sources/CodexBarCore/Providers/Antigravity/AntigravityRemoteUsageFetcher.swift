@@ -190,14 +190,19 @@ public struct AntigravityRemoteUsageFetcher: Sendable {
             try Task.checkCancellation()
             let summary = try response.snapshot(accountEmail: claims.email, accountPlan: plan, source: .remote)
             if summary.hasKnownQuotaSummary {
-                if plan?.lowercased() == "free",
-                   try summary.toUsageSnapshot().extraRateWindows?.contains(where: {
-                       $0.usageKnown && $0.window.windowMinutes == 300
-                   }) == true
-                {
-                    return try (response.snapshot(accountEmail: claims.email, source: .remote), verifiedAccount)
-                }
-                return (summary, verifiedAccount)
+                let usage = try summary.toUsageSnapshot()
+                let hideFreeLabel = plan?.lowercased() == "free" && usage.extraRateWindows?.contains {
+                    $0.usageKnown && $0.window.windowMinutes == 300
+                } == true
+                let labeled = hideFreeLabel
+                    ? try response.snapshot(accountEmail: claims.email, source: .remote) : summary
+                let complete = usage.primary == nil
+                    ? try await Self.addGeminiModelQuota(
+                        to: labeled,
+                        accessToken: accessToken,
+                        projectID: projectId,
+                        context: context) : labeled
+                return (complete, verifiedAccount)
             }
         } catch {
             if error is CancellationError || (error as? URLError)?.code == .cancelled ||
@@ -224,6 +229,31 @@ public struct AntigravityRemoteUsageFetcher: Sendable {
     private static func isTemporaryResponse(_ error: Error) -> Bool {
         if case .temporarilyUnavailable = error as? AntigravityRemoteFetchError { return true }
         return false
+    }
+
+    private static func addGeminiModelQuota(
+        to summary: AntigravityStatusSnapshot,
+        accessToken: String,
+        projectID: String?,
+        context: FetchContext) async throws -> AntigravityStatusSnapshot
+    {
+        do {
+            let quotas = try await Self.fetchQuotaBucketsIfPermitted(
+                accessToken: accessToken,
+                projectId: projectID,
+                timeout: min(context.timeout, 2),
+                dataLoader: context.dataLoader)
+            try Task.checkCancellation()
+            return summary.addingGeminiModelQuota(from: quotas ?? [])
+        } catch {
+            try Task.checkCancellation()
+            if error is CancellationError || (error as? URLError)?.code == .cancelled ||
+                (error as? AntigravityRemoteFetchError) == .notLoggedIn
+            {
+                throw error
+            }
+            return summary
+        }
     }
 
     private static func loadCodeAssist(

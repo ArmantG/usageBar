@@ -17,7 +17,7 @@ private actor AntigravityCredentialUpdateCapture {
 @Suite(.serialized)
 // swiftlint:disable:next type_body_length
 struct AntigravityRemoteUsageFetcherTests {
-    @Test(arguments: ["matching", "different", "missing-id", "unauthorized"])
+    @Test(arguments: ["matching", "different", "missing-id", "unauthorized", "model-unavailable", "model-unauthorized"])
     func `saved quota ownership comes from the effective bearer profile`(scenario: String) async throws {
         let credentials = AntigravityOAuthCredentials(
             accessToken: "fixture-access",
@@ -45,15 +45,28 @@ struct AntigravityRemoteUsageFetcherTests {
                     ["bucketId": "3p-weekly", "window": "weekly", "remainingFraction": 0.5],
                     ["bucketId": "3p-5h", "window": "5h", "disabled": true],
                 ]]]]
+            case "/v1internal:retrieveUserQuota":
+                body = ["buckets": [
+                    [
+                        "modelId": "gemini-3-flash",
+                        "remainingFraction": scenario == "matching" ? 0 : 1,
+                        "resetTime": "2026-12-08T06:00:00Z",
+                    ],
+                    ["modelId": "claude-sonnet-4", "remainingFraction": 1],
+                ]]
             default:
                 throw URLError(.unsupportedURL)
             }
-            let status = scenario == "unauthorized" && url == AntigravityOAuthConfig.userInfoURL ? 401 : 200
+            let status = switch (url.path, scenario) {
+            case ("/oauth2/v2/userinfo", "unauthorized"), ("/v1internal:retrieveUserQuota", "model-unauthorized"): 401
+            case ("/v1internal:retrieveUserQuota", "model-unavailable"): 503
+            default: 200
+            }
             return GeminiAPITestHelpers.response(
                 url: url.absoluteString, status: status, body: GeminiAPITestHelpers.jsonData(body))
         }
         let fetcher = AntigravityRemoteUsageFetcher(environment: environment, dataLoader: loader)
-        if scenario == "unauthorized" {
+        if scenario == "unauthorized" || scenario == "model-unauthorized" {
             await #expect(throws: AntigravityRemoteFetchError.notLoggedIn) {
                 _ = try await fetcher.fetch(verifyAccount: true)
             }
@@ -64,11 +77,19 @@ struct AntigravityRemoteUsageFetcherTests {
         } else {
             let (snapshot, account) = try await fetcher.fetch(verifyAccount: true)
             let usage = try AntigravityOAuthFetchStrategy.usageSnapshot(from: snapshot, verifiedAccount: account)
-            #expect(usage.identity?.widgetAccountOwnerID == (scenario == "matching" ? "fixture-google-owner" : nil))
+            #expect(usage.identity?.widgetAccountOwnerID == (scenario == "missing-id" ? nil : "fixture-google-owner"))
             #expect(usage.identity?.accountID == nil)
-            #expect(usage.primary == nil)
             #expect(usage.extraRateWindows?.contains { $0.usageKnown && $0.window.usedPercent == 50 } == true)
             #expect(usage.extraRateWindows?.contains { !$0.usageKnown && $0.window.windowMinutes == 300 } == true)
+            if scenario == "model-unavailable" {
+                #expect(usage.primary == nil)
+            } else {
+                #expect(usage.primary?.remainingPercent == (scenario == "matching" ? 0 : 100))
+                let gemini = try #require(usage.extraRateWindows?.first { $0.title == "Gemini quota" })
+                #expect(gemini.usageKnown)
+                #expect(gemini.window.windowMinutes == nil)
+                #expect(gemini.window.resetsAt == ISO8601DateParser.parse("2026-12-08T06:00:00Z"))
+            }
         }
     }
 

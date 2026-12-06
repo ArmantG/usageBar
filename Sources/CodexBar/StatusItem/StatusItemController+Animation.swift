@@ -67,7 +67,7 @@ extension StatusItemController {
             // Stored layouts stay static even without an SVG; only legacy rendering falls back to a critter.
             return !self.settings.menuBarShowsBrandIconWithPercent
                 || (self.renderedMenuBarLayoutResolution(for: provider).usesLegacyRendering
-                    && self.brandIcon(provider) == nil)
+                    && self.menuBarBrandIcon(for: provider, merged: merged) == nil)
         }
     }
 
@@ -280,7 +280,8 @@ extension StatusItemController {
                     appearance: button.effectiveAppearance.name.rawValue)
                 let rendered = self.menuBarLayoutRenderer.pluginSummary.render(
                     elements: elements, options: options, fallbackIcon: {
-                        Self.userPluginSwitcherIcon(for: plugin, snapshot: nil, brandIcon: self.brandIcon)
+                        ProviderBrandIcon.usageBarMenuBarImage
+                            ?? Self.userPluginSwitcherIcon(for: plugin, snapshot: nil, brandIcon: self.brandIcon)
                     })
                 let cached = button.image === rendered.statusImage
                     && (rendered.statusImage != nil || button.attributedTitle.isEqual(to: rendered.attributedTitle))
@@ -289,13 +290,14 @@ extension StatusItemController {
                 self.noteIconPerfRender(skipped: cached)
                 return cached
             }
-            let image = showBrand ? self.userPluginSwitcherIcon(for: plugin) : IconRenderer.makeIcon(
-                primaryRemaining: lanes.primary,
-                weeklyRemaining: lanes.secondary,
-                creditsRemaining: nil,
-                stale: self.store.errors[selected] != nil,
-                style: .combined,
-                hideCritters: true)
+            let image = showBrand ? (ProviderBrandIcon.usageBarMenuBarImage ?? self.userPluginSwitcherIcon(for: plugin))
+                : IconRenderer.makeIcon(
+                    primaryRemaining: lanes.primary,
+                    weeklyRemaining: lanes.secondary,
+                    creditsRemaining: nil,
+                    stale: self.store.errors[selected] != nil,
+                    style: .combined,
+                    hideCritters: true)
             if let result = self.applyPluginMenuBarLayout(instanceID: selected, icon: image) {
                 self.noteIconPerfRender(skipped: result)
                 return result
@@ -357,6 +359,10 @@ extension StatusItemController {
         return self.applyIcon(for: provider, phase: phase, statusItem: statusItem, merged: false)
     }
 
+    private func menuBarBrandIcon(for provider: UsageProvider, merged: Bool) -> NSImage? {
+        (merged ? ProviderBrandIcon.usageBarMenuBarImage : nil) ?? self.brandIcon(provider)
+    }
+
     // swiftlint:disable:next function_body_length
     private func applyIcon(
         for provider: UsageProvider,
@@ -378,6 +384,7 @@ extension StatusItemController {
         // user setting we pass either "percent left" or "percent used".
         let showUsed = self.settings.usageBarsShowUsed
         let showBrandPercent = self.settings.menuBarShowsBrandIconWithPercent
+        let brand = showBrandPercent ? self.menuBarBrandIcon(for: provider, merged: merged) : nil
         if !showBrandPercent {
             statusItem.length = NSStatusItem.variableLength
         }
@@ -388,7 +395,7 @@ extension StatusItemController {
            let wasCached = self.applyStoredMenuBarLayoutIfNeeded(
                provider: provider,
                snapshot: snapshot,
-               icon: self.brandIcon(provider),
+               icon: brand,
                warningFlash: warningFlash,
                statusItem: statusItem)
         {
@@ -396,9 +403,7 @@ extension StatusItemController {
             return wasCached
         }
 
-        if showBrandPercent,
-           let brand = self.brandIcon(provider)
-        {
+        if let brand {
             let displayText = self.menuBarDisplayText(for: provider, snapshot: snapshot)
             let displayedImage = warningFlash ? Self.quotaWarningFlashImage(base: brand) : brand
             let signature = [
@@ -691,16 +696,11 @@ extension StatusItemController {
                 effectiveRange: nil) is NSTextAttachment
         }
 
-        let value = Self.buttonTitle(
-            nil,
-            hasImage: true,
-            isDebugApp: Self.isDebugApp(bundleIdentifier: Bundle.main.bundleIdentifier))
-        if button.title != value {
-            button.title = value
+        if !button.title.isEmpty {
+            button.title = ""
         }
-        let position: NSControl.ImagePosition = value.isEmpty ? .imageOnly : .imageLeft
-        if button.imagePosition != position {
-            button.imagePosition = position
+        if button.imagePosition != .imageOnly {
+            button.imagePosition = .imageOnly
         }
         return true
     }
@@ -712,11 +712,7 @@ extension StatusItemController {
             button.setAccessibilityTitle(nil)
         }
         let image = tint.map { MenuBarLayoutRenderer.attachmentImage(image, tint: $0, isMonochrome: false) } ?? image
-        let isDebugApp = Self.isDebugApp(bundleIdentifier: Bundle.main.bundleIdentifier)
-        let value = Self.buttonTitle(
-            title,
-            hasImage: true,
-            isDebugApp: isDebugApp)
+        let value = Self.buttonTitle(title, hasImage: true)
 
         if self.shouldUseHighContrastStatusItemContent {
             button.image = nil
@@ -759,16 +755,9 @@ extension StatusItemController {
         return value
     }
 
-    nonisolated static func buttonTitle(_ title: String?, hasImage: Bool, isDebugApp: Bool = false) -> String {
-        var parts: [String] = []
-        if let title, !title.isEmpty {
-            parts.append(title)
-        }
-        if isDebugApp {
-            parts.append("D")
-        }
-        let value = parts.joined(separator: " ")
-        return hasImage && !value.isEmpty ? " \(value)" : value
+    nonisolated static func buttonTitle(_ title: String?, hasImage: Bool) -> String {
+        guard let title, !title.isEmpty else { return "" }
+        return hasImage ? " \(title)" : title
     }
 
     func menuBarDisplayText(

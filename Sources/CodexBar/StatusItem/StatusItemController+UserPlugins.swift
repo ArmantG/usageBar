@@ -5,9 +5,11 @@ import SwiftUI
 
 extension StatusItemController {
     var shouldMergeIcons: Bool {
-        self.settings.mergeIcons && (
-            self.store.enabledProvidersForDisplay().count > 1 ||
-                !self.topLevelUserProviderPlugins().isEmpty)
+        Self.shouldMergeIcons(settings: self.settings, enabledCount: self.store.enabledProvidersForDisplay().count)
+    }
+
+    static func shouldMergeIcons(settings: SettingsStore, enabledCount: Int) -> Bool {
+        settings.mergeIcons && (enabledCount > 1 || !self.topLevelUserProviderPlugins(settings: settings).isEmpty)
     }
 
     static func isUserPluginSelection(_ selection: ProviderSwitcherSelection?) -> Bool {
@@ -15,8 +17,12 @@ extension StatusItemController {
     }
 
     func topLevelUserProviderPlugins() -> [UserProviderPlugin] {
+        Self.topLevelUserProviderPlugins(settings: self.settings)
+    }
+
+    private static func topLevelUserProviderPlugins(settings: SettingsStore) -> [UserProviderPlugin] {
         UserProviderPluginRegistry.all.filter {
-            $0.manifest.topLevel && self.settings.isPluginEnabled($0.manifest.id)
+            $0.manifest.topLevel && settings.isPluginEnabled($0.manifest.id)
         }
     }
 

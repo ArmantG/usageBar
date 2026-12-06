@@ -1,36 +1,33 @@
 {
   "fill" : {
-    "automatic-gradient" : "extended-srgb:0.00000,0.00000,0.00000,1.00000"
+    "automatic-gradient" : "srgb:0.08235,0.19216,0.32157,1.00000"
   },
   "groups" : [
     {
       "layers" : [
         {
-          "image-name" : "codexbar.png",
-          "name" : "codexbar",
-          "position" : {
-            "scale" : 1.0,
-            "translation-in-points" : [
-              0,
-              0
-            ]
-          }
+          "glass" : true,
+          "image-name" : "quota.svg",
+          "name" : "Quota"
+        },
+        {
+          "glass" : true,
+          "image-name" : "tracks.svg",
+          "name" : "Tracks",
+          "opacity" : 0.42
         }
       ],
       "shadow" : {
         "kind" : "neutral",
-        "opacity" : 0.2
+        "opacity" : 0.30
       },
       "translucency" : {
-        "enabled" : false,
-        "value" : 0.0
+        "enabled" : true,
+        "value" : 0.30
       }
     }
   ],
   "supported-platforms" : {
-    "circles" : [
-      "watchOS"
-    ],
     "squares" : "shared"
   }
 }

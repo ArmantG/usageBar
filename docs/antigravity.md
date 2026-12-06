@@ -95,6 +95,8 @@ Scoped runs share the ambient runner's three-second version check, 90-second com
 limit, and descendant cleanup. Identity verification has a 15-second request and resource deadline.
 Checks with the full 15-second budget reuse a connection pool without cookie, credential, or response storage;
 checks with less time remaining use a private session with that shorter resource deadline.
+If the scoped report supplies full Gemini session and weekly allowances with both reset clocks initialized at
+the time of the request, Auto falls back to OAuth for a measured Gemini balance.
 The existing menu account model caps a refresh at six accounts; CLI `--all-accounts` refreshes sequentially.
 Grouped weekly-only Starter quotas use the same parser as the other sources.
 
@@ -143,7 +145,11 @@ Starter accounts can supply only weekly limits. Both weekly groups remain visibl
 inventing five-hour allowances. OAuth first tries `retrieveUserQuotaSummary` with the selected account's
 project and a two-second timeout cap. Unavailable, legacy model-bucket, or unmeasured summary responses fall
 back to the existing model endpoints; authentication failures and cancellation still propagate. Grouped OAuth
-quotas retain that account's existing email, without an additional identity request. OAuth prefers an explicit
+summaries without measured Gemini quota can supplement it from `retrieveUserQuota` using the same account and
+bearer. The model response supplies a measured fraction and reset time without a five-hour or weekly cadence, so it
+appears as **Gemini quota**. The Claude/GPT summary lanes retain their own cadence and availability.
+For saved-account widgets, UsageBar verifies the Google identity with the bearer used for quota requests.
+OAuth prefers an explicit
 paid tier over the generic Cloud Code tier. If no paid plan is identified, a measured, enabled five-hour
 quota suppresses a contradictory `Free` label; weekly-only Starter quotas keep their existing plan label.
 
@@ -388,7 +394,8 @@ Quota values, account ownership, and family selection remain unchanged.
 - Antigravity reports every model family the plan covers, so an account that only uses Gemini still receives a
   Claude/GPT pair pinned at 0%. Menu cards and widgets hide a family once every lane in it reports known zero usage.
   A family with unknown usage stays visible, and every family remains visible when all are untouched, for example
-  right after a weekly reset. Provider details is the diagnostic surface and always lists every family, the same
+  right after a weekly reset. Saved-account menus and account widgets also keep every reported family visible.
+  Provider details is the diagnostic surface and always lists every family, the same
   principle it already applies to cost data. The filter is display-only: the snapshot, raw CLI JSON, and menu-bar
   ranking still see every window, and menu-bar selection ranks by highest used, so an untouched family never wins.
 - The dashboard-v1 payload keeps every family for its script clients and marks the lanes of an untouched family with

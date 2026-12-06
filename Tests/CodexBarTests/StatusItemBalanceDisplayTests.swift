@@ -824,13 +824,6 @@ struct StatusItemBalanceDisplayTests {
     }
 
     @Test
-    func `debug button title stays visible with or without a usage value`() {
-        #expect(StatusItemController.buttonTitle(nil, hasImage: true, isDebugApp: true) == " D")
-        #expect(StatusItemController.buttonTitle("42%", hasImage: true, isDebugApp: true) == " 42% D")
-        #expect(StatusItemController.buttonTitle("42%", hasImage: false, isDebugApp: true) == "42% D")
-    }
-
-    @Test
     func `high contrast button title embeds image and metric in attributed content`() throws {
         let image = NSImage(size: NSSize(width: 18, height: 18))
         image.isTemplate = true

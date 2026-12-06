@@ -109,6 +109,11 @@ extension UsageStore {
         let throughputScope: ProviderModelRateLimitScope? = isLive
             ? self.settings.modelRateLimitScope(for: provider)
             : account?.tokenAccountID.map { .tokenAccount($0) }
+        let showsAllUsageLanes = if provider == .antigravity, case .tokenAccount? = throughputScope {
+            true
+        } else {
+            isSettings
+        }
         return UsageMenuCardView.Model.Input(
             provider: provider,
             throughputPresentation: snapshot?.throughput.flatMap {
@@ -159,7 +164,7 @@ extension UsageStore {
             costComparisonPeriodsEnabled: !isSettings && self.settings.costComparisonPeriodsEnabled,
             showOptionalCreditsAndExtraUsage: optionalUsageOverride ?? self.settings.showOptionalCreditsAndExtraUsage,
             copilotBudgetExtrasEnabled: self.settings.copilotBudgetExtrasEnabled,
-            showsAllUsageLanes: isSettings,
+            showsAllUsageLanes: showsAllUsageLanes,
             sourceLabel: account?.sourceLabel ?? (!isSettings && isLive ? self.sourceLabel(for: provider) : nil),
             subtitleOverride: account?.subtitle,
             // Provider-specific by design: Kilo's menu explains its automatic source fallback.

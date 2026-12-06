@@ -252,6 +252,35 @@ struct AntigravityScopedPrintFetchTests {
     // MARK: - Scoped subprocess (macOS only)
 
     #if os(macOS)
+    @Test(arguments: [true, false])
+    func `scoped Gemini quotas require measured reset clocks`(synthetic: Bool) async throws {
+        let fixture = try self.scopedPrintFixture(body: """
+        session=$(/bin/date -u -v+\(synthetic ? 5 : 4)H +%Y-%m-%dT%H:%M:%SZ)
+        weekly=$(/bin/date -u -v+\(synthetic ? 7 : 6)d +%Y-%m-%dT%H:%M:%SZ)
+        /bin/cat <<REPORT
+        {"status":"SUCCESS","command":{"name":"usage","data":{"groups":[{"name":"Gemini Models","buckets":[
+        {"id":"gemini-5h","window":"5h","remaining_fraction":1,"reset_time":"$session"},
+        {"id":"gemini-weekly","window":"weekly","remaining_fraction":1,"reset_time":"$weekly"}
+        ]}]}}}
+        REPORT
+        """)
+        defer { self.removeFixture(fixture.directory) }
+        let environment = self.tokenOnlyAccountEnv(email: "scoped@example.com")
+            .merging(fixture.environment) { _, value in value }
+        let strategy = AntigravityCLIHTTPSFetchStrategy()
+        let loader = self.userinfoLoader(mapping: ["scoped-access-token": "scoped@example.com"])
+        if synthetic {
+            await #expect(throws: AntigravityStatusProbeError.self) {
+                try await strategy.fetchScopedPrintUsage(
+                    binary: fixture.binary.path, environment: environment, dataLoader: loader)
+            }
+        } else {
+            let result = try await strategy.fetchScopedPrintUsage(
+                binary: fixture.binary.path, environment: environment, dataLoader: loader)
+            #expect(result.usage.extraRateWindows?.map(\.window.windowMinutes) == [300, 10080])
+        }
+    }
+
     @Test
     func `scoped Starter reports preserve both weekly groups`() async throws {
         let groups: [[String: Any]] = [("Gemini Models", "gemini"), ("Claude and GPT models", "3p")]

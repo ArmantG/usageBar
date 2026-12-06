@@ -945,7 +945,13 @@ struct MenuBarLayoutPreview: View {
         let snapshot = self.store.snapshot(for: provider.instanceID)
         let data = snapshot.map { self.liveData(provider: provider, snapshot: $0) }
             ?? self.representativeData(provider: provider)
-        let icon = ProviderBrandIcon.image(for: provider)
+        let mergeIcons = StatusItemController.shouldMergeIcons(
+            settings: self.settings, enabledCount: self.store.enabledProvidersForDisplay().count)
+        let presentation = self.settings.mergedIconPresentation(
+            activeProviders: self.store.enabledFirstPartyProvidersForDisplay(), mergeIcons: mergeIcons)
+        let combinedIcon = mergeIcons && presentation.stackedProviders == nil
+            ? ProviderBrandIcon.usageBarMenuBarImage : nil
+        let icon = combinedIcon ?? ProviderBrandIcon.image(for: provider)
         let minute = Date(timeIntervalSince1970: floor(Date().timeIntervalSince1970 / 60) * 60)
         let appearanceName = self.colorScheme == .dark ? "darkAqua" : "aqua"
         let rendered = self.renderer.render(

@@ -121,6 +121,31 @@ public struct AntigravityStatusSnapshot: Sendable {
         self.quotaSummary = quotaSummary
     }
 
+    func addingGeminiModelQuota(from modelQuotas: [AntigravityModelQuota]) -> Self {
+        guard let summary = self.quotaSummary,
+              let quota = Self.representative(
+                  for: .geminiAI, in: modelQuotas.map(Self.normalizeModel).filter(Self.isSummaryCandidate))
+        else { return self }
+
+        // The model response gives a fraction and reset time without a quota cadence.
+        let bucket = AntigravityQuotaSummaryBucket(
+            bucketId: "gemini-model-quota",
+            displayName: "quota",
+            remainingFraction: quota.remainingFraction,
+            resetTime: quota.resetTime,
+            resetDescription: quota.resetDescription,
+            disabled: false,
+            window: nil)
+        let gemini = AntigravityQuotaSummaryGroup(displayName: "Gemini", description: nil, buckets: [bucket])
+        return Self(
+            quotaSummary: AntigravityQuotaSummary(
+                description: summary.description,
+                groups: summary.groups + [gemini]),
+            accountEmail: self.accountEmail,
+            accountPlan: self.accountPlan,
+            source: self.source)
+    }
+
     public func toUsageSnapshot() throws -> UsageSnapshot {
         if let quotaSummary {
             return try Self.usageSnapshot(

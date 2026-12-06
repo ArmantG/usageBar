@@ -27,6 +27,15 @@ enum ProviderBrandIcon {
         return Bundle.main
     }()
 
+    static let usageBarMenuBarImage: NSImage? = {
+        guard let url = ProviderBrandIcon.resourceBundle.url(forResource: "UsageBar-MenuBar", withExtension: "svg"),
+              let image = NSImage(contentsOf: url)
+        else { return nil }
+        image.size = ProviderBrandIcon.size
+        image.isTemplate = true
+        return image
+    }()
+
     static func image(for provider: UsageProvider, style: Style = .monochrome) -> NSImage? {
         if let cached = self.cache[style]?[provider] {
             return cached
