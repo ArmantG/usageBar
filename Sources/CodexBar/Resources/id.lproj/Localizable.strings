@@ -2877,3 +2877,7 @@
 "UsageBar Subscription Overview" = "Ringkasan Langganan UsageBar";
 "Remaining allowances for up to four saved subscriptions." = "Sisa kuota hingga empat langganan tersimpan.";
 "Stale" = "Belum diperbarui";
+"Claude/GPT" = "Claude/GPT";
+"Gemini 5-hour" = "Gemini 5 jam";
+"Claude/GPT 5-hour" = "Claude/GPT 5 jam";
+"Weekly reset" = "Reset mingguan";

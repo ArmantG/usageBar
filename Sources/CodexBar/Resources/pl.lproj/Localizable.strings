@@ -2878,3 +2878,7 @@
 "UsageBar Subscription Overview" = "Przegląd subskrypcji UsageBar";
 "Remaining allowances for up to four saved subscriptions." = "Pozostałe limity maksymalnie czterech zapisanych subskrypcji.";
 "Stale" = "Nieaktualne";
+"Claude/GPT" = "Claude/GPT";
+"Gemini 5-hour" = "Gemini — 5 godzin";
+"Claude/GPT 5-hour" = "Claude/GPT — 5 godzin";
+"Weekly reset" = "Reset tygodniowy";

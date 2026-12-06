@@ -2867,3 +2867,7 @@
 "UsageBar Subscription Overview" = "UsageBar 订阅概览";
 "Remaining allowances for up to four saved subscriptions." = "查看最多四个已保存订阅的剩余额度。";
 "Stale" = "未更新";
+"Claude/GPT" = "Claude/GPT";
+"Gemini 5-hour" = "Gemini 5 小时";
+"Claude/GPT 5-hour" = "Claude/GPT 5 小时";
+"Weekly reset" = "每周重置";

@@ -2853,3 +2853,7 @@
 "UsageBar Subscription Overview" = "UsageBar 訂閱總覽";
 "Remaining allowances for up to four saved subscriptions." = "查看最多四個已儲存訂閱的剩餘配額。";
 "Stale" = "未更新";
+"Claude/GPT" = "Claude/GPT";
+"Gemini 5-hour" = "Gemini 5 小時";
+"Claude/GPT 5-hour" = "Claude/GPT 5 小時";
+"Weekly reset" = "每週重設";

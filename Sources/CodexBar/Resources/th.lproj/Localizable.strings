@@ -2877,3 +2877,7 @@
 "UsageBar Subscription Overview" = "ภาพรวมการสมัครสมาชิก UsageBar";
 "Remaining allowances for up to four saved subscriptions." = "โควตาที่เหลือของการสมัครสมาชิกที่บันทึกไว้สูงสุดสี่รายการ";
 "Stale" = "ข้อมูลเก่า";
+"Claude/GPT" = "Claude/GPT";
+"Gemini 5-hour" = "Gemini 5 ชั่วโมง";
+"Claude/GPT 5-hour" = "Claude/GPT 5 ชั่วโมง";
+"Weekly reset" = "รีเซ็ตรายสัปดาห์";

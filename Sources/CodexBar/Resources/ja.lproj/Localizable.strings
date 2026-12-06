@@ -2875,3 +2875,7 @@
 "UsageBar Subscription Overview" = "UsageBar サブスクリプション概要";
 "Remaining allowances for up to four saved subscriptions." = "保存した最大4件のサブスクリプションの残り枠を表示します。";
 "Stale" = "未更新";
+"Claude/GPT" = "Claude/GPT";
+"Gemini 5-hour" = "Gemini 5時間";
+"Claude/GPT 5-hour" = "Claude/GPT 5時間";
+"Weekly reset" = "週次リセット";

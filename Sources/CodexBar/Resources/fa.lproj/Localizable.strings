@@ -2879,3 +2879,7 @@
 "UsageBar Subscription Overview" = "نمای کلی اشتراک‌های UsageBar";
 "Remaining allowances for up to four saved subscriptions." = "سهمیهٔ باقی‌مانده برای حداکثر چهار اشتراک ذخیره‌شده.";
 "Stale" = "قدیمی";
+"Claude/GPT" = "Claude/GPT";
+"Gemini 5-hour" = "Gemini پنج‌ساعته";
+"Claude/GPT 5-hour" = "Claude/GPT پنج‌ساعته";
+"Weekly reset" = "بازنشانی هفتگی";

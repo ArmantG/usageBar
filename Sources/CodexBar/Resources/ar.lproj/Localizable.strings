@@ -2879,3 +2879,7 @@
 "UsageBar Subscription Overview" = "نظرة عامة على اشتراكات UsageBar";
 "Remaining allowances for up to four saved subscriptions." = "الحصص المتبقية لما يصل إلى أربعة اشتراكات محفوظة.";
 "Stale" = "بيانات قديمة";
+"Claude/GPT" = "Claude/GPT";
+"Gemini 5-hour" = "Gemini لمدة 5 ساعات";
+"Claude/GPT 5-hour" = "Claude/GPT لمدة 5 ساعات";
+"Weekly reset" = "إعادة الضبط الأسبوعية";

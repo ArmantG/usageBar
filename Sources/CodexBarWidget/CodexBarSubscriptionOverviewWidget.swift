@@ -72,9 +72,11 @@ struct SubscriptionOverviewEntry: TimelineEntry {
 
     let date: Date
     let slots: [Slot]
+    let usageBarsShowUsed: Bool
 
     init(date: Date, snapshot: WidgetSnapshot, accountIDs: [String]) {
         self.date = date
+        self.usageBarsShowUsed = snapshot.usageBarsShowUsed
         var seen = Set<String>()
         self.slots = accountIDs.prefix(4).compactMap { id in
             guard seen.insert(id).inserted else { return nil }
@@ -103,23 +105,112 @@ struct SubscriptionOverviewTimelineProvider: AppIntentTimelineProvider {
         -> SubscriptionOverviewEntry
     {
         if context.isPreview, configuration.accountIDs.isEmpty { return self.placeholder(in: context) }
-        return Self.load(configuration)
+        return Self.load(configuration, now: Date())
     }
 
     func timeline(for configuration: SubscriptionOverviewIntent, in context: Context) async
         -> Timeline<SubscriptionOverviewEntry>
     {
-        let entry = Self.load(configuration)
-        return Timeline(entries: [entry], policy: .after(entry.date.addingTimeInterval(30 * 60)))
+        let now = Date()
+        let snapshot = WidgetSnapshotStore.load() ?? WidgetPreviewData.emptySnapshot()
+        // Emit 5-minute ticks over the next 30 minutes so compact reset countdowns stay fresh between refreshes.
+        let entries = stride(from: 0, through: 25, by: 5).map { minutes in
+            SubscriptionOverviewEntry(
+                date: now.addingTimeInterval(Double(minutes) * 60),
+                snapshot: snapshot,
+                accountIDs: configuration.accountIDs)
+        }
+        return Timeline(entries: entries, policy: .after(now.addingTimeInterval(30 * 60)))
     }
 
-    private static func load(_ configuration: SubscriptionOverviewIntent) -> SubscriptionOverviewEntry {
+    private static func load(_ configuration: SubscriptionOverviewIntent, now: Date) -> SubscriptionOverviewEntry {
         SubscriptionOverviewEntry(
-            date: Date(),
+            date: now,
             snapshot: WidgetSnapshotStore.load() ?? WidgetPreviewData.emptySnapshot(),
             accountIDs: configuration.accountIDs)
     }
 }
+
+// MARK: - Presentation helpers
+
+enum SubscriptionOverviewPresentation {
+    enum Severity: Equatable {
+        case low
+        case caution
+        case healthy
+        case unavailable
+    }
+
+    struct LaneList: Equatable {
+        let lanes: [WidgetTileLane]
+        let overflowCount: Int
+    }
+
+    static let cautionThreshold: Double = 25
+
+    static func maxLanes(family: WidgetFamily, slotCount: Int) -> Int {
+        switch family {
+        case .systemMedium:
+            slotCount <= 2 ? 4 : 2
+        default:
+            4
+        }
+    }
+
+    /// Keeps each provider's natural semantic order (e.g. Session then Weekly, Gemini then Claude/GPT)
+    /// so sibling accounts align left-to-right instead of jumping around as percentages change.
+    static func orderedLanes(for usage: WidgetSnapshot.ProviderEntry, maxLanes: Int) -> LaneList {
+        let all = WidgetTileLane.lanes(for: usage)
+        let cap = max(0, maxLanes)
+        let shown = Array(all.prefix(cap))
+        return LaneList(lanes: shown, overflowCount: max(0, all.count - shown.count))
+    }
+
+    static func severity(remaining: Double?) -> Severity {
+        guard let remaining, remaining.isFinite else { return .unavailable }
+        if QuotaSeverity.isLow(remaining: remaining) { return .low }
+        if remaining <= self.cautionThreshold { return .caution }
+        return .healthy
+    }
+
+    static func compactTitle(for title: String, dense: Bool) -> String {
+        guard dense else { return title }
+        switch title {
+        case "Gemini 5-hour":
+            return "Gemini 5h"
+        case "Gemini weekly":
+            return "Gemini wk"
+        case "Gemini quota":
+            return "Gemini"
+        case "Claude/GPT 5-hour":
+            return "Claude 5h"
+        case "Claude/GPT weekly":
+            return "Claude wk"
+        default:
+            return title
+        }
+    }
+
+    static func compactReset(until date: Date?, now: Date) -> String? {
+        guard let date else { return nil }
+        let seconds = Int(date.timeIntervalSince(now))
+        guard seconds > 0 else { return nil }
+        let minutes = seconds / 60
+        if minutes < 1 { return "<1m" }
+        let days = minutes / (24 * 60)
+        let hours = (minutes % (24 * 60)) / 60
+        let mins = minutes % 60
+        if days > 0 {
+            return hours > 0 ? "\(days)d \(hours)h" : "\(days)d"
+        }
+        if hours > 0 {
+            return mins > 0 ? "\(hours)h \(mins)m" : "\(hours)h"
+        }
+        return "\(mins)m"
+    }
+}
+
+// MARK: - Views
 
 struct SubscriptionOverviewView: View {
     @Environment(\.widgetFamily) private var family
@@ -135,18 +226,33 @@ struct SubscriptionOverviewTile: View {
     let entry: SubscriptionOverviewEntry
     let family: WidgetFamily
 
+    private var maxLanes: Int {
+        SubscriptionOverviewPresentation.maxLanes(family: self.family, slotCount: self.entry.slots.count)
+    }
+
+    private var oldestUpdatedAt: Date? {
+        self.entry.slots.compactMap { $0.usage?.updatedAt }.min()
+    }
+
     var body: some View {
         Group {
             if self.entry.slots.isEmpty {
                 WidgetEmptyState(message: W("Enable account widgets in UsageBar → Settings → Menu → Widgets. "
                         + "Then edit this widget to choose an account."))
             } else {
-                let rows = self.entry.slots
-                VStack(spacing: 5) {
-                    self.gridRow(Array(rows.prefix(2)))
-                    if rows.count > 2 {
+                let slots = self.entry.slots
+                let firstRow = Array(slots.prefix(2))
+                let secondRow = Array(slots.dropFirst(2))
+                let isTwoUpMedium = self.family == .systemMedium && secondRow.isEmpty
+                VStack(spacing: secondRow.isEmpty ? 6 : 8) {
+                    self.gridRow(firstRow, expandsVertically: isTwoUpMedium)
+                    if !secondRow.isEmpty {
                         WidgetSeparator()
-                        self.gridRow(Array(rows.dropFirst(2)))
+                        self.gridRow(secondRow, expandsVertically: false)
+                    }
+                    Spacer(minLength: 0)
+                    if let updatedAt = self.oldestUpdatedAt {
+                        self.footer(updatedAt: updatedAt)
                     }
                 }
             }
@@ -154,33 +260,34 @@ struct SubscriptionOverviewTile: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private func gridRow(_ slots: [SubscriptionOverviewEntry.Slot]) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            ForEach(slots) { slot in
-                self.account(slot)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    private func gridRow(_ slots: [SubscriptionOverviewEntry.Slot], expandsVertically: Bool) -> some View {
+        let maxRowLanes = slots.compactMap(\.usage).map {
+            SubscriptionOverviewPresentation.orderedLanes(for: $0, maxLanes: self.maxLanes).lanes.count
+        }.max() ?? 0
+        let roomy = maxRowLanes <= 2 && (self.family == .systemLarge || self.entry.slots.count <= 2)
+        return HStack(alignment: .top, spacing: 10) {
+            ForEach(Array(slots.enumerated()), id: \.element.id) { index, slot in
+                if index > 0 {
+                    Rectangle()
+                        .fill(Color.primary.opacity(WidgetLayout.separatorOpacity))
+                        .frame(width: 1)
+                        .padding(.vertical, 2)
+                }
+                self.account(slot, roomy: roomy)
+                    .frame(
+                        maxWidth: .infinity,
+                        maxHeight: expandsVertically ? .infinity : nil,
+                        alignment: .topLeading)
             }
         }
     }
 
-    private func account(_ slot: SubscriptionOverviewEntry.Slot) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+    private func account(_ slot: SubscriptionOverviewEntry.Slot, roomy: Bool) -> some View {
+        VStack(alignment: .leading, spacing: roomy ? 7 : 4) {
             if let account = slot.account {
-                HStack(spacing: 4) {
-                    if let provider = account.provider.firstPartyProvider {
-                        ProviderMark(provider: provider, isSelected: true, size: 13)
-                    }
-                    Text(WidgetProviderName.displayName(for: account.provider))
-                        .font(.caption2.weight(.semibold))
-                        .lineLimit(1)
-                    Text(account.label)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                }
+                self.accountHeader(account: account, usage: slot.usage)
                 if let usage = slot.usage {
-                    self.quotas(usage, refreshFailed: account.refreshFailed == true)
+                    self.quotas(usage, roomy: roomy)
                 } else {
                     self.unavailable
                 }
@@ -190,26 +297,46 @@ struct SubscriptionOverviewTile: View {
         }
     }
 
-    private func quotas(_ usage: WidgetSnapshot.ProviderEntry, refreshFailed: Bool) -> some View {
-        let lanes = WidgetTileLane.lanes(for: usage)
-        let compact = self.family == .systemMedium
-        let plan = WidgetTilePlan.make(lanes: lanes, maxSecondaryLanes: compact ? 0 : 3)
-        let shown = (plan.hero.map { [$0] } ?? []) + plan.lanes
-        return VStack(alignment: .leading, spacing: 2) {
-            if shown.isEmpty {
+    private func accountHeader(
+        account: WidgetSnapshot.AccountEntry,
+        usage: WidgetSnapshot.ProviderEntry?) -> some View
+    {
+        let isStale = account.refreshFailed == true
+            || (usage.map { WidgetFreshness.isStale($0.updatedAt, now: self.entry.date) } ?? false)
+        return HStack(spacing: 5) {
+            if let provider = account.provider.firstPartyProvider {
+                ProviderMark(provider: provider, isSelected: true, size: 14)
+            }
+            Text(WidgetProviderName.displayName(for: account.provider))
+                .font(.caption.weight(.semibold))
+                .lineLimit(1)
+            Text(account.label)
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Spacer(minLength: 0)
+            if isStale {
+                Text(W("Stale"))
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.orange)
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    private func quotas(_ usage: WidgetSnapshot.ProviderEntry, roomy: Bool) -> some View {
+        let list = SubscriptionOverviewPresentation.orderedLanes(for: usage, maxLanes: self.maxLanes)
+        let dense = list.lanes.count >= 3
+        return VStack(alignment: .leading, spacing: roomy ? 8 : 5) {
+            if list.lanes.isEmpty {
                 self.unavailable
             } else {
-                HStack(spacing: 4) {
-                    if refreshFailed || WidgetFreshness.isStale(usage.updatedAt, now: self.entry.date) {
-                        Text(W("Stale")).font(.caption2.weight(.medium))
-                    }
-                    FreshnessLabel(updatedAt: usage.updatedAt)
+                ForEach(list.lanes) { lane in
+                    self.quotaRow(lane, provider: usage.provider, roomy: roomy, dense: dense)
                 }
-                ForEach(shown) { lane in
-                    self.quota(lane, provider: usage.provider, showsReset: !compact)
-                }
-                if plan.overflowCount > 0 {
-                    Text(W("+%@ more", String(plan.overflowCount)))
+                if list.overflowCount > 0 {
+                    Text(W("+%@ more", String(list.overflowCount)))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -217,37 +344,104 @@ struct SubscriptionOverviewTile: View {
         }
     }
 
-    private func quota(_ lane: WidgetTileLane, provider: ProviderInstanceID, showsReset: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            HStack(spacing: 2) {
-                Text(W(lane.title))
+    private func quotaRow(
+        _ lane: WidgetTileLane,
+        provider: ProviderInstanceID,
+        roomy: Bool,
+        dense: Bool) -> some View
+    {
+        let remaining = lane.remainingPercent.flatMap { $0.isFinite ? $0 : nil }
+        let displayed = WidgetUsageDisplay.percent(fromRemaining: remaining, showUsed: self.entry.usageBarsShowUsed)
+        let severity = SubscriptionOverviewPresentation.severity(remaining: remaining)
+        let resetText = SubscriptionOverviewPresentation.compactReset(until: lane.resetsAt, now: self.entry.date)
+        let label = SubscriptionOverviewPresentation.compactTitle(for: lane.title, dense: dense)
+        let barColor = self.barColor(for: severity, provider: provider)
+        let valueColor = self.valueColor(for: severity)
+
+        return VStack(alignment: .leading, spacing: roomy ? 3 : 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(W(label))
+                    .font(roomy ? .caption.weight(.medium) : .caption2.weight(.medium))
+                    .foregroundStyle(severity == .unavailable ? .secondary : .primary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.85)
+                if !roomy, let resetText {
+                    Text(resetText)
+                        .font(.system(size: 9.5).monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
                 Spacer(minLength: 2)
-                if let remaining = lane.remainingPercent, remaining.isFinite {
-                    Text(WidgetFormat.percent(remaining)).monospacedDigit().fontWeight(.semibold)
+                if let displayed {
+                    Text(WidgetFormat.percent(displayed))
+                        .font((roomy ? Font.caption : Font.caption2).weight(.bold))
+                        .monospacedDigit()
+                        .foregroundStyle(valueColor)
+                        .lineLimit(1)
                 } else {
-                    Text(W("Unavailable")).foregroundStyle(.secondary)
+                    Text("—")
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
             }
-            .font(.caption2)
-            if let remaining = lane.remainingPercent, remaining.isFinite {
-                HStack(spacing: 4) {
-                    QuotaBar(
-                        percent: remaining,
-                        color: WidgetColors.color(for: provider),
-                        isLow: QuotaSeverity.isLow(remaining: remaining),
-                        height: 3)
-                    if showsReset, let date = lane.resetsAt, date > self.entry.date {
-                        WidgetDateText.offset(date)
-                            .font(.caption2)
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .layoutPriority(1)
-                    }
-                }
+            if let displayed {
+                QuotaBar(
+                    percent: displayed,
+                    color: barColor,
+                    isLow: severity == .low,
+                    height: roomy ? 5 : 3.5)
+            } else {
+                Capsule()
+                    .fill(Color.primary.opacity(0.07))
+                    .frame(height: roomy ? 5 : 3.5)
             }
+            if roomy, let resetText {
+                Text(W("Resets in %@", resetText))
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    private func footer(updatedAt: Date) -> some View {
+        HStack(spacing: 3) {
+            Spacer(minLength: 0)
+            Image(systemName: "clock")
+                .font(.system(size: 9))
+                .foregroundStyle(.secondary)
+            FreshnessLabel(updatedAt: updatedAt)
+        }
+        .opacity(0.8)
+    }
+
+    private func valueColor(for severity: SubscriptionOverviewPresentation.Severity) -> Color {
+        switch severity {
+        case .low:
+            .red
+        case .caution:
+            .orange
+        case .healthy:
+            .primary
+        case .unavailable:
+            .secondary
+        }
+    }
+
+    private func barColor(
+        for severity: SubscriptionOverviewPresentation.Severity,
+        provider: ProviderInstanceID) -> Color
+    {
+        switch severity {
+        case .low:
+            .red
+        case .caution:
+            .orange
+        case .healthy:
+            WidgetColors.color(for: provider)
+        case .unavailable:
+            .secondary
         }
     }
 

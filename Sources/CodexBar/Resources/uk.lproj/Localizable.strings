@@ -2876,3 +2876,7 @@
 "UsageBar Subscription Overview" = "Огляд підписок UsageBar";
 "Remaining allowances for up to four saved subscriptions." = "Залишки квот для щонайбільше чотирьох збережених підписок.";
 "Stale" = "Застаріло";
+"Claude/GPT" = "Claude/GPT";
+"Gemini 5-hour" = "Gemini за 5 годин";
+"Claude/GPT 5-hour" = "Claude/GPT за 5 годин";
+"Weekly reset" = "Щотижневе скидання";

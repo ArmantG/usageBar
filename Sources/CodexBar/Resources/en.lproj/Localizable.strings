@@ -2880,3 +2880,7 @@
 "UsageBar Subscription Overview" = "UsageBar Subscription Overview";
 "Remaining allowances for up to four saved subscriptions." = "Remaining allowances for up to four saved subscriptions.";
 "Stale" = "Stale";
+"Claude/GPT" = "Claude/GPT";
+"Gemini 5-hour" = "Gemini 5-hour";
+"Claude/GPT 5-hour" = "Claude/GPT 5-hour";
+"Weekly reset" = "Weekly reset";

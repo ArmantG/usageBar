@@ -2843,3 +2843,7 @@
 "UsageBar Subscription Overview" = "UsageBar 구독 개요";
 "Remaining allowances for up to four saved subscriptions." = "저장된 구독 최대 4개의 남은 한도를 표시합니다.";
 "Stale" = "갱신 안 됨";
+"Claude/GPT" = "Claude/GPT";
+"Gemini 5-hour" = "Gemini 5시간";
+"Claude/GPT 5-hour" = "Claude/GPT 5시간";
+"Weekly reset" = "주간 초기화";

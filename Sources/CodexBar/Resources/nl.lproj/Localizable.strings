@@ -2872,3 +2872,7 @@
 "UsageBar Subscription Overview" = "UsageBar-abonnementsoverzicht";
 "Remaining allowances for up to four saved subscriptions." = "Resterende quota voor maximaal vier opgeslagen abonnementen.";
 "Stale" = "Verouderd";
+"Claude/GPT" = "Claude/GPT";
+"Gemini 5-hour" = "Gemini 5 uur";
+"Claude/GPT 5-hour" = "Claude/GPT 5 uur";
+"Weekly reset" = "Wekelijkse reset";
