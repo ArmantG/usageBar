@@ -884,7 +884,9 @@ struct StatusItemAnimationSignatureTests {
 
         #expect(controller.lastAppliedMergedIconRenderSignature?.contains("provider=cursor") == true)
     }
+}
 
+extension StatusItemAnimationSignatureTests {
     @Test
     func `split provider icon skips unchanged render signature`() throws {
         let suite = "StatusItemAnimationSignatureTests-split-provider-signature"

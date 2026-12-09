@@ -73,6 +73,26 @@ extension UsageStore {
         return limited
     }
 
+    /// Preserves the projection's deterministic email order instead of reshuffling accounts by remaining quota.
+    func stableLimitedCodexVisibleAccounts(
+        _ accounts: [CodexVisibleAccount],
+        activeVisibleAccountID: String?) -> [CodexVisibleAccount]
+    {
+        let limit = Self.tokenAccountMenuSnapshotLimit
+        if accounts.count <= limit {
+            return accounts
+        }
+        var limited = Array(accounts.prefix(limit))
+        if let activeVisibleAccountID,
+           let active = accounts.first(where: { $0.id == activeVisibleAccountID }),
+           !limited.contains(where: { $0.id == activeVisibleAccountID })
+        {
+            limited.removeLast()
+            limited.append(active)
+        }
+        return limited
+    }
+
     static func codexAccountBackoffKey(_ account: CodexVisibleAccount) -> String {
         account.id + "\0" + (account.authFingerprint ?? "")
     }

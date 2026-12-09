@@ -104,7 +104,13 @@ extension UsageStore {
                     $0.id == account.id && Self.codexPriorSnapshotAccountMatches($0.account, account: account)
                 }
                 var model = self.codexAccountMenuCardModel(for: account, accountSnapshot: record)
-                if let label = labels[account.id] { model?.email = label }
+                if self.settings.hidePersonalInfo {
+                    if let label = labels[account.id] { model?.email = label }
+                } else if account.customName != nil {
+                    model?.email = account.email
+                } else if let label = labels[account.id] {
+                    model?.email = label
+                }
                 return MergedOverviewRow(
                     provider: provider.instanceID,
                     accountID: account.id,

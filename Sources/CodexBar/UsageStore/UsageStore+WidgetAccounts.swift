@@ -67,9 +67,8 @@ extension UsageStore {
         if provider == .codex {
             // Use the reconciled visible projection to drop removed accounts and retain unavailable ones.
             let projection = self.widgetCodexAccountProjection
-            let accounts = self.limitedCodexVisibleAccounts(
+            let accounts = self.stableLimitedCodexVisibleAccounts(
                 projection.visibleAccounts,
-                snapshots: self.codexAccountSnapshots,
                 activeVisibleAccountID: projection.activeVisibleAccountID)
             let ordinals = CodexAccountSwitcherLabeling.ordinals(for: projection.visibleAccounts)
             return accounts.compactMap { account in

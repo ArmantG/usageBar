@@ -304,14 +304,12 @@ extension AntigravityCLIHTTPSFetchStrategy {
         let scopedEnvironment = AntigravityScopedAgyStaging.childEnvironment(
             from: environment, home: staged.home)
 
-        let startedAt = Date()
         let parsed = try await Self.runPrintUsage(
             binary: binary,
             environment: scopedEnvironment,
             directory: staged.home,
             timeout: timeout,
             versionResolver: versionResolver)
-        let receivedAt = Date()
         if let reportedEmail = AntigravityScopedAgyStaging.normalizedEmail(parsed.accountEmail),
            reportedEmail != AntigravityScopedAgyStaging.normalizedEmail(expectedAccountEmail)
         {
@@ -354,35 +352,11 @@ extension AntigravityCLIHTTPSFetchStrategy {
             }
         }
         try Task.checkCancellation()
-        if Self.hasPlaceholderGeminiQuota(parsed, startedAt: startedAt, receivedAt: receivedAt) {
-            // Auto can fall back to quota measured directly with the saved Google grant.
-            throw AntigravityStatusProbeError.parseFailed("Gemini quota report contains placeholder reset times")
-        }
         let snapshot = parsed.withIdentity(from: AntigravityStatusSnapshot(
             modelQuotas: [], accountEmail: expectedAccountEmail, accountPlan: nil, source: parsed.source))
         return try self.makeResult(
             usage: effectiveAccount.identify(snapshot.toUsageSnapshot()),
             sourceLabel: Self.sourceLabel)
-    }
-
-    private static func hasPlaceholderGeminiQuota(
-        _ snapshot: AntigravityStatusSnapshot,
-        startedAt: Date,
-        receivedAt: Date) -> Bool
-    {
-        let buckets = snapshot.quotaSummary?.groups.flatMap(\.buckets) ?? []
-        guard let session = buckets.first(where: { $0.bucketId == "gemini-5h" }),
-              let weekly = buckets.first(where: { $0.bucketId == "gemini-weekly" }),
-              [session, weekly].allSatisfy({ !$0.disabled && $0.remainingFraction == 1 && $0.resetDescription == nil }),
-              let sessionReset = session.resetTime,
-              let weeklyReset = weekly.resetTime
-        else { return false }
-
-        // An unmeasured pair comes back full with both clocks initialized at the time of the request.
-        let sessionBase = sessionReset.addingTimeInterval(-5 * 3600)
-        let weeklyBase = weeklyReset.addingTimeInterval(-7 * 24 * 3600)
-        return abs(sessionBase.timeIntervalSince(weeklyBase)) <= 1 &&
-            sessionBase >= startedAt.addingTimeInterval(-1) && sessionBase <= receivedAt.addingTimeInterval(1)
     }
 }
 #endif

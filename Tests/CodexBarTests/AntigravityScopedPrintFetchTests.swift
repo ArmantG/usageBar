@@ -253,10 +253,10 @@ struct AntigravityScopedPrintFetchTests {
 
     #if os(macOS)
     @Test(arguments: [true, false])
-    func `scoped Gemini quotas require measured reset clocks`(synthetic: Bool) async throws {
+    func `scoped full Gemini quotas remain accepted with unused reset clocks`(unused: Bool) async throws {
         let fixture = try self.scopedPrintFixture(body: """
-        session=$(/bin/date -u -v+\(synthetic ? 5 : 4)H +%Y-%m-%dT%H:%M:%SZ)
-        weekly=$(/bin/date -u -v+\(synthetic ? 7 : 6)d +%Y-%m-%dT%H:%M:%SZ)
+        session=$(/bin/date -u -v+\(unused ? 5 : 4)H +%Y-%m-%dT%H:%M:%SZ)
+        weekly=$(/bin/date -u -v+\(unused ? 7 : 6)d +%Y-%m-%dT%H:%M:%SZ)
         /bin/cat <<REPORT
         {"status":"SUCCESS","command":{"name":"usage","data":{"groups":[{"name":"Gemini Models","buckets":[
         {"id":"gemini-5h","window":"5h","remaining_fraction":1,"reset_time":"$session"},
@@ -269,16 +269,9 @@ struct AntigravityScopedPrintFetchTests {
             .merging(fixture.environment) { _, value in value }
         let strategy = AntigravityCLIHTTPSFetchStrategy()
         let loader = self.userinfoLoader(mapping: ["scoped-access-token": "scoped@example.com"])
-        if synthetic {
-            await #expect(throws: AntigravityStatusProbeError.self) {
-                try await strategy.fetchScopedPrintUsage(
-                    binary: fixture.binary.path, environment: environment, dataLoader: loader)
-            }
-        } else {
-            let result = try await strategy.fetchScopedPrintUsage(
-                binary: fixture.binary.path, environment: environment, dataLoader: loader)
-            #expect(result.usage.extraRateWindows?.map(\.window.windowMinutes) == [300, 10080])
-        }
+        let result = try await strategy.fetchScopedPrintUsage(
+            binary: fixture.binary.path, environment: environment, dataLoader: loader)
+        #expect(result.usage.extraRateWindows?.map(\.window.windowMinutes) == [300, 10080])
     }
 
     @Test

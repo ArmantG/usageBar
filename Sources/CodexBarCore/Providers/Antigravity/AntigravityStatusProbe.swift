@@ -707,6 +707,7 @@ public struct AntigravityStatusSnapshot: Sendable {
         representedQuotas: [AntigravityUsagePool: AntigravityModelQuota],
         source: AntigravityModelQuotaSource) -> [NamedRateWindow]
     {
+        var resetOnlyPoolQuotas: [AntigravityUsagePool: AntigravityModelQuota] = [:]
         let resetOnlyPoolWindows = [AntigravityUsagePool.geminiAI, .claudeGPT].compactMap { pool -> NamedRateWindow? in
             guard representedQuotas[pool] == nil else { return nil }
             let candidates = summaryCandidates.filter { Self.usagePool(for: $0) == pool }
@@ -716,6 +717,7 @@ public struct AntigravityStatusSnapshot: Sendable {
             }) else {
                 return nil
             }
+            resetOnlyPoolQuotas[pool] = resetOnly.quota
             return NamedRateWindow(
                 id: pool.id,
                 title: pool.title,
@@ -739,15 +741,17 @@ public struct AntigravityStatusSnapshot: Sendable {
                 }
             }
             .filter { model in
-                let pool = Self.usagePool(for: model) ?? (model.isAutocomplete ? .geminiAI : nil)
+                let pool = Self.usagePool(for: model)
+                    ?? ((model.isAutocomplete || Self.isUnclassifiedGeminiModel(model)) ? .geminiAI : nil)
                 let matchingPoolQuotas: [AntigravityModelQuota] = if model.family == .unknown,
                                                                      Self.isSelectableTextModel(model)
                 {
                     Self.isUnclassifiedGeminiModel(model)
-                        ? representedQuotas[.geminiAI].map { [$0] } ?? []
+                        ? (representedQuotas[.geminiAI]
+                            ?? (source == .remote ? resetOnlyPoolQuotas[.geminiAI] : nil)).map { [$0] } ?? []
                         : Array(representedQuotas.values)
                 } else if source == .remote {
-                    pool.flatMap { representedQuotas[$0] }.map { [$0] } ?? []
+                    pool.flatMap { representedQuotas[$0] ?? resetOnlyPoolQuotas[$0] }.map { [$0] } ?? []
                 } else {
                     []
                 }
@@ -779,9 +783,8 @@ public struct AntigravityStatusSnapshot: Sendable {
     {
         guard !self.isSummaryCandidate(model) else { return false }
         if let reset = model.quota.resetTime,
-           let fraction = model.quota.remainingFraction,
            matchingPoolQuotas.contains(where: { poolQuota in
-               reset == poolQuota.resetTime && fraction == poolQuota.remainingFraction
+               reset == poolQuota.resetTime && model.quota.remainingFraction == poolQuota.remainingFraction
            })
         {
             return false

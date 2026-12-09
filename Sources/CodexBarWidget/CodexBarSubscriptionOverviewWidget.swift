@@ -303,22 +303,25 @@ struct SubscriptionOverviewTile: View {
     {
         let isStale = account.refreshFailed == true
             || (usage.map { WidgetFreshness.isStale($0.updatedAt, now: self.entry.date) } ?? false)
-        return HStack(spacing: 5) {
+        return HStack(spacing: 4) {
             if let provider = account.provider.firstPartyProvider {
                 ProviderMark(provider: provider, isSelected: true, size: 14)
             }
             Text(WidgetProviderName.displayName(for: account.provider))
-                .font(.caption.weight(.semibold))
+                .font(.system(size: 11.5, weight: .semibold))
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .layoutPriority(1)
             Text(account.label)
-                .font(.caption2.weight(.medium))
+                .font(.system(size: 10.5, weight: .medium))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
-                .truncationMode(.middle)
+                .minimumScaleFactor(0.8)
+                .truncationMode(.tail)
             Spacer(minLength: 0)
             if isStale {
                 Text(W("Stale"))
-                    .font(.caption2.weight(.semibold))
+                    .font(.system(size: 10.5, weight: .semibold))
                     .foregroundStyle(.orange)
                     .lineLimit(1)
             }
@@ -328,7 +331,7 @@ struct SubscriptionOverviewTile: View {
     private func quotas(_ usage: WidgetSnapshot.ProviderEntry, roomy: Bool) -> some View {
         let list = SubscriptionOverviewPresentation.orderedLanes(for: usage, maxLanes: self.maxLanes)
         let dense = list.lanes.count >= 3
-        return VStack(alignment: .leading, spacing: roomy ? 8 : 5) {
+        return VStack(alignment: .leading, spacing: roomy ? 8 : 4) {
             if list.lanes.isEmpty {
                 self.unavailable
             } else {
@@ -337,7 +340,7 @@ struct SubscriptionOverviewTile: View {
                 }
                 if list.overflowCount > 0 {
                     Text(W("+%@ more", String(list.overflowCount)))
-                        .font(.caption2)
+                        .font(.system(size: 10.5))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -357,30 +360,31 @@ struct SubscriptionOverviewTile: View {
         let label = SubscriptionOverviewPresentation.compactTitle(for: lane.title, dense: dense)
         let barColor = self.barColor(for: severity, provider: provider)
         let valueColor = self.valueColor(for: severity)
+        // Use whole-point bar heights so Retina pixel rounding never makes sibling tracks appear unequal.
+        let barHeight: CGFloat = roomy ? 5 : 4
 
         return VStack(alignment: .leading, spacing: roomy ? 3 : 2) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(W(label))
-                    .font(roomy ? .caption.weight(.medium) : .caption2.weight(.medium))
+                    .font(.system(size: roomy ? 12 : 11, weight: .medium))
                     .foregroundStyle(severity == .unavailable ? .secondary : .primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
                 if !roomy, let resetText {
                     Text(resetText)
-                        .font(.system(size: 9.5).monospacedDigit())
+                        .font(.system(size: 10.5).monospacedDigit())
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 2)
                 if let displayed {
                     Text(WidgetFormat.percent(displayed))
-                        .font((roomy ? Font.caption : Font.caption2).weight(.bold))
-                        .monospacedDigit()
+                        .font(.system(size: roomy ? 12 : 11, weight: .bold).monospacedDigit())
                         .foregroundStyle(valueColor)
                         .lineLimit(1)
                 } else {
                     Text("—")
-                        .font(.caption2.weight(.medium))
+                        .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -390,15 +394,15 @@ struct SubscriptionOverviewTile: View {
                     percent: displayed,
                     color: barColor,
                     isLow: severity == .low,
-                    height: roomy ? 5 : 3.5)
+                    height: barHeight)
             } else {
                 Capsule()
-                    .fill(Color.primary.opacity(0.07))
-                    .frame(height: roomy ? 5 : 3.5)
+                    .fill(Color.primary.opacity(0.08))
+                    .frame(height: barHeight)
             }
             if roomy, let resetText {
                 Text(W("Resets in %@", resetText))
-                    .font(.caption2.monospacedDigit())
+                    .font(.system(size: 11).monospacedDigit())
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }

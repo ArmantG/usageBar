@@ -239,4 +239,16 @@ struct AntigravityPoolDeduplicationTests {
                 "MODEL_PLACEHOLDER_M912",
             ])
     }
+
+    @Test
+    func `exhausted remote Gemini pool suppresses duplicate reset-only mirrors`() throws {
+        let usage = try Self.usage([
+            Self.quota("gemini-test-flash", fraction: nil),
+            Self.quota("gemini-test-flash-lite", fraction: nil),
+            Self.quota("gemini-test-flash-image", fraction: nil),
+            Self.quota("gemini-test-experimental", fraction: nil),
+            Self.quota("claude-test-model", fraction: 1.0),
+        ])
+        #expect(usage.extraRateWindows?.map(\.id) == ["antigravity-gemini"])
+    }
 }

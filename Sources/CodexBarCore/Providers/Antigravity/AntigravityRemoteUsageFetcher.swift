@@ -185,7 +185,7 @@ public struct AntigravityRemoteUsageFetcher: Sendable {
                 endpoint: "https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary",
                 accessToken: accessToken,
                 projectId: projectId,
-                timeout: min(self.timeout, 2),
+                timeout: min(self.timeout, 8),
                 dataLoader: self.dataLoader)
             try Task.checkCancellation()
             let summary = try response.snapshot(accountEmail: claims.email, accountPlan: plan, source: .remote)
@@ -228,6 +228,15 @@ public struct AntigravityRemoteUsageFetcher: Sendable {
 
     private static func isTemporaryResponse(_ error: Error) -> Bool {
         if case .temporarilyUnavailable = error as? AntigravityRemoteFetchError { return true }
+        if let urlError = error as? URLError {
+            switch urlError.code {
+            case .timedOut, .networkConnectionLost, .notConnectedToInternet,
+                 .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed:
+                return true
+            default:
+                return false
+            }
+        }
         return false
     }
 
@@ -241,7 +250,7 @@ public struct AntigravityRemoteUsageFetcher: Sendable {
             let quotas = try await Self.fetchQuotaBucketsIfPermitted(
                 accessToken: accessToken,
                 projectId: projectID,
-                timeout: min(context.timeout, 2),
+                timeout: min(context.timeout, 6),
                 dataLoader: context.dataLoader)
             try Task.checkCancellation()
             return summary.addingGeminiModelQuota(from: quotas ?? [])

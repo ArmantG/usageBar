@@ -93,6 +93,42 @@ struct AntigravityRemoteUsageFetcherTests {
         }
     }
 
+    @Test
+    func `quota summary timeout throws instead of falling back to legacy model dump`() async throws {
+        let credentials = AntigravityOAuthCredentials(
+            accessToken: "fixture-access",
+            refreshToken: nil,
+            expiryDate: nil,
+            email: "saved@example.com",
+            projectID: "fixture-project")
+        let environment = try [
+            AntigravityOAuthCredentialsStore.environmentCredentialsKey:
+                AntigravityOAuthCredentialsStore.tokenAccountValue(for: credentials),
+        ]
+        let loader = GeminiAPITestHelpers.dataLoader { request in
+            let url = try #require(request.url)
+            switch url.path {
+            case "/v1internal:loadCodeAssist":
+                return GeminiAPITestHelpers.response(
+                    url: url.absoluteString,
+                    status: 200,
+                    body: GeminiAPITestHelpers.jsonData(["paidTier": ["id": "standard-tier"]]))
+            case "/v1internal:retrieveUserQuotaSummary":
+                throw URLError(.timedOut)
+            case "/v1internal:fetchAvailableModels":
+                Issue.record("Timed-out quota summary must not fall back to legacy fetchAvailableModels")
+                return GeminiAPITestHelpers.response(
+                    url: url.absoluteString, status: 200, body: GeminiAPITestHelpers.jsonData(["models": [:]]))
+            default:
+                throw URLError(.unsupportedURL)
+            }
+        }
+        let fetcher = AntigravityRemoteUsageFetcher(environment: environment, dataLoader: loader)
+        await #expect(throws: URLError.self) {
+            _ = try await fetcher.fetch(verifyAccount: false)
+        }
+    }
+
     @Test(arguments: ["paid-tier", "paid-tier-id", "five-hour", "weekly", "disabled", "unmeasured"])
     func `remote plan respects paid metadata and measured five hour quotas`(scenario: String) async throws {
         let env = try GeminiTestEnvironment()
