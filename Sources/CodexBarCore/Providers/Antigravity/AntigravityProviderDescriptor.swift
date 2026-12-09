@@ -9,7 +9,7 @@ public enum AntigravityProviderDescriptor {
         injection: .environment(key: AntigravityOAuthCredentialsStore.environmentCredentialsKey),
         requiresManualCookieSource: false,
         cookieName: nil,
-        passiveSourceModes: [.cli]))
+        passiveSourceModes: [.cli, .statusline]))
 
     static func makeDescriptor() -> ProviderDescriptor {
         ProviderDescriptor(
@@ -106,7 +106,7 @@ public enum AntigravityProviderDescriptor {
                     // observations name unrelated families' resets and must not become boundaries.
                     ignoresObservedQuotaResetBoundaries: true)),
             fetchPlan: ProviderFetchPlan(
-                sourceModes: [.auto, .cli, .oauth],
+                sourceModes: [.auto, .cli, .oauth, .statusline],
                 pipeline: ProviderFetchPipeline(
                     resolveStrategies: self.resolveStrategies,
                     resolveFallbackError: self.resolveFallbackError)),
@@ -151,6 +151,14 @@ public enum AntigravityProviderDescriptor {
             .max { lhs, rhs in
                 if lhs.window.usedPercent != rhs.window.usedPercent {
                     return lhs.window.usedPercent < rhs.window.usedPercent
+                }
+                // Provider-specific by design: Gemini is Antigravity's own quota family and wins usage ties.
+                let lhsGemini = AntigravityQuotaFamilyVisibility
+                    .knownFamily(windowID: lhs.id, title: lhs.title) == .gemini
+                let rhsGemini = AntigravityQuotaFamilyVisibility
+                    .knownFamily(windowID: rhs.id, title: rhs.title) == .gemini
+                if lhsGemini != rhsGemini {
+                    return rhsGemini
                 }
                 return lhs.id > rhs.id
             }?
@@ -232,6 +240,8 @@ public enum AntigravityProviderDescriptor {
         let oauth = AntigravityOAuthFetchStrategy()
         let offline = AntigravityOfflineFetchStrategy()
         switch context.sourceMode {
+        case .statusline:
+            return [AntigravityStatusLineFetchStrategy()]
         case .cli:
             return [app, cli, ide, offline]
         case .oauth:
@@ -325,6 +335,10 @@ struct AntigravityStatusFetchStrategy: ProviderFetchStrategy {
 /// Fetch structured CLI quotas through legacy HTTPS or a supported print report.
 struct AntigravityCLIHTTPSFetchStrategy: ProviderFetchStrategy {
     static let sourceLabel = "cli"
+    /// Total deadline for external warm `agy` reuse. `RetrieveUserQuotaSummary`
+    /// uses half of the remaining budget so legacy fallback stays reachable, so
+    /// 6s gives the remote summary refresh ~3s instead of timing out under 1s.
+    static let warmReuseTimeout: TimeInterval = 6.0
     let id: String = "antigravity.cli-https"
     let kind: ProviderFetchKind = .cli
     private static let log = CodexBarLog.logger(LogCategories.provider(.antigravity))
@@ -392,6 +406,9 @@ struct AntigravityCLIHTTPSFetchStrategy: ProviderFetchStrategy {
         }
         guard !cliProcesses.isEmpty else { return nil }
 
+        var bestFallback: (pid: Int, ports: [Int], snapshot: AntigravityStatusSnapshot)?
+        var bestFallbackScore = Int.min
+
         for info in cliProcesses {
             if let expectedBinaryPath {
                 guard Self.process(info, matchesBinaryPath: expectedBinaryPath)
@@ -400,7 +417,7 @@ struct AntigravityCLIHTTPSFetchStrategy: ProviderFetchStrategy {
                 }
             }
             guard let portTimeout = Self.remainingWarmProbeTime(deadline: deadline, now: dependencies.now) else {
-                return nil
+                break
             }
             let ports: [Int]
             do {
@@ -413,7 +430,7 @@ struct AntigravityCLIHTTPSFetchStrategy: ProviderFetchStrategy {
             try Task.checkCancellation()
             guard !ports.isEmpty else { continue }
             guard let fetchTimeout = Self.remainingWarmProbeTime(deadline: deadline, now: dependencies.now) else {
-                return nil
+                break
             }
             let snapshot: AntigravityStatusSnapshot
             do {
@@ -431,13 +448,27 @@ struct AntigravityCLIHTTPSFetchStrategy: ProviderFetchStrategy {
             else {
                 continue
             }
-            Self.log.debug("Antigravity CLI HTTPS reusing warm agy", metadata: [
-                "pid": "\(info.pid)",
-                "ports": ports.map(String.init).joined(separator: ","),
-            ])
-            return snapshot
+            if snapshot.hasKnownQuotaSummary {
+                Self.log.debug("Antigravity CLI HTTPS reusing warm agy", metadata: [
+                    "pid": "\(info.pid)",
+                    "ports": ports.map(String.init).joined(separator: ","),
+                ])
+                return snapshot
+            }
+            let score = AntigravityStatusProbe.localSnapshotScore(snapshot)
+            if score > bestFallbackScore {
+                bestFallback = (pid: info.pid, ports: ports, snapshot: snapshot)
+                bestFallbackScore = score
+            }
         }
         try Task.checkCancellation()
+        if let bestFallback {
+            Self.log.debug("Antigravity CLI HTTPS reusing warm agy", metadata: [
+                "pid": "\(bestFallback.pid)",
+                "ports": bestFallback.ports.map(String.init).joined(separator: ","),
+            ])
+            return bestFallback.snapshot
+        }
         return nil
     }
 
@@ -809,7 +840,7 @@ struct AntigravityCLIHTTPSFetchStrategy: ProviderFetchStrategy {
         // External sessions keep their owner's lifecycle. Managed sessions go through spawnFetch
         // so beginProbe/finishProbe protect in-flight work and maintain the idle timer.
         if let warmSnapshot = try await Self.tryWarmAgyFetch(
-            timeout: 2.0,
+            timeout: Self.warmReuseTimeout,
             expectedBinaryPath: binary,
             expectedAccountEmail: expectedAccountEmail,
             dependencies: warmDependencies)
