@@ -10,8 +10,9 @@
 
 ### Fixed
 
+- Codex: show GPT-6.3 Astra costs for Standard and Fast sessions, including cached tokens and long requests (#5481).
 - Antigravity: restore Gemini quota in saved OAuth account menus when Google's summary only includes Claude/GPT.
-- Antigravity: make saved accounts selectable in account widgets when Google verifies the quota request's account.
+- Antigravity: make saved accounts selectable in account widgets when Google verifies the quota request's account (#5303). Thanks @ArmantG!
 - Google Developer Program: combine applied, unexpired monthly credit grants so renewals keep showing the spendable balance and its next expiry (#5404, #5310). Thanks @trendelkamp!
 - Claude: stop re-encoding unchanged local cost reports on progress-only refreshes, which caused long CPU spikes with large histories (#5403, #5108). Thanks @tkafka and @gg3971!
 - Qoder: show Teams organization balances when member credits are empty, preserve plan refresh dates, and select available credits automatically (#5140, #5103). Thanks @gushan1wood!
