@@ -42,4 +42,48 @@ extension MenuBarLayoutRenderer {
         case .spend: data.spend
         }
     }
+
+    static func renderExtraResetCountdown(
+        id: String,
+        item: MenuBarLayoutToken,
+        data: MenuBarLayoutRenderData,
+        style: TokenStyle,
+        options: MenuBarLayoutRenderOptions)
+        -> (value: NSAttributedString, accessibilityText: String?)
+    {
+        let value = MenuBarLayoutResetText(
+            window: Self.resetWindow(for: item, data: data),
+            provider: data.provider,
+            now: options.now,
+            absolute: false).value
+        return self.textToken(
+            value ?? "",
+            accessibilityText: value.map { L("%@: %@", data.extraTitle(id) ?? L("Usage"), $0) },
+            attributes: style.attributes)
+    }
+
+    static func renderResetItem(
+        _ item: MenuBarLayoutToken,
+        data: MenuBarLayoutRenderData,
+        style: TokenStyle,
+        options: MenuBarLayoutRenderOptions)
+        -> (value: NSAttributedString, accessibilityText: String?)
+    {
+        let window = item.resetWindow ?? .automatic
+        let qualified = item != .resetCountdown && item != .resetAbsolute
+        let label = qualified ? Self.windowAccessibilityLabel(window, data: data) : L("Resets")
+        let value = MenuBarLayoutResetText(
+            window: Self.window(window, data: data),
+            provider: data.provider,
+            now: options.now,
+            absolute: item.resetIsAbsolute).value
+        return self.optionalTextToken(
+            value,
+            unavailableLabel: qualified ? L(
+                "%@ unavailable",
+                item.editorLabel(provider: data.provider.firstPartyProvider))
+                : (item.resetIsAbsolute ? L("Reset time unavailable") : L("Reset countdown unavailable")),
+            accessibilityText: value.map { qualified ? L("%@: %@", label, $0) : "\(label) \($0)" },
+            attributes: style.attributes)
+    }
 }

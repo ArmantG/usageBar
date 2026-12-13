@@ -286,7 +286,7 @@ final class MenuBarLayoutRenderer {
     private static let attachmentBaselineShiftKey = NSAttributedString.Key("CodexBarAttachmentBaselineShift")
     private static let singleLineBaselineOffset: CGFloat = -1 // Drop single-line titles slightly for optical centering.
 
-    private struct TokenStyle {
+    struct TokenStyle {
         let font: NSFont
         let foregroundColor: NSColor
         let iconHeight: CGFloat
@@ -805,60 +805,11 @@ final class MenuBarLayoutRenderer {
         case let .percent(window):
             return self.renderPercent(window, data: data, style: style, options: options)
         case let .pace(window):
-            let accessibilityPrefix = item.editorLabel(provider: data.provider.firstPartyProvider)
-            let pace = Self.pace(window, data: data)
-            let neutralColor = Self.neutralForegroundColor(options)
-            var attributes = style.attributes
-            attributes[.foregroundColor] = neutralColor
-            let rendered = self.optionalTextToken(
-                pace,
-                unavailableLabel: L("%@ unavailable", accessibilityPrefix),
-                accessibilityPrefix: accessibilityPrefix,
-                attributes: attributes)
-            guard options.colorPace, let pace, !pace.isEmpty else { return rendered }
-
-            var indicatorColor = neutralColor
-            var isMonochrome = true
-            if let delta = Self.paceDelta(window, data: data), delta.isFinite, delta != 0 {
-                // Use the same rounded numeric delta as the displayed text, never its localized sign.
-                let color: NSColor = delta < 0 ? .systemGreen : .systemRed
-                indicatorColor = options.isStale && !options.highContrast ? color
-                    .withAlphaComponent(0.5) : color
-                isMonochrome = false
-            }
-            let result = NSMutableAttributedString(attributedString: Self.paceIndicator(
-                color: indicatorColor, style: style, isMonochrome: isMonochrome))
-            result.append(NSAttributedString(string: "\u{2009}", attributes: attributes))
-            result.append(rendered.value)
-            return (result, rendered.accessibilityText)
+            return self.renderPaceItem(item, window: window, data: data, style: style, options: options)
         case let .extraResetCountdown(id):
-            let value = MenuBarLayoutResetText(
-                window: Self.resetWindow(for: item, data: data),
-                provider: data.provider,
-                now: options.now,
-                absolute: false).value
-            return self.textToken(
-                value ?? "",
-                accessibilityText: value.map { L("%@: %@", data.extraTitle(id) ?? L("Usage"), $0) },
-                attributes: style.attributes)
-
+            return self.renderExtraResetCountdown(id: id, item: item, data: data, style: style, options: options)
         case .resetCountdown, .resetAbsolute, .windowResetCountdown, .windowResetAbsolute:
-            let window = item.resetWindow ?? .automatic
-            let qualified = item != .resetCountdown && item != .resetAbsolute
-            let label = qualified ? Self.windowAccessibilityLabel(window, data: data) : L("Resets")
-            let value = MenuBarLayoutResetText(
-                window: Self.window(window, data: data),
-                provider: data.provider,
-                now: options.now,
-                absolute: item.resetIsAbsolute).value
-            return self.optionalTextToken(
-                value,
-                unavailableLabel: qualified ? L(
-                    "%@ unavailable",
-                    item.editorLabel(provider: data.provider.firstPartyProvider))
-                    : (item.resetIsAbsolute ? L("Reset time unavailable") : L("Reset countdown unavailable")),
-                accessibilityText: value.map { qualified ? L("%@: %@", label, $0) : "\(label) \($0)" },
-                attributes: style.attributes)
+            return self.renderResetItem(item, data: data, style: style, options: options)
         case .runsOut, .runsOutCompact:
             let isCompact = item == .runsOutCompact
             return self.optionalTextToken(
@@ -901,6 +852,42 @@ final class MenuBarLayoutRenderer {
         case .usageBar, .progressBar:
             preconditionFailure("Usage meter tokens should render before the main switch")
         }
+    }
+
+    private static func renderPaceItem(
+        _ item: MenuBarLayoutToken,
+        window: PercentWindow,
+        data: MenuBarLayoutRenderData,
+        style: TokenStyle,
+        options: MenuBarLayoutRenderOptions)
+        -> (value: NSAttributedString, accessibilityText: String?)
+    {
+        let accessibilityPrefix = item.editorLabel(provider: data.provider.firstPartyProvider)
+        let pace = Self.pace(window, data: data)
+        let neutralColor = Self.neutralForegroundColor(options)
+        var attributes = style.attributes
+        attributes[.foregroundColor] = neutralColor
+        let rendered = self.optionalTextToken(
+            pace,
+            unavailableLabel: L("%@ unavailable", accessibilityPrefix),
+            accessibilityPrefix: accessibilityPrefix,
+            attributes: attributes)
+        guard options.colorPace, let pace, !pace.isEmpty else { return rendered }
+
+        var indicatorColor = neutralColor
+        var isMonochrome = true
+        if let delta = Self.paceDelta(window, data: data), delta.isFinite, delta != 0 {
+            // Use the same rounded numeric delta as the displayed text, never its localized sign.
+            let color: NSColor = delta < 0 ? .systemGreen : .systemRed
+            indicatorColor = options.isStale && !options.highContrast ? color
+                .withAlphaComponent(0.5) : color
+            isMonochrome = false
+        }
+        let result = NSMutableAttributedString(attributedString: Self.paceIndicator(
+            color: indicatorColor, style: style, isMonochrome: isMonochrome))
+        result.append(NSAttributedString(string: "\u{2009}", attributes: attributes))
+        result.append(rendered.value)
+        return (result, rendered.accessibilityText)
     }
 
     /// Character `usageBar` and graphical `progressBar` meters. Split out of
@@ -1031,7 +1018,7 @@ final class MenuBarLayoutRenderer {
     }
 
     /// A tagged lane announces its own title, so a monthly lane is never read out as "Weekly".
-    private static func windowAccessibilityLabel(_ window: PercentWindow, data: MenuBarLayoutRenderData) -> String {
+    static func windowAccessibilityLabel(_ window: PercentWindow, data: MenuBarLayoutRenderData) -> String {
         if let lane = self.taggedSemanticLane(window, data: data) {
             return data.laneLabels.label(for: lane)
         }
@@ -1302,7 +1289,7 @@ final class MenuBarLayoutRenderer {
         return 0.2126 * linear(color.red) + 0.7152 * linear(color.green) + 0.0722 * linear(color.blue)
     }
 
-    private static func optionalTextToken(
+    static func optionalTextToken(
         _ value: String?,
         unavailableLabel: String,
         accessibilityPrefix: String? = nil,
@@ -1317,7 +1304,7 @@ final class MenuBarLayoutRenderer {
         return self.textToken(value, accessibilityText: resolvedAccessibilityText, attributes: attributes)
     }
 
-    private static func textToken(
+    static func textToken(
         _ value: String,
         accessibilityText: String?,
         attributes: [NSAttributedString.Key: Any])
