@@ -10,8 +10,8 @@
 
 ### Fixed
 
-- Codex: show GPT-6.3 Astra costs for Standard and Fast sessions, including cached tokens and long requests (#5481).
-- Cost & performance: eliminate temporary SQLite sorts in Codex ledger reads (#5410), reuse Codex and Claude report reads (#5409, #5466), stop missing Codex logs from forcing recovery refreshes (#5425), recount local Claude and Codex usage (#5455), reuse validated Codex catch-up scans (#5476), resolve Codex title databases once per project (#5440), and collect unreachable QuickJS cycles after plugin fetches (#5441).
+- Codex: show GPT-6.3 Astra costs for Standard and Fast sessions, including cached tokens and long requests (#5481), preserve measured spend as a lower bound beside missing fork parents (#5458), and refresh all visible Codex accounts shown in Overview in bounded batches (#5471).
+- Cost & performance: eliminate temporary SQLite sorts in Codex ledger reads (#5410), reuse Codex and Claude report reads (#5409, #5466), stop missing Codex logs from forcing recovery refreshes (#5425), recount local Claude and Codex usage (#5455), reuse validated Codex catch-up scans (#5476), resolve Codex title databases once per project (#5440), skip unchanged UsageStore cache updates (#5494), reuse Spend Dashboard trend projections (`0c43ddc8d`), collect unreachable QuickJS cycles after plugin fetches (#5441), and release expired plugin runtime cache entries (`be8734be9`).
 - Platform & Keychain: reject directories during executable lookup (#5457) and contain legacy Keychain ACL inspection leaks on affected macOS versions (#5246).
 - Antigravity: preserve burndown history through small quota corrections (#5461), price observed Claude effort variants at base rates (#5491), and pin named menu bar reset countdowns to their own quota family (#5485).
 - Antigravity: restore Gemini quota in saved OAuth account menus when Google's summary only includes Claude/GPT.
