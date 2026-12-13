@@ -364,7 +364,9 @@ struct MenuBarLayoutEditor: View {
             MenuBarLayoutPaletteGroup(
                 id: "time",
                 title: L("menu_bar_layout_group_time"),
-                tokens: MenuBarLayoutPaletteTokens.time,
+                tokens: MenuBarLayoutPaletteTokens.time + MenuBarLayoutNamedExtra.availableResetTokens(
+                    provider: self.persistenceProvider,
+                    snapshot: self.persistenceSnapshot),
                 includesLineBreak: false),
             MenuBarLayoutPaletteGroup(
                 id: "money",
@@ -1165,6 +1167,12 @@ extension MenuBarLayoutToken {
         if case let .extraPercent(id) = self, let title = MenuBarLayoutNamedExtra.title(id: id) {
             return L("%@ %@", L(title), "%")
         }
+        if case let .extraResetCountdown(id) = self,
+           let title = MenuBarLayoutNamedExtra.title(id: id)
+           ?? MenuBarLayoutNamedExtra.dynamicTitle(id: id, provider: provider, snapshot: snapshot)
+        {
+            return L("%@: %@", L(title), L("menu_bar_layout_token_resets_in"))
+        }
         if case let .extraPercent(id) = self,
            let title = MenuBarLayoutNamedExtra.dynamicTitle(id: id, provider: provider, snapshot: snapshot)
         {
@@ -1225,7 +1233,7 @@ extension MenuBarLayoutToken {
         case .usageBar: L("menu_bar_layout_token_bar")
         case let .progressBar(window):
             L("%@ %@", Self.resetWindowLabel(window), L("menu_bar_layout_token_bar"))
-        case .resetCountdown: L("menu_bar_layout_token_resets_in")
+        case .resetCountdown, .extraResetCountdown: L("menu_bar_layout_token_resets_in")
         case .resetAbsolute: L("menu_bar_layout_token_reset_at")
         case let .windowResetCountdown(window):
             L("%@: %@", Self.resetWindowLabel(window), L("menu_bar_layout_token_resets_in"))
@@ -1287,7 +1295,7 @@ extension MenuBarLayoutToken {
         case .percent, .lanePercent, .extraPercent: "percent"
         case .pace: "speedometer"
         case .usageBar, .progressBar: "chart.bar.fill"
-        case .resetCountdown, .windowResetCountdown: "timer"
+        case .resetCountdown, .windowResetCountdown, .extraResetCountdown: "timer"
         case .resetAbsolute, .windowResetAbsolute: "clock"
         case .runsOut, .runsOutCompact: "hourglass.bottomhalf.filled"
         case .balance: "creditcard"

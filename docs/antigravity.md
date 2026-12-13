@@ -452,8 +452,11 @@ Quota values, account ownership, and family selection remain unchanged.
   quota-summary windows are available. A saved token shows a dash for a missing or unknown family allowance,
   without borrowing another cadence or family. The generic **Weekly %** still shows the most constrained family.
   When usage ties, session and weekly chips, reset times, and pace follow Gemini; higher usage still takes priority.
-  Reset tokens remain independent: plain **Resets in** follows Auto, and **Weekly: Resets in** follows the generic
-  weekly cadence. Family-pinned reset tokens are not available.
+  In Time, choose **Gemini 5-hour: Resets in** and **Gemini weekly: Resets in** beside the corresponding
+  percentages to pin both lines to that family's own buckets. The Claude/GPT choices work the same way.
+  A named countdown disappears, along with its separator, when that bucket has no reset timestamp; it never
+  substitutes another family's timer. Generic reset tokens remain independent: plain **Resets in** follows Auto,
+  and **Weekly: Resets in** follows the generic weekly cadence.
 - Antigravity reports every model family the plan covers, so an account that only uses Gemini still receives a
   Claude/GPT pair pinned at 0%. Widgets and menus using the local-probe or OAuth sources hide a family once every lane in it reports known zero usage.
   A family with unknown usage stays visible, and every family remains visible when all are untouched, for example
