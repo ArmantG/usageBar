@@ -647,14 +647,6 @@ extension StatusItemController {
         return true
     }
 
-    func shouldRefreshCodexOverviewAccounts(isGlobalRefresh: Bool) -> Bool {
-        guard isGlobalRefresh, self.shouldMergeIcons, self.settings.mergedOverviewAllAccounts else { return false }
-        let providers = self.store.enabledFirstPartyProvidersForDisplay()
-        // Provider-specific by design: only Codex expands its Overview refresh beyond the account-tab layout.
-        return self.includesOverviewTab(enabledProviders: providers) &&
-            self.visibleOverviewProviderIDs(enabledProviders: providers).contains(.codex)
-    }
-
     func overviewProviderScopes(
         enabledProviders: [UsageProvider]) -> (visible: [ProviderInstanceID], spend: [UsageProvider])
     {
