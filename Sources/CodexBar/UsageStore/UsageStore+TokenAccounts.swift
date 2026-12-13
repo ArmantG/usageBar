@@ -28,21 +28,15 @@ extension UsageStore {
             snapshot: cached.snapshot,
             lastErrorDescription: cached.error)
 
+        self.snapshots[provider.instanceID] = cached.snapshot
+        self.lastKnownResetSnapshots[provider.instanceID] = cached.snapshot
         if let snapshot = cached.snapshot {
-            self.snapshots[provider.instanceID] = snapshot
-            self.lastKnownResetSnapshots[provider.instanceID] = snapshot
             self.installProviderDerivedTokenSnapshot(from: snapshot, for: provider)
         } else {
-            self.snapshots.removeValue(forKey: provider.instanceID)
-            self.lastKnownResetSnapshots.removeValue(forKey: provider.instanceID)
             self.resetProviderDerivedTokenSnapshot(for: provider)
         }
         self.errors[provider.instanceID] = cached.error
-        if let sourceLabel = cached.sourceLabel {
-            self.lastSourceLabels[provider.instanceID] = sourceLabel
-        } else {
-            self.lastSourceLabels.removeValue(forKey: provider.instanceID)
-        }
+        self.lastSourceLabels[provider.instanceID] = cached.sourceLabel
     }
 
     func cacheTokenAccountSnapshot(
@@ -72,10 +66,11 @@ extension UsageStore {
     }
 
     func pruneTokenAccountSnapshots(provider: UsageProvider, accounts: [ProviderTokenAccount]) {
+        guard let current = self.accountSnapshots[provider.instanceID] else { return }
         let retained = self.validTokenAccountSnapshots(provider: provider, accounts: accounts)
         if retained.isEmpty {
             self.accountSnapshots.removeValue(forKey: provider.instanceID)
-        } else {
+        } else if retained.count != current.count {
             self.accountSnapshots[provider.instanceID] = retained
         }
     }
@@ -171,8 +166,7 @@ extension UsageStore {
         var snapshots: [CodexAccountUsageSnapshot] = []
         var selectedOutcome: ProviderFetchOutcome?
         var selectedAccount: CodexVisibleAccount?
-        var selectedSnapshot: UsageSnapshot?
-        var selectedSourceLabel: String?
+        var selectedRow: CodexAccountUsageSnapshot?
         var selectedLimitResetOwnerKey: CodexLimitResetOwnerKey?
         var selectedWithheldSuccess = false
 
@@ -222,21 +216,12 @@ extension UsageStore {
                         priorSnapshot: priorSnapshot,
                         activeVisibleAccountID: originalVisibleAccountID))
             self.handleCodexCredentialOutcome(
-                outcome, account: account, snapshot: resolved.usage, projection: currentProjection)
-            if let snapshot = resolved.snapshot {
-                snapshots.append(CodexAccountUsageSnapshot(
-                    account: snapshot.account,
-                    snapshot: snapshot.snapshot,
-                    error: snapshot.error,
-                    sourceLabel: snapshot.sourceLabel,
-                    credits: snapshot.credits,
-                    weeklyResetCandidate: result.pendingWeeklyResetCandidate))
-            }
+                outcome, account: account, snapshot: resolved?.snapshot, projection: currentProjection)
+            snapshots += Self.codexSnapshotsRetainingCandidate(resolved, candidate: result.pendingWeeklyResetCandidate)
             if account.id == originalVisibleAccountID {
                 selectedOutcome = outcome
                 selectedAccount = account
-                selectedSnapshot = resolved.usage
-                selectedSourceLabel = resolved.sourceLabel
+                selectedRow = resolved
                 selectedLimitResetOwnerKey = result.limitResetOwnerKey
             }
         }
@@ -293,7 +278,7 @@ extension UsageStore {
             allowProviderAccountAuthFingerprintMismatch: allowSelectedAuthFingerprintMismatch)
         if let currentSelectedAccount {
             let currentSelectedSnapshot = Self.codexVisibleAccountSnapshotRelabeledForCurrentProjection(
-                selectedSnapshot,
+                selectedRow?.snapshot,
                 account: currentSelectedAccount)
             if self.shouldApplySelectedCodexVisibleAccountOutcome(
                 selectedOutcome,
@@ -303,7 +288,7 @@ extension UsageStore {
                     selectedOutcome,
                     account: currentSelectedAccount,
                     snapshot: currentSelectedSnapshot,
-                    sourceLabel: selectedSourceLabel,
+                    sourceLabel: selectedRow?.sourceLabel,
                     limitResetOwnerKey: selectedLimitResetOwnerKey,
                     generation: generation)
             }
@@ -469,35 +454,10 @@ extension UsageStore {
             .map(CodexOpenAIWorkspaceIdentity.normalizeWorkspaceAccountID)
         let accountWorkspaceID = self.normalizedCodexVisibleAccountText(account.workspaceAccountID)
             .map(CodexOpenAIWorkspaceIdentity.normalizeWorkspaceAccountID)
-        if priorWorkspaceID != nil || accountWorkspaceID != nil {
-            guard priorWorkspaceID == accountWorkspaceID else { return false }
-            if !allowProviderAccountAuthFingerprintMismatch {
-                guard self.codexVisibleAccountAuthFingerprintMatches(prior, account: account) else {
-                    return false
-                }
-            }
-            return true
-        }
-
-        let priorAuthFingerprint = CodexAuthFingerprint.normalize(prior.authFingerprint)
-        let accountAuthFingerprint = CodexAuthFingerprint.normalize(account.authFingerprint)
-        if priorAuthFingerprint != nil || accountAuthFingerprint != nil {
-            guard priorAuthFingerprint == accountAuthFingerprint else { return false }
-        }
-
-        return true
-    }
-
-    private static func codexVisibleAccountAuthFingerprintMatches(
-        _ prior: CodexVisibleAccount,
-        account: CodexVisibleAccount) -> Bool
-    {
-        let priorAuthFingerprint = CodexAuthFingerprint.normalize(prior.authFingerprint)
-        let accountAuthFingerprint = CodexAuthFingerprint.normalize(account.authFingerprint)
-        if priorAuthFingerprint != nil || accountAuthFingerprint != nil {
-            return priorAuthFingerprint == accountAuthFingerprint
-        }
-        return true
+        guard priorWorkspaceID == accountWorkspaceID else { return false }
+        if priorWorkspaceID != nil, allowProviderAccountAuthFingerprintMismatch { return true }
+        return CodexAuthFingerprint.normalize(prior.authFingerprint) ==
+            CodexAuthFingerprint.normalize(account.authFingerprint)
     }
 
     func shouldApplySelectedCodexVisibleAccountOutcome(
@@ -541,7 +501,6 @@ extension UsageStore {
         var historySamples: [(account: ProviderTokenAccount, snapshot: UsageSnapshot)] = []
         var selectedOutcome: ProviderFetchOutcome?
         var resolvedSelectedAccount: ProviderTokenAccount?
-        var selectedSnapshot: UsageSnapshot?
         var selectedAccountSnapshot: TokenAccountUsageSnapshot?
         var sawAnyNonCancellationOutcome = false
 
@@ -569,17 +528,16 @@ extension UsageStore {
                 provider: provider,
                 account: account,
                 priorSnapshot: priorByAccountID[account.id])
-            if let snapshot = resolved.snapshot {
-                snapshots.append(snapshot)
+            if let resolved {
+                snapshots.append(resolved)
             }
-            if let usage = resolved.freshUsage {
+            if case .success = outcome.result, let usage = resolved?.snapshot {
                 historySamples.append((account: account, snapshot: usage))
             }
             if account.id == selectedAccount.id {
                 selectedOutcome = outcome
                 resolvedSelectedAccount = account
-                selectedSnapshot = resolved.usage
-                selectedAccountSnapshot = resolved.snapshot
+                selectedAccountSnapshot = resolved
             }
         }
 
@@ -603,7 +561,7 @@ extension UsageStore {
                 selectedOutcome,
                 provider: provider,
                 account: resolvedSelectedAccount,
-                fallbackSnapshot: selectedSnapshot,
+                fallbackSnapshot: selectedAccountSnapshot?.snapshot,
                 fallbackAccountSnapshot: selectedAccountSnapshot,
                 generation: generation)
         }
@@ -621,13 +579,20 @@ extension UsageStore {
     {
         // Provider-specific by design: Codex account refresh rejects successful payloads for a different email owner.
         guard case let .success(result) = outcome.result else { return true }
-        guard
-            let resultEmail = CodexIdentityResolver.normalizeEmail(
-                result.usage.scoped(to: .codex).accountEmail(for: .codex))
-        else {
-            return true
+        return Self.codexUsageMatchingVisibleAccount(result, account: account) != nil
+    }
+
+    private nonisolated static func codexUsageMatchingVisibleAccount(
+        _ result: ProviderFetchResult,
+        account: CodexVisibleAccount) -> UsageSnapshot?
+    {
+        let scoped = result.usage.scoped(to: .codex)
+        if let resultEmail = CodexIdentityResolver.normalizeEmail(scoped.accountEmail(for: .codex)),
+           resultEmail != CodexIdentityResolver.normalizeEmail(account.email)
+        {
+            return nil
         }
-        return resultEmail == CodexIdentityResolver.normalizeEmail(account.email)
+        return scoped
     }
 
     func fetchOutcome(
@@ -972,18 +937,6 @@ extension UsageStore {
             ?? .auto
     }
 
-    private struct ResolvedAccountOutcome {
-        let snapshot: TokenAccountUsageSnapshot?
-        let usage: UsageSnapshot?
-        let freshUsage: UsageSnapshot?
-    }
-
-    private struct ResolvedCodexAccountOutcome {
-        let snapshot: CodexAccountUsageSnapshot?
-        let usage: UsageSnapshot?
-        let sourceLabel: String?
-    }
-
     func tokenAccountErrorMessage(_ error: any Error) -> String? {
         // Owned browser cancellation is suppressed only after checking the actual prior balance owner.
         guard error is DeepSeekPlatformTransportError || !Self.errorIsCancellation(error) else { return nil }
@@ -1077,19 +1030,10 @@ extension UsageStore {
 
         let priorAuthFingerprint = CodexAuthFingerprint.normalize(prior.authFingerprint)
         let accountAuthFingerprint = CodexAuthFingerprint.normalize(account.authFingerprint)
-        if priorAuthFingerprint != nil || accountAuthFingerprint != nil {
-            guard priorAuthFingerprint == accountAuthFingerprint else { return false }
-        }
+        guard priorAuthFingerprint == accountAuthFingerprint else { return false }
 
         if prior.selectionSource == account.selectionSource {
-            switch account.selectionSource {
-            case .managedAccount:
-                return true
-            case .liveSystem:
-                return prior.id == account.id
-            case .profileHome:
-                return true
-            }
+            return account.selectionSource != .liveSystem || prior.id == account.id
         }
 
         guard prior.id != prior.email, account.id != account.email else { return false }
@@ -1119,9 +1063,7 @@ extension UsageStore {
         guard let guardValue, guardValue.source == account.selectionSource else { return false }
         let guardAuthFingerprint = CodexAuthFingerprint.normalize(guardValue.authFingerprint)
         let accountAuthFingerprint = CodexAuthFingerprint.normalize(account.authFingerprint)
-        if guardAuthFingerprint != nil || accountAuthFingerprint != nil {
-            guard guardAuthFingerprint == accountAuthFingerprint else { return false }
-        }
+        guard guardAuthFingerprint == accountAuthFingerprint else { return false }
         let identity = self.codexVisibleAccountIdentity(for: account)
         if identity != .unresolved {
             return guardValue.identity == identity
@@ -1177,7 +1119,7 @@ extension UsageStore {
         _ outcome: ProviderFetchOutcome,
         provider: UsageProvider,
         account: ProviderTokenAccount,
-        priorSnapshot: TokenAccountUsageSnapshot? = nil) -> ResolvedAccountOutcome
+        priorSnapshot: TokenAccountUsageSnapshot?) -> TokenAccountUsageSnapshot?
     {
         self.handleCredentialOutcome(
             provider: provider,
@@ -1188,17 +1130,16 @@ extension UsageStore {
             let scoped = result.usage.scoped(to: provider)
             let current = self.resolvingCurrentCopilotAllowance(in: scoped, provider: provider, account: account)
             let labeled = current.withAccountLabel(account.label, for: provider)
-            let snapshot = TokenAccountUsageSnapshot(
+            return TokenAccountUsageSnapshot(
                 account: account,
                 snapshot: labeled,
                 error: nil,
                 sourceLabel: result.sourceLabel,
                 cacheKey: self.tokenAccountSnapshotCacheKey(provider: provider, account: account))
-            return ResolvedAccountOutcome(snapshot: snapshot, usage: labeled, freshUsage: labeled)
         case let .failure(error):
             let prior = self.matchingTokenAccountSnapshot(priorSnapshot, provider: provider, account: account)
             if Self.shouldSuppressProviderCancellation(error, priorSnapshot: prior?.snapshot) {
-                return ResolvedAccountOutcome(snapshot: prior, usage: prior?.snapshot, freshUsage: nil)
+                return prior
             }
             let oauthLimited = Self.preservesClaudeOAuthSnapshot(error, provider: provider, snapshot: prior)
             let retained = oauthLimited || Self.shouldPreservePriorSnapshot(
@@ -1206,14 +1147,13 @@ extension UsageStore {
                 hadPriorData: prior != nil,
                 priorSnapshot: prior?.snapshot)
                 ? prior : nil
-            let snapshot = TokenAccountUsageSnapshot(
+            return TokenAccountUsageSnapshot(
                 account: account,
                 snapshot: retained?.snapshot,
                 error: oauthLimited ? nil : self.tokenAccountSnapshotErrorMessage(error),
                 sourceLabel: retained?.sourceLabel,
                 cacheKey: self.tokenAccountSnapshotCacheKey(provider: provider, account: account),
                 fetchError: error)
-            return ResolvedAccountOutcome(snapshot: snapshot, usage: retained?.snapshot, freshUsage: nil)
         }
     }
 
@@ -1268,20 +1208,12 @@ extension UsageStore {
     private func resolveCodexAccountOutcome(
         _ outcome: ProviderFetchOutcome,
         account: CodexVisibleAccount,
-        priorSnapshot: CodexAccountUsageSnapshot? = nil,
-        resetBackfillSnapshots: [UsageSnapshot] = []) -> ResolvedCodexAccountOutcome
+        priorSnapshot: CodexAccountUsageSnapshot?,
+        resetBackfillSnapshots: [UsageSnapshot]) -> CodexAccountUsageSnapshot?
     {
         switch outcome.result {
         case let .success(result):
-            let scoped = result.usage.scoped(to: .codex)
-            if let resultEmail = CodexIdentityResolver.normalizeEmail(scoped.accountEmail(for: .codex)),
-               resultEmail != CodexIdentityResolver.normalizeEmail(account.email)
-            {
-                return ResolvedCodexAccountOutcome(
-                    snapshot: priorSnapshot,
-                    usage: nil,
-                    sourceLabel: priorSnapshot?.sourceLabel)
-            }
+            guard let scoped = Self.codexUsageMatchingVisibleAccount(result, account: account) else { return nil }
             let labeled = self.applyCodexVisibleAccountLabel(scoped, account: account)
             let backfilled =
                 Self.codexMergedResetBackfillSnapshot(resetBackfillSnapshots.filter {
@@ -1293,25 +1225,15 @@ extension UsageStore {
                 prior: priorSnapshot?.credits,
                 enrichmentFailed: result.codexMonthlyLimitEnrichmentFailed)
             let enriched = CodexExtraUsageCost.attaching(to: backfilled, credits: credits)
-            let snapshot = CodexAccountUsageSnapshot(
+            return CodexAccountUsageSnapshot(
                 account: account,
                 snapshot: enriched,
                 error: nil,
                 sourceLabel: result.sourceLabel,
                 credits: credits)
-            return ResolvedCodexAccountOutcome(
-                snapshot: snapshot,
-                usage: enriched,
-                sourceLabel: result.sourceLabel)
         case let .failure(error):
             if Self.errorIsCancellation(error) {
-                if let priorSnapshot, priorSnapshot.snapshot != nil {
-                    return ResolvedCodexAccountOutcome(
-                        snapshot: priorSnapshot,
-                        usage: priorSnapshot.snapshot,
-                        sourceLabel: priorSnapshot.sourceLabel)
-                }
-                return ResolvedCodexAccountOutcome(snapshot: nil, usage: nil, sourceLabel: nil)
+                return priorSnapshot?.snapshot == nil ? nil : priorSnapshot
             }
             let errorMessage = self.tokenAccountSnapshotErrorMessage(error)
             if Self.isPreservableNetworkTransportError(error)
@@ -1319,23 +1241,18 @@ extension UsageStore {
                 let priorSnapshot,
                 let priorUsage = priorSnapshot.snapshot
             {
-                let snapshot = CodexAccountUsageSnapshot(
+                return CodexAccountUsageSnapshot(
                     account: account,
                     snapshot: priorUsage,
                     error: errorMessage,
                     sourceLabel: priorSnapshot.sourceLabel,
                     credits: priorSnapshot.credits)
-                return ResolvedCodexAccountOutcome(
-                    snapshot: snapshot,
-                    usage: priorUsage,
-                    sourceLabel: priorSnapshot.sourceLabel)
             }
-            let snapshot = CodexAccountUsageSnapshot(
+            return CodexAccountUsageSnapshot(
                 account: account,
                 snapshot: nil,
                 error: errorMessage,
                 sourceLabel: nil)
-            return ResolvedCodexAccountOutcome(snapshot: snapshot, usage: nil, sourceLabel: nil)
         }
     }
 

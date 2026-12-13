@@ -452,8 +452,11 @@ Quota values, account ownership, and family selection remain unchanged.
   quota-summary windows are available. A saved token shows a dash for a missing or unknown family allowance,
   without borrowing another cadence or family. The generic **Weekly %** still shows the most constrained family.
   When usage ties, session and weekly chips, reset times, and pace follow Gemini; higher usage still takes priority.
-  Reset tokens remain independent: plain **Resets in** follows Auto, and **Weekly: Resets in** follows the generic
-  weekly cadence. Family-pinned reset tokens are not available.
+  In Time, choose **Gemini 5-hour: Resets in** and **Gemini weekly: Resets in** beside the corresponding
+  percentages to pin both lines to that family's own buckets. The Claude/GPT choices work the same way.
+  A named countdown disappears, along with its separator, when that bucket has no reset timestamp; it never
+  substitutes another family's timer. Generic reset tokens remain independent: plain **Resets in** follows Auto,
+  and **Weekly: Resets in** follows the generic weekly cadence.
 - Antigravity reports every model family the plan covers, so an account that only uses Gemini still receives a
   Claude/GPT pair pinned at 0%. Widgets and menus using the local-probe or OAuth sources hide a family once every lane in it reports known zero usage.
   A family with unknown usage stays visible, and every family remains visible when all are untouched, for example
@@ -484,6 +487,9 @@ Unavailable responses show the most recently captured history format; structured
 Structured session/weekly summaries retain separate Gemini and Claude/GPT series for known five-hour and weekly
 windows, within the existing account-scoped history. The Usage History menu uses the shared quota burndown charts;
 legacy weekly observations keep a neutral Weekly label rather than being reassigned to a model family.
+Burndown curves preserve small usage corrections of up to 2.5 percentage points between observations with the
+exact same known reset timestamp. Larger drops still start a new segment, and readings outside the current reset
+window remain excluded. Missing or changed reset timestamps retain strict decrease handling, as do other providers.
 Cadence-less pools remain observations and never produce a burndown curve. With a current weekly reading, the
 utilization chart focuses on weekly history; the burndown picker includes every supported active cadence. Cached
 history without a current snapshot retains all recorded series; more than three series use a compact menu picker
@@ -504,7 +510,8 @@ is added.
 ## Local token history
 
 Recognized Gemini 3.1 Pro product and effort aliases use the catalog’s preview-model rates while retaining their
-recorded breakdown names. See [model pricing](model-pricing.md) for the supported aliases.
+recorded breakdown names. Recorded Claude Sonnet 5.5 medium/high and Opus 5.5 high turns fall back to the
+corresponding base model’s rates. See [model pricing](model-pricing.md) for the supported aliases.
 
 Local history reads only the existing recognized roots: `~/.gemini/antigravity-cli/conversations/*.db`,
 `~/.gemini/antigravity-acp/conversations/*.db`, `~/.gemini/antigravity/*.db`, and `~/.gemini/antigravity/conversations/*.db`. `GEMINI_CLI_HOME` replaces

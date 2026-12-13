@@ -430,9 +430,10 @@ CodexBar. JavaScriptCore has no public interrupt API, so a timed-out rollback-en
 abandoned evaluation thread can remain alive until process exit.
 
 QuickJS worker jobs drain autoreleased host objects when they finish, preventing refresh temporaries from building up
-across a plugin's lifetime. JavaScriptCore registration and completed-fetch callbacks do not keep retired runtimes or
-contexts alive. Completed-fetch watchdogs copy the timeout value, allowing retired runtimes to be released
-as soon as the fetch finishes.
+across a plugin's lifetime. After each fetch, QuickJS collects unreachable JavaScript cycles before its worker goes idle;
+live globals and `ctx.cache` values remain available for the next fetch. JavaScriptCore registration and completed-fetch
+callbacks do not keep retired runtimes or contexts alive. Completed-fetch watchdogs copy the timeout value, allowing
+retired runtimes to be released as soon as the fetch finishes.
 
 ## Snapshot result
 
@@ -515,6 +516,12 @@ provider images (or manifest fallback), without new timers, status items or netw
 Plugin cards show `resetsAt` using the app's countdown or absolute-time preference. When no usable timestamp is
 available, `resetDescription` supplies the reset text through the same formatter as built-in providers. A refresh
 failure appears alongside the last successful usage until a subsequent refresh succeeds.
+
+Primary, secondary, and tertiary bars derive a pace marker from an explicit `windowMinutes` and an active `resetsAt`.
+The existing **Show pace** preference controls it. The marker follows the used/remaining display direction, while
+its colour compares consumed usage with expected consumption: green when at or below pace, red when ahead.
+On-track or exhausted usage and windows without usable timing metadata have no marker. No additional plugin field is
+needed; detail rows retain their separate consumed `progress`/`pace` contract below.
 
 Rate windows may include `quotaLimit` (a positive finite number) and `quotaUnit` (`credits`, `requests`, or an
 ISO currency code) alongside `usedPercent`. Built-in provider cards use these units for monthly daily targets;

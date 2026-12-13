@@ -32,6 +32,14 @@ extension StatusItemController {
     func menuBarEligibleProviders() -> [UsageProvider] {
         self.store.enabledFirstPartyProvidersForDisplay().filter(self.isEnabled)
     }
+
+    func shouldRefreshCodexOverviewAccounts(isGlobalRefresh: Bool) -> Bool {
+        guard isGlobalRefresh, self.shouldMergeIcons, self.settings.mergedOverviewAllAccounts else { return false }
+        let providers = self.store.enabledFirstPartyProvidersForDisplay()
+        // Provider-specific by design: only Codex expands its Overview refresh beyond the account-tab layout.
+        return self.includesOverviewTab(enabledProviders: providers) &&
+            self.visibleOverviewProviderIDs(enabledProviders: providers).contains(.codex)
+    }
 }
 
 extension StatusItemController: StatusItemMenuPersistentActionDelegate {
@@ -60,7 +68,9 @@ extension StatusItemController: StatusItemMenuPersistentActionDelegate {
         interaction: ProviderInteraction) async
     {
         await self.withProviderInteraction(interaction) {
-            await self.store.refresh(enrichmentMode: enrichmentMode)
+            await self.store.refresh(
+                enrichmentMode: enrichmentMode,
+                includeOverviewAccounts: self.shouldRefreshCodexOverviewAccounts(isGlobalRefresh: true))
             guard !Task.isCancelled, !self.hasPreparedForAppShutdown else { return }
             self.store.scheduleStorageFootprintRefreshForOverview(force: true)
             if refreshOpenMenusWhenComplete {

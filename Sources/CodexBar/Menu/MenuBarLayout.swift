@@ -577,6 +577,7 @@ enum MenuBarLayoutToken: Codable, Hashable, Sendable {
     /// Explicit reset windows keep separate discriminators so persisted automatic tokens stay unchanged.
     case windowResetCountdown(window: PercentWindow)
     case windowResetAbsolute(window: PercentWindow)
+    case extraResetCountdown(id: String)
     case runsOut
     case runsOutCompact
     case balance
@@ -600,7 +601,7 @@ enum MenuBarLayoutToken: Codable, Hashable, Sendable {
     /// case was renamed, because 0.73.0 discards a persisted layout containing an unknown token.
     private enum CodingKeys: String, CodingKey {
         case icon, providerName, accountLabel, percent, lanePercent, extraPercent, pace, usageBar, progressBar
-        case resetCountdown, resetAbsolute, windowResetCountdown, windowResetAbsolute
+        case resetCountdown, resetAbsolute, windowResetCountdown, windowResetAbsolute, extraResetCountdown
         case runsOut, runsOutCompact, balance, costToday, tokensPerMinute, tokensSparkline
         case costWindow = "cost30d"
         case spendAmount, spendBudget
@@ -638,6 +639,11 @@ enum MenuBarLayoutToken: Codable, Hashable, Sendable {
     /// V6 builds discard a layout holding an unknown token, so every new glyph reads as the original dot there.
     var v6Compatible: MenuBarLayoutToken {
         if case .separator = self { return .separatorDot }
+        return self.v7Compatible
+    }
+
+    var v7Compatible: MenuBarLayoutToken {
+        if case .extraResetCountdown = self { return .hidden }
         return self
     }
 
@@ -747,6 +753,11 @@ enum MenuBarLayoutNamedExtra {
 
     static func availableTokens(provider: UsageProvider?, snapshot: UsageSnapshot?) -> [MenuBarLayoutToken] {
         self.windows(provider: provider, snapshot: snapshot).map { .extraPercent(id: $0.id) }
+    }
+
+    static func availableResetTokens(provider: UsageProvider?, snapshot: UsageSnapshot?) -> [MenuBarLayoutToken] {
+        self.windows(provider: provider, snapshot: snapshot, includeDynamic: true)
+            .map { .extraResetCountdown(id: $0.id) }
     }
 }
 

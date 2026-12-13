@@ -956,6 +956,10 @@ extension CostUsageStoreTests {
 
 extension CostUsageStoreTests {
     private static let testedPredecessorParserHashes = [
+        "75836f2d20628d25", // Missing-parent coverage preserves revision 16 native rows and retained reports.
+        "e64dded73fdd3d8f", // 0.87.0: proxy routing preserves parser output and retained report totals.
+        "08c0f6e34497a122", // Retain native history while revision 16 reparses bare usage.
+        "822b2792490a7205", // Missing-source scheduling preserves current rows and checkpoints.
         "8d78f6fd21825c2c", // Native Codex rows survive the xAI-only pricing change.
         "11344871927afaa0", // Retain native rows and checkpoints from the pre-merge Cursor pricing head.
         "4248b8b3f0f14d2d", // Protected-folder grouping leaves native token rows and checkpoints unchanged.
@@ -1113,7 +1117,9 @@ extension CostUsageStoreTests {
         let current = CostUsageStore(cacheRoot: fixture.root)
         let after = await current.readSnapshot()
         var expected = before
-        expected.metadata.previousReportPayload = nil
+        if !["75836f2d20628d25", "e64dded73fdd3d8f", "822b2792490a7205", "8d78f6fd21825c2c"].contains(predecessorHash) {
+            expected.metadata.previousReportPayload = nil
+        }
         #expect(after == expected)
         let legacy = try JSONDecoder().decode(
             CostUsageScanner.CodexBufferedFastLine.self, from: #require(after.bufferedLines.first).payload)

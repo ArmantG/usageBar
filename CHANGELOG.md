@@ -10,8 +10,12 @@
 
 ### Fixed
 
+- Codex: show GPT-6.3 Astra costs for Standard and Fast sessions, including cached tokens and long requests (#5481), preserve measured spend as a lower bound beside missing fork parents (#5458), and refresh all visible Codex accounts shown in Overview in bounded batches (#5471).
+- Cost & performance: eliminate temporary SQLite sorts in Codex ledger reads (#5410), reuse Codex and Claude report reads (#5409, #5466), stop missing Codex logs from forcing recovery refreshes (#5425), recount local Claude and Codex usage (#5455), reuse validated Codex catch-up scans (#5476), resolve Codex title databases once per project (#5440), skip unchanged UsageStore cache updates (#5494), reuse Spend Dashboard trend projections (`0c43ddc8d`), collect unreachable QuickJS cycles after plugin fetches (#5441), and release expired plugin runtime cache entries (`be8734be9`).
+- Platform & Keychain: reject directories during executable lookup (#5457) and contain legacy Keychain ACL inspection leaks on affected macOS versions (#5246).
+- Antigravity: preserve burndown history through small quota corrections (#5461), price observed Claude effort variants at base rates (#5491), and pin named menu bar reset countdowns to their own quota family (#5485).
 - Antigravity: restore Gemini quota in saved OAuth account menus when Google's summary only includes Claude/GPT.
-- Antigravity: make saved accounts selectable in account widgets when Google verifies the quota request's account.
+- Antigravity: make saved accounts selectable in account widgets when Google verifies the quota request's account (#5303). Thanks @ArmantG!
 - Google Developer Program: combine applied, unexpired monthly credit grants so renewals keep showing the spendable balance and its next expiry (#5404, #5310). Thanks @trendelkamp!
 - Claude: stop re-encoding unchanged local cost reports on progress-only refreshes, which caused long CPU spikes with large histories (#5403, #5108). Thanks @tkafka and @gg3971!
 - Qoder: show Teams organization balances when member credits are empty, preserve plan refresh dates, and select available credits automatically (#5140, #5103). Thanks @gushan1wood!
