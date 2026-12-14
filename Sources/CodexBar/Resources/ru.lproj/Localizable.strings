@@ -2663,6 +2663,8 @@
 "Weekly reset" = "Еженедельный сброс";
 "G W" = "G Н";
 "C/G W" = "C/G Н";
+"G 5h" = "G 5ч";
+"C/G 5h" = "C/G 5ч";
 "Gemini weekly" = "Gemini за неделю";
 "Claude/GPT weekly" = "Claude/GPT за неделю";
 "Mistral API mode cannot use a saved cookie account. Remove the account selection." = "Режим API Mistral не может использовать сохранённую учётную запись с cookie. Отмените выбор учётной записи.";

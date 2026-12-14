@@ -2659,6 +2659,8 @@
 "Weekly reset" = "Wekelijkse reset";
 "G W" = "G W";
 "C/G W" = "C/G W";
+"G 5h" = "G 5u";
+"C/G 5h" = "C/G 5u";
 "Gemini weekly" = "Gemini wekelijks";
 "Claude/GPT weekly" = "Claude/GPT wekelijks";
 "Mistral API mode cannot use a saved cookie account. Remove the account selection." = "De API-modus van Mistral kan geen opgeslagen cookieaccount gebruiken. Hef de accountselectie op.";

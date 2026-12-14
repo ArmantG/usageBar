@@ -2630,6 +2630,8 @@
 "Weekly reset" = "주간 초기화";
 "G W" = "G 주";
 "C/G W" = "C/G 주";
+"G 5h" = "G 5시간";
+"C/G 5h" = "C/G 5시간";
 "Gemini weekly" = "Gemini 주간";
 "Claude/GPT weekly" = "Claude/GPT 주간";
 "Mistral API mode cannot use a saved cookie account. Remove the account selection." = "Mistral API 모드에서는 저장된 쿠키 계정을 사용할 수 없습니다. 계정 선택을 해제하세요.";

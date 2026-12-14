@@ -2665,6 +2665,8 @@
 "Weekly reset" = "Reset tygodniowy";
 "G W" = "G T";
 "C/G W" = "C/G T";
+"G 5h" = "G 5godz";
+"C/G 5h" = "C/G 5godz";
 "Gemini weekly" = "Gemini tygodniowo";
 "Claude/GPT weekly" = "Claude/GPT tygodniowo";
 "Mistral API mode cannot use a saved cookie account. Remove the account selection." = "Tryb API Mistral nie może używać zapisanego konta z plikami cookie. Usuń wybór konta.";

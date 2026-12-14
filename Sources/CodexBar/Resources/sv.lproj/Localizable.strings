@@ -2661,6 +2661,8 @@
 "Weekly reset" = "Veckoåterställning";
 "G W" = "G v";
 "C/G W" = "C/G v";
+"G 5h" = "G 5t";
+"C/G 5h" = "C/G 5t";
 "Gemini weekly" = "Gemini per vecka";
 "Claude/GPT weekly" = "Claude/GPT per vecka";
 "Mistral API mode cannot use a saved cookie account. Remove the account selection." = "Mistrals API-läge kan inte använda ett sparat cookiekonto. Avmarkera kontot.";

@@ -2662,6 +2662,8 @@
 "Weekly reset" = "週次リセット";
 "G W" = "G 週";
 "C/G W" = "C/G 週";
+"G 5h" = "G 5時間";
+"C/G 5h" = "C/G 5時間";
 "Gemini weekly" = "Gemini 週間";
 "Claude/GPT weekly" = "Claude/GPT 週間";
 "Mistral API mode cannot use a saved cookie account. Remove the account selection." = "MistralのAPIモードでは保存済みのCookieアカウントを使用できません。アカウントの選択を解除してください。";

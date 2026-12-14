@@ -2663,6 +2663,8 @@
 "Weekly reset" = "Đặt lại hằng tuần";
 "G W" = "G tuần";
 "C/G W" = "C/G tuần";
+"G 5h" = "G 5giờ";
+"C/G 5h" = "C/G 5giờ";
 "Gemini weekly" = "Gemini hằng tuần";
 "Claude/GPT weekly" = "Claude/GPT hằng tuần";
 "Mistral API mode cannot use a saved cookie account. Remove the account selection." = "Chế độ API Mistral không thể dùng tài khoản cookie đã lưu. Hãy bỏ chọn tài khoản.";

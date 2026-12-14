@@ -2666,6 +2666,8 @@
 "Weekly reset" = "إعادة الضبط الأسبوعية";
 "G W" = "G أ";
 "C/G W" = "C/G أ";
+"G 5h" = "G 5س";
+"C/G 5h" = "C/G 5س";
 "Gemini weekly" = "Gemini الأسبوعي";
 "Claude/GPT weekly" = "Claude/GPT الأسبوعي";
 "Mistral API mode cannot use a saved cookie account. Remove the account selection." = "لا يمكن لوضع Mistral API استخدام حساب ملفات تعريف ارتباط محفوظ. ألغِ تحديد الحساب.";
