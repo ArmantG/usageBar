@@ -298,6 +298,7 @@ final class MenuBarLayoutRenderer {
         let font: NSFont
         let foregroundColor: NSColor
         let iconHeight: CGFloat
+        let showsExtraFamilyTags: Bool
         let attributes: [NSAttributedString.Key: Any]
     }
 
@@ -499,6 +500,12 @@ final class MenuBarLayoutRenderer {
             attributes[.baselineOffset] = Self.stackedBaselineOffset + 2 + CGFloat(options.verticalAdjustment)
         }
 
+        let style = TokenStyle(
+            font: font,
+            foregroundColor: foregroundColor,
+            iconHeight: Self.iconHeight(size: options.size, isStacked: isStacked),
+            showsExtraFamilyTags: Self.showsExtraFamilyTags(tokens: renderedLines.joined(), data: data),
+            attributes: attributes)
         let automaticLabel = Self.automaticWindowLabel(data: data)
         for (lineIndex, renderedLine) in renderedLines.enumerated() {
             if lineIndex > 0 {
@@ -520,11 +527,7 @@ final class MenuBarLayoutRenderer {
                     token,
                     data: data,
                     icon: renderedIcon,
-                    style: TokenStyle(
-                        font: font,
-                        foregroundColor: foregroundColor,
-                        iconHeight: Self.iconHeight(size: options.size, isStacked: isStacked),
-                        attributes: attributes),
+                    style: style,
                     options: options)
                 switch token {
                 case .percent(window: .automatic), .pace(window: .automatic), .resetCountdown, .resetAbsolute,
@@ -763,6 +766,39 @@ final class MenuBarLayoutRenderer {
         else { return nil }
         let short = data.descriptor?.menuBarMetrics.namedExtraShortLabels[extra.id].map(L) ?? title
         return (short, title)
+    }
+
+    private static func showsExtraFamilyTags(
+        tokens: some Sequence<MenuBarLayoutToken>,
+        data: MenuBarLayoutRenderData) -> Bool
+    {
+        guard let tags = data.descriptor?.menuBarMetrics.namedExtraFamilyTags, !tags.isEmpty else { return false }
+        let families = Set(tokens.compactMap { token -> String? in
+            let extra: MenuBarLayoutRenderExtra?
+            switch token {
+            case let .extraPercent(id): return tags[id]
+            case let .percent(window):
+                // Generic chips can select a different family. Match the full window, including its reset.
+                guard let selected = self.window(window, data: data) else { return nil }
+                extra = data.extraRateWindows.first { $0.window == selected }
+            case let .lanePercent(lane):
+                extra = data.extraRateWindows.first { $0.projectedLane(for: data.provider.firstPartyProvider) == lane }
+            default: return nil
+            }
+            return extra.flatMap { tags[$0.id] }
+        })
+        return families.count > 1
+    }
+
+    private static func namedExtraShortLabel(
+        _ id: String,
+        data: MenuBarLayoutRenderData,
+        showsFamilyTag: Bool) -> String?
+    {
+        let metrics = data.descriptor?.menuBarMetrics
+        guard let label = metrics?.namedExtraShortLabels[id].map(L) else { return nil }
+        guard !showsFamilyTag, let tag = metrics?.namedExtraFamilyTags[id] else { return label }
+        return label.hasPrefix("\(tag) ") ? String(label.dropFirst(tag.count + 1)) : label
     }
 
     private static func renderItem(
@@ -1070,7 +1106,12 @@ final class MenuBarLayoutRenderer {
                 showUsed: options.showUsed,
                 attributes: attributes)
         case let .extraPercent(id):
-            self.extraPercentToken(id, data: data, showUsed: options.showUsed, attributes: attributes)
+            self.extraPercentToken(
+                id,
+                data: data,
+                showUsed: options.showUsed,
+                showsFamilyTag: style.showsExtraFamilyTags,
+                attributes: attributes)
         case .spendAmount, .spendBudget:
             self.optionalTextToken(
                 item == .spendBudget ? data.spendBudget : data.spendAmount,
@@ -1116,6 +1157,7 @@ final class MenuBarLayoutRenderer {
         _ id: String,
         data: MenuBarLayoutRenderData,
         showUsed: Bool,
+        showsFamilyTag: Bool,
         attributes: [NSAttributedString.Key: Any])
         -> (value: NSAttributedString, accessibilityText: String?)
     {
@@ -1129,7 +1171,7 @@ final class MenuBarLayoutRenderer {
         let accessibility = resolvedValue.isAvailable
             ? L("%@ %@", title, resolvedValue.text)
             : L("%@ unavailable", title)
-        let shortLabel = data.descriptor?.menuBarMetrics.namedExtraShortLabels[id].map(L)
+        let shortLabel = Self.namedExtraShortLabel(id, data: data, showsFamilyTag: showsFamilyTag)
         return self.textToken(
             L("%@ %@", shortLabel ?? title, resolvedValue.text),
             accessibilityText: accessibility,

@@ -135,6 +135,7 @@ public struct ProviderMenuBarMetricCapabilities: Sendable, Equatable {
     public let laneShortLabels: [ProviderUsageLane: String]
     /// Compact menu bar tags keyed like `namedExtras`; extras without a tag render their full title.
     public let namedExtraShortLabels: [String: String]
+    public let namedExtraFamilyTags: [String: String]
     /// Picker overrides when family lane names differ from Session and Weekly.
     public let pickerLabels: [ProviderMenuBarMetric: String]
 
@@ -144,6 +145,7 @@ public struct ProviderMenuBarMetricCapabilities: Sendable, Equatable {
         namedExtras: [String: String] = [:],
         laneShortLabels: [ProviderUsageLane: String] = [:],
         namedExtraShortLabels: [String: String] = [:],
+        namedExtraFamilyTags: [String: String] = [:],
         pickerLabels: [ProviderMenuBarMetric: String] = [:])
     {
         self.supported = supported
@@ -151,6 +153,7 @@ public struct ProviderMenuBarMetricCapabilities: Sendable, Equatable {
         self.namedExtras = namedExtras
         self.laneShortLabels = laneShortLabels
         self.namedExtraShortLabels = namedExtraShortLabels
+        self.namedExtraFamilyTags = namedExtraFamilyTags
         self.pickerLabels = pickerLabels
     }
 
