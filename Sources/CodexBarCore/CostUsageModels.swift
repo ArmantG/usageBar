@@ -1338,31 +1338,24 @@ enum CostUsageDateParser {
     private static let monthDayYearFormatterKey = "CostUsageDateParser.monthDayYearFormatter"
 
     static func parse(_ text: String?) -> Date? {
+        self.parse(text, parseISO: self.parseISO)
+    }
+
+    static func parse(_ text: String?, parseISO: (String) -> Date?) -> Date? {
         guard let text, !text.isEmpty else { return nil }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        if let d = self.isoFormatter(
-            key: self.isoWithFractionalSecondsKey,
-            options: [.withInternetDateTime, .withFractionalSeconds])
-            .date(from: trimmed)
-        {
-            return d
-        }
-        if let d = self.isoFormatter(key: self.isoInternetDateTimeKey, options: [.withInternetDateTime])
-            .date(from: trimmed)
-        {
-            return d
-        }
-        if let d = self.dateFormatter(key: self.dayFormatterKey, format: "yyyy-MM-dd").date(from: trimmed) {
-            return d
-        }
-        if let d = self.dateFormatter(key: self.monthDayYearFormatterKey, format: "MMM d, yyyy")
-            .date(from: trimmed)
-        {
-            return d
-        }
+        // A full internet timestamp cannot fit in a ten-byte daily cost key.
+        if trimmed.utf8.count > 10, let timestamp = parseISO(trimmed) { return timestamp }
+        return self.dateFormatter(key: self.dayFormatterKey, format: "yyyy-MM-dd").date(from: trimmed)
+            ?? self.dateFormatter(key: self.monthDayYearFormatterKey, format: "MMM d, yyyy").date(from: trimmed)
+    }
 
-        return nil
+    static func parseISO(_ text: String) -> Date? {
+        self.isoFormatter(
+            key: self.isoWithFractionalSecondsKey,
+            options: [.withInternetDateTime, .withFractionalSeconds]).date(from: text)
+            ?? self.isoFormatter(key: self.isoInternetDateTimeKey, options: [.withInternetDateTime]).date(from: text)
     }
 
     private static func isoFormatter(
