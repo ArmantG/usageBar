@@ -75,6 +75,8 @@ struct CodexBarApp: App {
     private let preferencesSelection: PreferencesSelection
 
     init() {
+        URLCache.shared = URLCache(memoryCapacity: 0, diskCapacity: 0)
+
         let env = ProcessInfo.processInfo.environment
         let storedLevel = CodexBarLog.parseLevel(UserDefaults.standard.string(forKey: "debugLogLevel")) ?? .verbose
         let level = CodexBarLog.parseLevel(env["CODEXBAR_LOG_LEVEL"]) ?? storedLevel
@@ -868,6 +870,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             ?? MemoryPressureCacheTrimSummary()
         summary.merge(statusSummary)
         summary.merge(storeSummary)
+        summary.brandIcons = ProviderBrandIcon.trimCaches()
+        IconRenderer.clearCaches()
+        URLCache.shared.removeAllCachedResponses()
         return summary
     }
 

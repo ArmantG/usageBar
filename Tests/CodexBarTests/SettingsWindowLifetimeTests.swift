@@ -11,6 +11,7 @@ struct SettingsWindowLifetimeTests {
         let selection = PreferencesSelection(userDefaults: InMemoryUserDefaults())
         weak var preview: NSViewController?
         weak var previewView: NSView?
+        var memoryReliefCalls = 0
         let controller = SettingsWindowController(
             selection: selection,
             makeWindow: {
@@ -27,7 +28,8 @@ struct SettingsWindowLifetimeTests {
             registerWindow: { _ in },
             presentWindow: { _ in },
             didPresentWindow: { _ in },
-            presentationFailed: {})
+            presentationFailed: {},
+            schedulePostCloseMemoryRelief: { memoryReliefCalls += 1 })
         defer { controller.close() }
         let frame = NSRect(x: 200, y: 200, width: 1000, height: 800)
         try autoreleasepool {
@@ -44,6 +46,7 @@ struct SettingsWindowLifetimeTests {
         let retainsPreviewView = previewView != nil
         #expect(!retainsPreview)
         #expect(!retainsPreviewView)
+        #expect(memoryReliefCalls == 1)
         controller.open(pane: nil)
         #expect(controller.window?.contentViewController != nil)
         #expect(controller.window?.frame == frame)

@@ -8,6 +8,8 @@ struct MemoryPressureCacheTrimSummary: Equatable {
     var menuWidths = 0
     var mergedSwitcherSelections = 0
     var recycledMenuCardViews = 0
+    var closedMenuItems = 0
+    var brandIcons = 0
     var openAIWebDebugLines = 0
 
     var total: Int {
@@ -15,6 +17,8 @@ struct MemoryPressureCacheTrimSummary: Equatable {
             self.menuWidths +
             self.mergedSwitcherSelections +
             self.recycledMenuCardViews +
+            self.closedMenuItems +
+            self.brandIcons +
             self.openAIWebDebugLines
     }
 
@@ -24,6 +28,8 @@ struct MemoryPressureCacheTrimSummary: Equatable {
             "menuWidths": "\(self.menuWidths)",
             "mergedSwitcherSelections": "\(self.mergedSwitcherSelections)",
             "recycledMenuCardViews": "\(self.recycledMenuCardViews)",
+            "closedMenuItems": "\(self.closedMenuItems)",
+            "brandIcons": "\(self.brandIcons)",
             "openAIWebDebugLines": "\(self.openAIWebDebugLines)",
             "total": "\(self.total)",
         ]
@@ -34,6 +40,8 @@ struct MemoryPressureCacheTrimSummary: Equatable {
         self.menuWidths += other.menuWidths
         self.mergedSwitcherSelections += other.mergedSwitcherSelections
         self.recycledMenuCardViews += other.recycledMenuCardViews
+        self.closedMenuItems += other.closedMenuItems
+        self.brandIcons += other.brandIcons
         self.openAIWebDebugLines += other.openAIWebDebugLines
     }
 }

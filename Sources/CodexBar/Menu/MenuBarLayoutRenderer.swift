@@ -247,8 +247,9 @@ struct MenuBarLayoutRenderedTitle {
 final class MenuBarLayoutTitleCache {
     private let capacity: Int
     private var storage: [MenuBarLayoutRenderKey: MenuBarLayoutRenderedTitle] = [:]
+    private var accessOrder: [MenuBarLayoutRenderKey] = []
 
-    init(capacity: Int = 64) {
+    init(capacity: Int = 16) {
         self.capacity = max(1, capacity)
     }
 
@@ -258,18 +259,25 @@ final class MenuBarLayoutTitleCache {
         -> MenuBarLayoutRenderedTitle
     {
         if let cached = self.storage[key] {
+            if let index = self.accessOrder.firstIndex(of: key) {
+                self.accessOrder.remove(at: index)
+                self.accessOrder.append(key)
+            }
             return cached
         }
         let value = make()
-        if self.storage.count >= self.capacity, let oldest = self.storage.keys.first {
-            self.storage.removeValue(forKey: oldest)
+        while self.storage.count >= self.capacity, !self.accessOrder.isEmpty {
+            let leastRecentlyUsed = self.accessOrder.removeFirst()
+            self.storage.removeValue(forKey: leastRecentlyUsed)
         }
         self.storage[key] = value
+        self.accessOrder.append(key)
         return value
     }
 
     func removeAll() {
-        self.storage.removeAll(keepingCapacity: true)
+        self.storage.removeAll(keepingCapacity: false)
+        self.accessOrder.removeAll(keepingCapacity: false)
     }
 
     var count: Int {

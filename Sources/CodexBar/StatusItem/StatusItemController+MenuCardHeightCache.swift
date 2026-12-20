@@ -36,8 +36,8 @@ extension StatusItemController {
             return cached
         }
         let height = measure()
-        if self.menuCardHeightCache.count > 256 {
-            self.menuCardHeightCache.removeAll(keepingCapacity: true)
+        if self.menuCardHeightCache.count >= 64 {
+            self.menuCardHeightCache.removeAll(keepingCapacity: false)
         }
         self.menuCardHeightCache[key] = height
         return height

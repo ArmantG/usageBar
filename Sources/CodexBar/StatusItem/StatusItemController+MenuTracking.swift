@@ -28,6 +28,7 @@ extension StatusItemController {
     }
 
     private static let defaultClosedMenuPreparationDelay: Duration = .milliseconds(350)
+    private static let defaultClosedMenuIdlePruneDelay: Duration = .seconds(60)
 
     var isMenuRefreshEnabled: Bool {
         #if DEBUG
@@ -40,12 +41,22 @@ extension StatusItemController {
 
     #if DEBUG
     private static var closedMenuPreparationDelayForTesting: Duration = defaultClosedMenuPreparationDelay
+    private static var closedMenuIdlePruneDelayForTesting: Duration = defaultClosedMenuIdlePruneDelay
+
     static func setClosedMenuPreparationDelayForTesting(_ delay: Duration) {
         self.closedMenuPreparationDelayForTesting = delay
     }
 
     static func resetClosedMenuPreparationDelayForTesting() {
         self.closedMenuPreparationDelayForTesting = self.defaultClosedMenuPreparationDelay
+    }
+
+    static func setClosedMenuIdlePruneDelayForTesting(_ delay: Duration) {
+        self.closedMenuIdlePruneDelayForTesting = delay
+    }
+
+    static func resetClosedMenuIdlePruneDelayForTesting() {
+        self.closedMenuIdlePruneDelayForTesting = self.defaultClosedMenuIdlePruneDelay
     }
     #endif
 
@@ -54,6 +65,14 @@ extension StatusItemController {
         closedMenuPreparationDelayForTesting
         #else
         defaultClosedMenuPreparationDelay
+        #endif
+    }
+
+    private static var closedMenuIdlePruneDelay: Duration {
+        #if DEBUG
+        closedMenuIdlePruneDelayForTesting
+        #else
+        defaultClosedMenuIdlePruneDelay
         #endif
     }
 
@@ -122,11 +141,10 @@ extension StatusItemController {
                 self.menuSession.clearNextOpenDeferral(key)
                 guard self.menuSession.isRenderedVersion(key, olderThan: requiredVersion) else { continue }
             }
-            // Pre-warming the merged menu while it is closed runs a full main-thread populateMenu
-            // (incl. SwiftUI hosting-view layout) that menuWillOpen redoes synchronously on display
-            // anyway. In Merge Icons mode it is the only attached menu, so this just relocates that
-            // work into a background freeze on every store tick (#1274). Defer it until next open.
-            if menu === self.mergedMenu {
+            // Pre-warming the merged menu or any empty closed menu while closed runs a full
+            // main-thread populateMenu (incl. SwiftUI hosting-view layout and GPU backing stores)
+            // that menuWillOpen redoes synchronously on display anyway (#1274). Defer until open.
+            if menu === self.mergedMenu || menu.items.isEmpty {
                 self.menuSession.deferUntilNextOpen(key)
                 continue
             }
@@ -235,6 +253,18 @@ extension StatusItemController {
         } else {
             self.rebuildClosedMenuIfNeeded(menu)
         }
+    }
+
+    func handleMenuNeedsUpdate(_ menu: NSMenu) {
+        if self.shouldMergeIcons, menu === self.mergedMenu {
+            self.refreshMenuForOpenIfNeeded(menu, provider: self.resolvedMenuProvider())
+            return
+        }
+        guard menu.items.isEmpty else { return }
+        let isPersistentNonMerged = menu === self.fallbackMenu ||
+            self.providerMenus.values.contains { $0 === menu }
+        guard isPersistentNonMerged else { return }
+        self.refreshMenuForOpenIfNeeded(menu, provider: self.menuProvider(for: menu))
     }
 
     func refreshMenuForOpenIfNeeded(_ menu: NSMenu, provider: UsageProvider?) {
@@ -368,6 +398,7 @@ extension StatusItemController {
             guard self.menuNeedsRefresh(menu) else { return }
             self.populateMenu(menu, provider: provider)
             self.markMenuFresh(menu)
+            self.scheduleClosedMenuIdlePruneIfNeeded()
             #if DEBUG
             if self.lastLoggedClosedMenuRebuildVersion != self.menuSession.contentVersion {
                 self.lastLoggedClosedMenuRebuildVersion = self.menuSession.contentVersion
@@ -394,6 +425,75 @@ extension StatusItemController {
         }
         self.closedMenuRebuildTasks.removeAll(keepingCapacity: false)
         self.closedMenuRebuildRequests.cancelAll()
+    }
+
+    func scheduleClosedMenuIdlePruneIfNeeded() {
+        guard self.isMenuRefreshEnabled else { return }
+        guard !self.hasPreparedForAppShutdown else { return }
+        guard self.openMenus.isEmpty else { return }
+        let hasPopulatedClosedMenu = self.attachedMenusForClosedPreparation().contains { menu in
+            self.openMenus[ObjectIdentifier(menu)] == nil && !menu.items.isEmpty
+        }
+        guard hasPopulatedClosedMenu else {
+            self.cancelClosedMenuIdlePrune()
+            return
+        }
+        self.closedMenuIdlePruneTask?.cancel()
+        let delay = Self.closedMenuIdlePruneDelay
+        self.closedMenuIdlePruneTask = Task { @MainActor [weak self] in
+            if delay > .zero {
+                try? await Task.sleep(for: delay)
+            }
+            guard !Task.isCancelled else { return }
+            guard let self else { return }
+            self.closedMenuIdlePruneTask = nil
+            guard !self.hasPreparedForAppShutdown, self.openMenus.isEmpty else { return }
+            _ = self.pruneClosedPersistentMenuContents(releaseMallocPages: true)
+        }
+    }
+
+    func cancelClosedMenuIdlePrune() {
+        self.closedMenuIdlePruneTask?.cancel()
+        self.closedMenuIdlePruneTask = nil
+    }
+
+    /// Drops attached SwiftUI menu cards and AppKit items from closed persistent menus so
+    /// CoreAnimation backing layers, AttributeGraph state, and Metal surfaces are released
+    /// while the user is not interacting with the menu. Next open rebuilds on demand.
+    @discardableResult
+    func pruneClosedPersistentMenuContents(releaseMallocPages: Bool = false) -> Int {
+        self.cancelClosedMenuIdlePrune()
+        var prunedItems = 0
+        for menu in self.attachedMenusForClosedPreparation() {
+            let key = ObjectIdentifier(menu)
+            guard self.openMenus[key] == nil else { continue }
+            self.cancelClosedMenuRebuild(menu)
+            guard !menu.items.isEmpty else { continue }
+            prunedItems += menu.items.count
+            self.clearMenuHighlight(key)
+            self.clearMergedSwitcherContentCache(for: menu)
+            menu.removeAllItems()
+            self.menuSession.removeMenu(key)
+            self.menuSession.deferUntilNextOpen(key)
+            self.menuReadinessSignatures.removeValue(forKey: key)
+            self.menuIdentitySignatures.removeValue(forKey: key)
+            if menu === self.mergedMenu {
+                self.lastMergedMenuContentSelection = nil
+                self.lastMergedSwitcherSelection = nil
+                self.lastCodexAccountMenuDisplay = nil
+                self.lastTokenAccountMenuDisplay = nil
+            }
+        }
+        if prunedItems > 0 {
+            self.menuCardViewRecyclePool.removeAll(keepingCapacity: false)
+            if releaseMallocPages {
+                Task.detached(priority: .utility) {
+                    try? await Task.sleep(for: .seconds(1))
+                    MemoryPressureRelief.releaseFreeMallocPages()
+                }
+            }
+        }
+        return prunedItems
     }
 
     func menuNeedsRefresh(_ menu: NSMenu) -> Bool {

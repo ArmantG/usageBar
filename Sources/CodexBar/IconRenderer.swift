@@ -94,12 +94,19 @@ enum IconRenderer {
                 self.cache.removeValue(forKey: oldest)
             }
         }
+
+        func removeAll() {
+            self.lock.lock()
+            defer { self.lock.unlock() }
+            self.cache.removeAll(keepingCapacity: false)
+            self.order.removeAll(keepingCapacity: false)
+        }
     }
 
     private static let iconCacheStore = IconCacheStore()
     private static let iconCacheLimit = 64
     private static let morphBucketCount = 200
-    private static let morphCache = MorphCache(limit: 512)
+    private static let morphCache = MorphCache(limit: morphBucketCount)
 
     private final class MorphCache: @unchecked Sendable {
         private let cache = NSCache<NSNumber, NSImage>()
@@ -115,6 +122,15 @@ enum IconRenderer {
         func set(_ image: NSImage, for key: NSNumber) {
             self.cache.setObject(image, forKey: key)
         }
+
+        func removeAll() {
+            self.cache.removeAllObjects()
+        }
+    }
+
+    static func clearCaches() {
+        self.iconCacheStore.removeAll()
+        self.morphCache.removeAll()
     }
 
     private struct RectPx: Hashable {

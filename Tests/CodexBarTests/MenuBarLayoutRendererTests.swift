@@ -3028,6 +3028,31 @@ extension MenuBarLayoutRendererTests {
     }
 
     @Test
+    func `title cache evicts least recently used entry`() {
+        let cache = MenuBarLayoutTitleCache(capacity: 2)
+        let renderer = MenuBarLayoutRenderer(cache: cache)
+        let layout = MenuBarLayout(lines: [[.percent(window: .automatic)]])
+        let dataA = self.data(automaticUsedPercent: 10)
+        let dataB = self.data(automaticUsedPercent: 20)
+        let dataC = self.data(automaticUsedPercent: 30)
+
+        let firstA = renderer.render(layout: layout, data: dataA, icon: nil, options: self.options())
+        let firstB = renderer.render(layout: layout, data: dataB, icon: nil, options: self.options())
+        // Re-access A so B becomes least recently used.
+        let touchedA = renderer.render(layout: layout, data: dataA, icon: nil, options: self.options())
+        #expect(touchedA.statusImage === firstA.statusImage)
+
+        // Insert C -> evicts B, keeps A.
+        _ = renderer.render(layout: layout, data: dataC, icon: nil, options: self.options())
+        #expect(cache.count == 2)
+
+        let cachedA = renderer.render(layout: layout, data: dataA, icon: nil, options: self.options())
+        let rebuiltB = renderer.render(layout: layout, data: dataB, icon: nil, options: self.options())
+        #expect(cachedA.statusImage === firstA.statusImage)
+        #expect(rebuiltB.statusImage !== firstB.statusImage)
+    }
+
+    @Test
     func `rich stale and high contrast status layouts retain native titles`() {
         let renderer = MenuBarLayoutRenderer()
         let icon = NSImage(size: NSSize(width: 16, height: 16))

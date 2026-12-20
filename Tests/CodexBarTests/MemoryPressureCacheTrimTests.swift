@@ -156,6 +156,66 @@ struct MemoryPressureCacheTrimTests {
         #expect(store.openAIDashboardRefreshTaskToken == taskToken)
     }
 
+    @Test
+    func `memory pressure prunes closed persistent menus while leaving open menus intact`() {
+        let controller = self.makeController()
+        defer { controller.releaseStatusItemsForTesting() }
+
+        let closedMenu = controller.makeMenu(for: .claude)
+        closedMenu.addItem(NSMenuItem(title: "Closed item", action: nil, keyEquivalent: ""))
+        controller.providerMenus[.claude] = closedMenu
+
+        let openMenu = controller.makeMenu(for: .codex)
+        openMenu.addItem(NSMenuItem(title: "Open item", action: nil, keyEquivalent: ""))
+        controller.providerMenus[.codex] = openMenu
+        controller.openMenus[ObjectIdentifier(openMenu)] = openMenu
+
+        let summary = controller.trimRebuildableCachesForMemoryPressure()
+
+        #expect(summary.closedMenuItems == 1)
+        #expect(closedMenu.items.isEmpty)
+        #expect(openMenu.items.count == 1)
+    }
+
+    @Test
+    func `idle closed persistent menu is pruned after delay and repopulates on next open`() async {
+        let controller = self.makeController()
+        defer { controller.releaseStatusItemsForTesting() }
+        StatusItemController.setClosedMenuIdlePruneDelayForTesting(.milliseconds(20))
+        defer { StatusItemController.resetClosedMenuIdlePruneDelayForTesting() }
+
+        controller.menuRefreshEnabledOverrideForTesting = true
+        let menu = controller.makeMenu(for: .codex)
+        controller.providerMenus[.codex] = menu
+        menu.addItem(NSMenuItem(title: "Warm item", action: nil, keyEquivalent: ""))
+
+        controller.scheduleClosedMenuIdlePruneIfNeeded()
+        for _ in 0..<40 where !menu.items.isEmpty {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+
+        #expect(menu.items.isEmpty)
+
+        controller.menuNeedsUpdate(menu)
+        #expect(!menu.items.isEmpty)
+    }
+
+    @Test
+    func `provider brand icon trimCaches clears cached icons`() throws {
+        ProviderBrandIcon.resetCacheForTesting()
+        defer { ProviderBrandIcon.resetCacheForTesting() }
+
+        let first = try #require(ProviderBrandIcon.image(for: .codex))
+        #expect(ProviderBrandIcon.image(for: .codex) === first)
+
+        let trimmed = ProviderBrandIcon.trimCaches()
+        #expect(trimmed == 1)
+        #expect(ProviderBrandIcon.trimCaches() == 0)
+
+        let reloaded = try #require(ProviderBrandIcon.image(for: .codex))
+        #expect(reloaded !== first)
+    }
+
     private func makeController() -> StatusItemController {
         let settings = self.makeSettings()
         let store = self.makeStore(settings: settings)

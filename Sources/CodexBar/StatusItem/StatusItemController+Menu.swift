@@ -58,8 +58,7 @@ extension StatusItemController {
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
-        guard self.shouldMergeIcons, menu === self.mergedMenu else { return }
-        self.refreshMenuForOpenIfNeeded(menu, provider: self.resolvedMenuProvider())
+        self.handleMenuNeedsUpdate(menu)
     }
 
     func menuWillOpen(_ menu: NSMenu) {
@@ -82,6 +81,7 @@ extension StatusItemController {
         StatusMenuAppearance.pin(menu)
 
         self.cancelDeferredMenuInteractionRefreshTask()
+        self.cancelClosedMenuIdlePrune()
         self.cancelClosedMenuRebuild(menu)
 
         self.beginMenuTrackingSession(for: menu)
@@ -214,6 +214,9 @@ extension StatusItemController {
         }
         if menuTrackingEnded {
             self.prepareAttachedClosedMenusIfNeeded()
+        }
+        if self.openMenus.isEmpty {
+            self.scheduleClosedMenuIdlePruneIfNeeded()
         }
     }
 

@@ -6,11 +6,14 @@ extension StatusItemController {
         let mergedSwitcherSelectionCount = self.mergedSwitcherContentCaches.values.reduce(0) { total, entries in
             total + entries.count
         }
+        let recycledMenuCardViewCount = self.menuCardViewRecyclePool.count
+        let closedMenuItemsCount = self.pruneClosedPersistentMenuContents(releaseMallocPages: false)
         let summary = MemoryPressureCacheTrimSummary(
             menuCardHeights: self.menuCardHeightCache.count,
             menuWidths: self.measuredStandardMenuWidthCache.count,
             mergedSwitcherSelections: mergedSwitcherSelectionCount,
-            recycledMenuCardViews: self.menuCardViewRecyclePool.count)
+            recycledMenuCardViews: recycledMenuCardViewCount,
+            closedMenuItems: closedMenuItemsCount)
 
         self.menuCardHeightCache.removeAll(keepingCapacity: false)
         self.measuredStandardMenuWidthCache.removeAll(keepingCapacity: false)

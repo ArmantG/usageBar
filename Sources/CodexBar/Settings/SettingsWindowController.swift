@@ -25,6 +25,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     private let presentWindow: WindowAction
     private let didPresentWindow: WindowAction
     private let presentationFailed: @MainActor () -> Void
+    private let schedulePostCloseMemoryRelief: @MainActor () -> Void
     private let logger = CodexBarLog.logger(LogCategories.app)
     private var frameWhenClosed: NSRect?
 
@@ -45,6 +46,13 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         },
         presentationFailed: @escaping @MainActor () -> Void = {
             DockIconController.shared.settingsWindowPresentationFailed()
+        },
+        schedulePostCloseMemoryRelief: @escaping @MainActor () -> Void = {
+            ProviderBrandIcon.trimCaches()
+            Task.detached(priority: .utility) {
+                try? await Task.sleep(for: .seconds(1))
+                MemoryPressureRelief.releaseFreeMallocPages()
+            }
         })
     {
         self.selection = selection
@@ -54,6 +62,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         self.presentWindow = presentWindow
         self.didPresentWindow = didPresentWindow
         self.presentationFailed = presentationFailed
+        self.schedulePostCloseMemoryRelief = schedulePostCloseMemoryRelief
         super.init(window: nil)
     }
 
@@ -116,6 +125,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         window.contentView = NSView()
         window.setFrame(frame, display: false)
         self.window = nil
+        self.schedulePostCloseMemoryRelief()
     }
 
     @discardableResult

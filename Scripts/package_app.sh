@@ -46,7 +46,7 @@ resolve_package_signing_identity() {
   local team certificate
   if [[ "$selected_name" =~ $team_pattern ]]; then
     team="${BASH_REMATCH[1]}"
-  elif [[ "$LOWER_CONF" == "debug" && "$selected_name" == "Apple Development: "* ]]; then
+  elif [[ ( "$LOWER_CONF" == "debug" || "${CODEXBAR_ALLOW_DEV_RELEASE:-0}" == "1" ) && "$selected_name" == "Apple Development: "* ]]; then
     # A development identity's display name can end in a personal ID; use the exact certificate's OU.
     if ! certificate=$(security find-certificate -a -Z -p -c "$selected_name" |
       awk -v hash="$selected_hash" '
@@ -296,6 +296,11 @@ FEED_URL="https://raw.githubusercontent.com/steipete/CodexBar/main/appcast.xml"
 AUTO_CHECKS=true
 if [[ "$LOWER_CONF" == "debug" ]]; then
   BUNDLE_ID="com.steipete.codexbar.debug"
+  FEED_URL=""
+  AUTO_CHECKS=false
+fi
+if [[ -n "${CODEXBAR_BUNDLE_ID_OVERRIDE:-}" ]]; then
+  BUNDLE_ID="${CODEXBAR_BUNDLE_ID_OVERRIDE}"
   FEED_URL=""
   AUTO_CHECKS=false
 fi

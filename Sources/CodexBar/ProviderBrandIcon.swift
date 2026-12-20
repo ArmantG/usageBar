@@ -100,13 +100,21 @@ enum ProviderBrandIcon {
         image.addRepresentation(bitmap)
         image.isTemplate = true
         // Every plugin raster is a fixed 16pt/32px template; key the evaluated SVG, which may vary by engine.
-        if self.pluginCache.count >= 64 { self.pluginCache.removeAll(keepingCapacity: true) }
+        if self.pluginCache.count >= 64 { self.pluginCache.removeAll(keepingCapacity: false) }
         self.pluginCache[svg] = image
         return image
     }
 
+    @discardableResult
+    static func trimCaches() -> Int {
+        let count = self.cache.values.reduce(0) { $0 + $1.count } + self.pluginCache.count
+        self.cache.removeAll(keepingCapacity: false)
+        self.pluginCache.removeAll(keepingCapacity: false)
+        return count
+    }
+
     static func resetCacheForTesting() {
-        self.cache.removeAll()
-        self.pluginCache.removeAll()
+        self.cache.removeAll(keepingCapacity: false)
+        self.pluginCache.removeAll(keepingCapacity: false)
     }
 }

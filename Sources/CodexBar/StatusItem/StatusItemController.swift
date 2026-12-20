@@ -309,6 +309,9 @@ final class StatusItemController: NSObject, NSMenuDelegate, StatusItemControllin
     /// pass, keyed by card identifier; consumed by `makeMenuCardItem` and cleared when the
     /// pass finishes. Never outlives a single synchronous menu population.
     var menuCardViewRecyclePool: [String: NSView] = [:]
+    /// Releases closed persistent menu item hierarchies after an idle grace window so SwiftUI
+    /// hosting views, CoreAnimation layers, and Metal surfaces do not stay resident while closed.
+    var closedMenuIdlePruneTask: Task<Void, Never>?
     /// Monotonic token used to ignore stale deferred provider-switcher menu rebuilds.
     var providerSwitcherUpdateToken = 0
     var providerSelectionUIRefreshTask: Task<Void, Never>?
