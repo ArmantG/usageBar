@@ -236,6 +236,7 @@ struct PlanUtilizationHistoryChartMenuView: View {
                     title: self.seriesTitle(
                         name: history.name,
                         metadata: metadata,
+                        snapshot: snapshot,
                         windowMinutes: history.windowMinutes),
                     history: history)
             }
@@ -635,6 +636,7 @@ struct PlanUtilizationHistoryChartMenuView: View {
     private nonisolated static func seriesTitle(
         name: PlanUtilizationSeriesName,
         metadata: ProviderMetadata?,
+        snapshot: UsageSnapshot?,
         windowMinutes: Int) -> String
     {
         switch name {
@@ -643,9 +645,9 @@ struct PlanUtilizationHistoryChartMenuView: View {
         case .antigravityClaudeGPT:
             metadata?.weeklyLabel ?? "Claude + GPT"
         case .antigravityClaudeGPTSession:
-            "\(L("Claude/GPT")) \(L("5h"))"
+            "\(snapshot.flatMap(AntigravityStatusSnapshot.singleThirdPartyLabel) ?? L("Claude/GPT")) \(L("5h"))"
         case .antigravityClaudeGPTWeekly:
-            L("Claude/GPT")
+            snapshot.flatMap(AntigravityStatusSnapshot.singleThirdPartyLabel) ?? L("Claude/GPT")
         case .session:
             // Provider-specific by design: Antigravity's structured session lane uses a compact 5h tab label.
             if metadata?.id == .antigravity {
