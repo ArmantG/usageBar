@@ -7,13 +7,6 @@ struct CurrentProviderConfigTokenSnapshot: Sendable, Equatable {
     let accounting: PiSnapshotAccounting?
 }
 
-struct CurrentProviderConfigTokenPublication: Sendable, Equatable {
-    let snapshot: CostUsageTokenSnapshot?
-    let publicationRevision: UInt64
-    let accounting: PiSnapshotAccounting?
-    var isUnavailable = false
-}
-
 struct TokenSnapshotPublication: Sendable, Equatable {
     let snapshot: CostUsageTokenSnapshot?
     let publicationRevision: UInt64
@@ -21,6 +14,9 @@ struct TokenSnapshotPublication: Sendable, Equatable {
     let scopeSignature: String
     let accounting: PiSnapshotAccounting?
     var isUnavailable = false
+
+    /// Only independent dashboard history has fixed content across configuration reads.
+    var dashboardRevision: String?
 }
 
 extension UsageStore {
@@ -250,17 +246,13 @@ extension UsageStore {
     }
 
     func tokenSnapshotPublicationForCurrentProviderConfig(
-        for provider: UsageProvider) -> CurrentProviderConfigTokenPublication?
+        for provider: UsageProvider) -> TokenSnapshotPublication?
     {
         guard let publication = self.tokenSnapshotPublications[provider.instanceID],
               publication.providerConfigRevision == self.settings.providerConfigRevision(for: provider),
               publication.scopeSignature == self.tokenSnapshotScopeSignature(for: provider)
         else { return nil }
-        return CurrentProviderConfigTokenPublication(
-            snapshot: publication.snapshot,
-            publicationRevision: publication.publicationRevision,
-            accounting: publication.accounting,
-            isUnavailable: publication.isUnavailable)
+        return publication
     }
 
     func tokenSnapshotPublicationRevision(for provider: UsageProvider) -> UInt64 {
