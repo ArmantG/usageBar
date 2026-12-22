@@ -78,8 +78,7 @@ extension UsageStore {
                     self.retireDisabledCredentialNotifications()
                     self.startTimer()
                     self.updateProviderRuntimes()
-                    let enabledNow = Set(self.settings.enabledProvidersOrdered(
-                        metadataByProvider: self.providerMetadata))
+                    let enabledNow = Set(self.settings.enabledProviderOrder)
                     if enabledNow != self.versionDetectionProviders {
                         self.detectVersions()
                     }
@@ -628,14 +627,14 @@ final class UsageStore {
 
     func enabledProviders() -> [ProviderInstanceID] {
         // Use cached enablement to avoid repeated UserDefaults lookups in animation ticks.
-        let enabled = self.settings.enabledProvidersOrdered(metadataByProvider: self.providerMetadata)
+        let enabled = self.settings.enabledProviderOrder
         let now = Date()
         return enabled.filter { self.isEnabledProviderInstance($0, now: now) }
     }
 
     /// Enabled providers without availability filtering. Used for display (switcher, merge-icons).
     func enabledProvidersForDisplay() -> [ProviderInstanceID] {
-        self.settings.enabledProvidersOrdered(metadataByProvider: self.providerMetadata)
+        self.settings.enabledProviderOrder
     }
 
     /// Providers that should actually participate in background refresh/status/token work.
@@ -1377,7 +1376,7 @@ extension UsageStore {
     }
 
     func detectVersions() {
-        let enabled = Set(self.settings.enabledProvidersOrdered(metadataByProvider: self.providerMetadata))
+        let enabled = Set(self.settings.enabledProviderOrder)
         self.versionDetectionProviders = enabled
         let implementations = Self.versionDetectionImplementations(
             enabled: Set(enabled.compactMap(\.firstPartyProvider)))

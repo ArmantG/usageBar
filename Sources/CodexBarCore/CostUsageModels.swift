@@ -202,7 +202,7 @@ public struct CostUsageTokenSnapshot: Sendable, Equatable {
     /// Exact event-time slices for quota-window projection. Empty for legacy/coarse providers.
     public private(set) var quotaSlices: [CostUsageTimedEntry]
     public let updatedAt: Date
-    private(set) var quotaProjectionMemo = CostUsageQuotaProjectionMemo()
+    var quotaProjectionMemo = CostUsageQuotaProjectionMemo()
 
     public init(
         sessionTokens: Int?,
@@ -849,6 +849,7 @@ public struct CostUsageDailyReport: Sendable, Codable {
     public let summary: Summary?
     public let hourly: [CostUsageHourlyEntry]
     public let quotaSlices: [CostUsageTimedEntry]
+    let quotaProjectionMemo = CostUsageQuotaProjectionMemo()
 
     private enum CodingKeys: String, CodingKey {
         case type

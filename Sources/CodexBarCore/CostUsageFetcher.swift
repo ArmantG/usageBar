@@ -1969,6 +1969,7 @@ public struct CostUsageFetcher: Sendable {
             hourly: daily.hourly,
             quotaSlices: daily.quotaSlices,
             updatedAt: updatedAt ?? now)
+        snapshot.quotaProjectionMemo = daily.quotaProjectionMemo
         snapshot.hasSettledMissingParentGap = hasSettledMissingParentGap
         return snapshot
     }
