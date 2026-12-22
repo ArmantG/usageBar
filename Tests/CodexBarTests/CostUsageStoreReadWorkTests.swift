@@ -65,10 +65,7 @@ struct CostUsageStoreReadWorkTests {
             #expect(work.scannerSnapshotReads == 1)
             #expect(work.tokenSnapshotRows == 0)
             #expect(work.integrityChecks == 1)
-            #expect(work.usageRowDecodeAttempts == fixture.rowCount * (retainedReport ? 1 : 2))
-            print("[pending-report-read-proof] state=\(state) rows=\(fixture.rowCount) " +
-                "cached_decoded=\(cachedWork.usageRowDecodeAttempts) cached_checks=\(cachedWork.integrityChecks) " +
-                "fresh_decoded=\(work.usageRowDecodeAttempts) fresh_checks=\(work.integrityChecks)")
+            #expect(work.usageRowDecodeAttempts == fixture.rowCount)
         }
     }
 
@@ -430,6 +427,7 @@ struct CostUsageStoreReadWorkTests {
                 options: options)
             let work = recorder.snapshot()
             #expect(report.summary?.totalTokens == fixture.rowCount * 13)
+            #expect(work.reportBuilds == 1)
             #expect(work.scannerSnapshotReads == 1)
             #expect(work.tokenSnapshotRows == 0)
             #expect(work.usageRows == fixture.rowCount)

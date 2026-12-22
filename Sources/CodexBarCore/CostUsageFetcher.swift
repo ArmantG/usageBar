@@ -397,6 +397,7 @@ public struct CostUsageFetcher: Sendable {
                 until: now,
                 now: now,
                 options: options,
+                buildCodexReport: false,
                 checkCancellation: checkCancellation)
             try checkCancellation()
             var status = Self.codexScanCatchUpStatus(
@@ -973,6 +974,7 @@ public struct CostUsageFetcher: Sendable {
                     now: now,
                     options: options.scanOptions,
                     reportContext: options.reportContext,
+                    buildCodexReport: false,
                     checkCancellation: checkCancellation)
             }
             try checkCancellation()
@@ -991,6 +993,7 @@ public struct CostUsageFetcher: Sendable {
                     now: now,
                     options: fallback,
                     reportContext: options.reportContext,
+                    buildCodexReport: false,
                     checkCancellation: checkCancellation)
                 try checkCancellation()
             }
