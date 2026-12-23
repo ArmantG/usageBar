@@ -10,7 +10,7 @@ public enum CurlCaptureParser {
     public static func requestURL(from raw: String) -> URL? {
         let pattern =
             #"(?s)(?:^|\s)curl\s+"# +
-            #"(?:\$'((?:\\.|[^'])*)'|'([^']*)'|\"((?:\\.|[^\"])*)\"|([^\s\\]+))"#
+            #"(?:\$'((?:\\.|[^'\\])*)'|'([^']*)'|\"((?:\\.|[^\"\\])*)\"|([^\s\\]+))"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: []) else { return nil }
         let range = NSRange(raw.startIndex..<raw.endIndex, in: raw)
         guard let match = regex.firstMatch(in: raw, options: [], range: range) else { return nil }
@@ -37,7 +37,7 @@ public enum CurlCaptureParser {
         var fields: [String] = []
         let pattern =
             #"(?s)(?:^|\s)(?:-H|--header)(?:\s+|=|(?=['"$]))"# +
-            #"(?:\$'((?:\\.|[^'])*)'|'([^']*)'|"((?:\\.|[^"])*)"|(\S+))"#
+            #"(?:\$'((?:\\.|[^'\\])*)'|'([^']*)'|"((?:\\.|[^"\\])*)"|(\S+))"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: []) else { return fields }
         let range = NSRange(raw.startIndex..<raw.endIndex, in: raw)
         for match in regex.matches(in: raw, options: [], range: range) {
