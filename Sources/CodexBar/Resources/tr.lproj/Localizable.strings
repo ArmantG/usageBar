@@ -2682,3 +2682,4 @@
 "UsageBar Subscription Overview" = "UsageBar Abonelik Özeti";
 "Remaining allowances for up to four saved subscriptions." = "En fazla dört kayıtlı aboneliğin kalan kotaları.";
 "Stale" = "Güncel değil";
+"Claude Code is signed out. Run `claude auth login`." = "Claude Code oturumunuz kapalı. `claude auth login` komutunu çalıştırın.";

@@ -2680,3 +2680,4 @@
 "UsageBar Subscription Overview" = "Tổng quan gói đăng ký UsageBar";
 "Remaining allowances for up to four saved subscriptions." = "Hạn mức còn lại của tối đa bốn gói đăng ký đã lưu.";
 "Stale" = "Chưa cập nhật";
+"Claude Code is signed out. Run `claude auth login`." = "Bạn đã đăng xuất khỏi Claude Code. Hãy chạy `claude auth login`.";

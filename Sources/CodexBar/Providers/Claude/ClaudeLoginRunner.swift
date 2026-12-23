@@ -81,6 +81,7 @@ struct ClaudeLoginRunner {
     {
         let runner = TTYCommandRunner()
         var options = TTYCommandRunner.Options(rows: 50, cols: 160, timeout: timeout)
+        options.allowGracefulExit = true
         options.extraArgs = self.loginArguments
         options.baseEnvironment = environment
         options.stopOnURL = false // keep running until CLI confirms

@@ -2679,3 +2679,4 @@
 "UsageBar Subscription Overview" = "UsageBar サブスクリプション概要";
 "Remaining allowances for up to four saved subscriptions." = "保存した最大4件のサブスクリプションの残り枠を表示します。";
 "Stale" = "未更新";
+"Claude Code is signed out. Run `claude auth login`." = "Claude Code からサインアウトしています。`claude auth login` を実行してください。";

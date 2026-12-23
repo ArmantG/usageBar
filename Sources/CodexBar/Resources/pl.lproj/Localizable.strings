@@ -2682,3 +2682,4 @@
 "UsageBar Subscription Overview" = "Przegląd subskrypcji UsageBar";
 "Remaining allowances for up to four saved subscriptions." = "Pozostałe limity maksymalnie czterech zapisanych subskrypcji.";
 "Stale" = "Nieaktualne";
+"Claude Code is signed out. Run `claude auth login`." = "Wylogowano z Claude Code. Uruchom `claude auth login`.";

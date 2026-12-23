@@ -2679,3 +2679,4 @@
 "UsageBar Subscription Overview" = "Огляд підписок UsageBar";
 "Remaining allowances for up to four saved subscriptions." = "Залишки квот для щонайбільше чотирьох збережених підписок.";
 "Stale" = "Застаріло";
+"Claude Code is signed out. Run `claude auth login`." = "Ви вийшли з Claude Code. Виконайте `claude auth login`.";

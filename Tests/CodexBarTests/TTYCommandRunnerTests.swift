@@ -313,6 +313,15 @@ struct TTYCommandRunnerEnvTests {
         }
 
         let baseline = try terminalDescriptorCount()
+        func expectReleased() throws {
+            // Other PTY suites and hard-stop cleanup can still own descriptors in this process.
+            let deadline = ContinuousClock.now + .seconds(30)
+            while try terminalDescriptorCount() > baseline, ContinuousClock.now < deadline {
+                usleep(20000)
+            }
+            #expect(try terminalDescriptorCount() <= baseline)
+        }
+
         let missingDirectory = FileManager.default.temporaryDirectory
             .appendingPathComponent("missing-pty-directory-\(UUID().uuidString)")
         for _ in 0..<10 {
@@ -321,7 +330,7 @@ struct TTYCommandRunnerEnvTests {
                 send: "",
                 options: .init(timeout: Self.harnessPTYTimeout, extraArgs: ["released"], initialDelay: 0))
             #expect(result.completion == .processExited(status: 0))
-            #expect(try terminalDescriptorCount() <= baseline)
+            try expectReleased()
 
             #expect(throws: TTYCommandRunner.Error.self) {
                 try TTYCommandRunner().run(
@@ -329,7 +338,7 @@ struct TTYCommandRunnerEnvTests {
                     send: "",
                     options: .init(workingDirectory: missingDirectory, initialDelay: 0))
             }
-            #expect(try terminalDescriptorCount() <= baseline)
+            try expectReleased()
 
             #expect(throws: CancellationError.self) {
                 try TTYCommandRunner().run(
@@ -337,7 +346,7 @@ struct TTYCommandRunnerEnvTests {
                     send: "",
                     options: .init(initialDelay: 0, cancellationCheck: { true }))
             }
-            #expect(try terminalDescriptorCount() <= baseline)
+            try expectReleased()
 
             do {
                 _ = try TTYCommandRunner().run(
@@ -346,12 +355,7 @@ struct TTYCommandRunnerEnvTests {
                     options: .init(timeout: 0, initialDelay: 0))
                 Issue.record("Expected the PTY command to time out")
             } catch TTYCommandRunner.Error.timedOut {}
-            // Hard-stop cleanup owns a bounded asynchronous lease on a duplicate master descriptor.
-            let cleanupDeadline = Date().addingTimeInterval(30)
-            while try terminalDescriptorCount() > baseline, Date() < cleanupDeadline {
-                usleep(20000)
-            }
-            #expect(try terminalDescriptorCount() <= baseline)
+            try expectReleased()
         }
     }
 

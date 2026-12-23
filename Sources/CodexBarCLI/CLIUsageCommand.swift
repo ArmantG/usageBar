@@ -105,7 +105,14 @@ extension CodexBarCLI {
             payload: result.payload,
             pretty: output.pretty)
 
-        Self.exit(code: result.exitCode, output: output, kind: result.exitCode == .success ? .runtime : .provider)
+        await Self.finishUsageCommand(code: result.exitCode, output: output)
+    }
+
+    static func finishUsageCommand(code: ExitCode, output: CLIOutputPreferences) async -> Never {
+        // Deliver the result before waiting. Exiting now would close the PTY during Claude's save.
+        fflush(nil)
+        await TTYCommandRunner.waitForPendingExits()
+        Self.exit(code: code, output: output, kind: code == .success ? .runtime : .provider)
     }
 
     /// Bound provider I/O while preserving the sequential command's output and failure precedence.

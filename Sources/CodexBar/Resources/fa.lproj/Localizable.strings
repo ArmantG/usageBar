@@ -2683,3 +2683,4 @@
 "UsageBar Subscription Overview" = "نمای کلی اشتراک‌های UsageBar";
 "Remaining allowances for up to four saved subscriptions." = "سهمیهٔ باقی‌مانده برای حداکثر چهار اشتراک ذخیره‌شده.";
 "Stale" = "قدیمی";
+"Claude Code is signed out. Run `claude auth login`." = "از Claude Code خارج شده‌اید. دستور `claude auth login` را اجرا کنید.";

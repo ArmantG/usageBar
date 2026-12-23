@@ -2683,3 +2683,4 @@
 "UsageBar Subscription Overview" = "نظرة عامة على اشتراكات UsageBar";
 "Remaining allowances for up to four saved subscriptions." = "الحصص المتبقية لما يصل إلى أربعة اشتراكات محفوظة.";
 "Stale" = "بيانات قديمة";
+"Claude Code is signed out. Run `claude auth login`." = "تم تسجيل الخروج من Claude Code. شغّل `claude auth login`.";

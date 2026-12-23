@@ -2681,3 +2681,4 @@
 "UsageBar Subscription Overview" = "ภาพรวมการสมัครสมาชิก UsageBar";
 "Remaining allowances for up to four saved subscriptions." = "โควตาที่เหลือของการสมัครสมาชิกที่บันทึกไว้สูงสุดสี่รายการ";
 "Stale" = "ข้อมูลเก่า";
+"Claude Code is signed out. Run `claude auth login`." = "คุณออกจากระบบ Claude Code แล้ว เรียกใช้ `claude auth login`";

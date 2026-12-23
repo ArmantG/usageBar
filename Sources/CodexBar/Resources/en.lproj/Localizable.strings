@@ -2684,3 +2684,4 @@
 "UsageBar Subscription Overview" = "UsageBar Subscription Overview";
 "Remaining allowances for up to four saved subscriptions." = "Remaining allowances for up to four saved subscriptions.";
 "Stale" = "Stale";
+"Claude Code is signed out. Run `claude auth login`." = "Claude Code is signed out. Run `claude auth login`.";

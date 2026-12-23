@@ -2676,3 +2676,4 @@
 "UsageBar Subscription Overview" = "UsageBar-abonnementsoverzicht";
 "Remaining allowances for up to four saved subscriptions." = "Resterende quota voor maximaal vier opgeslagen abonnementen.";
 "Stale" = "Verouderd";
+"Claude Code is signed out. Run `claude auth login`." = "Je bent afgemeld bij Claude Code. Voer `claude auth login` uit.";

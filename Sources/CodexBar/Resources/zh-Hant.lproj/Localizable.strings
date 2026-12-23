@@ -2655,3 +2655,4 @@
 "UsageBar Subscription Overview" = "UsageBar 訂閱總覽";
 "Remaining allowances for up to four saved subscriptions." = "查看最多四個已儲存訂閱的剩餘配額。";
 "Stale" = "未更新";
+"Claude Code is signed out. Run `claude auth login`." = "Claude Code 已登出。請執行 `claude auth login`。";

@@ -2681,3 +2681,4 @@
 "UsageBar Subscription Overview" = "Resum de subscripcions de UsageBar";
 "Remaining allowances for up to four saved subscriptions." = "Quotes restants de fins a quatre subscripcions desades.";
 "Stale" = "Sense actualitzar";
+"Claude Code is signed out. Run `claude auth login`." = "La sessió de Claude Code està tancada. Executa `claude auth login`.";

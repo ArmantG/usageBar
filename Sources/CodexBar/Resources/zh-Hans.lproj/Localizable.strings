@@ -2669,3 +2669,4 @@
 "UsageBar Subscription Overview" = "UsageBar 订阅概览";
 "Remaining allowances for up to four saved subscriptions." = "查看最多四个已保存订阅的剩余额度。";
 "Stale" = "未更新";
+"Claude Code is signed out. Run `claude auth login`." = "Claude Code 已退出登录。请运行 `claude auth login`。";

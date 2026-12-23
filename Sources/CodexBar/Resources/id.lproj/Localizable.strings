@@ -2681,3 +2681,4 @@
 "UsageBar Subscription Overview" = "Ringkasan Langganan UsageBar";
 "Remaining allowances for up to four saved subscriptions." = "Sisa kuota hingga empat langganan tersimpan.";
 "Stale" = "Belum diperbarui";
+"Claude Code is signed out. Run `claude auth login`." = "Anda telah keluar dari Claude Code. Jalankan `claude auth login`.";

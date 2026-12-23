@@ -2678,3 +2678,4 @@
 "UsageBar Subscription Overview" = "Prenumerationsöversikt för UsageBar";
 "Remaining allowances for up to four saved subscriptions." = "Återstående kvoter för upp till fyra sparade prenumerationer.";
 "Stale" = "Inaktuell";
+"Claude Code is signed out. Run `claude auth login`." = "Du är utloggad från Claude Code. Kör `claude auth login`.";

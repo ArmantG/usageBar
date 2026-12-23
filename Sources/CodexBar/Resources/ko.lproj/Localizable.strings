@@ -2647,3 +2647,4 @@
 "UsageBar Subscription Overview" = "UsageBar 구독 개요";
 "Remaining allowances for up to four saved subscriptions." = "저장된 구독 최대 4개의 남은 한도를 표시합니다.";
 "Stale" = "갱신 안 됨";
+"Claude Code is signed out. Run `claude auth login`." = "Claude Code에서 로그아웃되었습니다. `claude auth login`을 실행하세요.";
