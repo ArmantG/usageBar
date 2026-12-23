@@ -390,7 +390,7 @@ private struct GrokAccountFixture: Sendable {
             now: Date.init,
             fileExists: { _ in false },
             directoryContents: { _ in nil },
-            applicationURLs: { _ in [] },
+            applicationURLs: { [] },
             profileAccessIssue: { _ in nil })
         #else
         let browserDetection = BrowserDetection(cacheTTL: 0)

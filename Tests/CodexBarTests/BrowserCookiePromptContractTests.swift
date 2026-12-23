@@ -68,7 +68,7 @@ struct BrowserCookiePromptContractTests {
                     || FileManager.default.fileExists(atPath: path)
             },
             directoryContents: { try? FileManager.default.contentsOfDirectory(atPath: $0) },
-            applicationURLs: { _ in [] },
+            applicationURLs: { [] },
             profileAccessIssue: { _ in nil })
         let keychain = FakeKeychain()
         try self.withFakeKeychain {
@@ -285,7 +285,7 @@ struct BrowserCookiePromptContractTests {
                         || (path.hasPrefix(home.path) && FileManager.default.fileExists(atPath: path))
                 },
                 directoryContents: { try? FileManager.default.contentsOfDirectory(atPath: $0) },
-                applicationURLs: { _ in [] },
+                applicationURLs: { [] },
                 profileAccessIssue: { _ in nil })
         }
 
