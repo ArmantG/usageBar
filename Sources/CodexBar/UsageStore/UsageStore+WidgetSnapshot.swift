@@ -291,14 +291,19 @@ extension UsageStore {
             return nil
         }
 
+        // A launch reads the histories last. Until then the widget keeps the cost it already shows.
+        let costBeforeLaunch = self.launchHistories != .read
+            && self.tokenSnapshotPublications[provider.instanceID] == nil
+            && self.settings.isCostUsageEffectivelyEnabled(for: provider) ? previousEntry : nil
         let dailyUsage = tokenSnapshot?.daily.map { entry in
             WidgetSnapshot.DailyUsagePoint(
                 dayKey: entry.date,
                 totalTokens: entry.totalTokens,
                 costUSD: entry.costUSD)
-        } ?? []
+        } ?? costBeforeLaunch?.dailyUsage ?? []
 
         let tokenUsage = Self.widgetTokenUsageSummary(from: tokenSnapshot, provider: provider)
+            ?? costBeforeLaunch?.tokenUsage
         let usageRows = snapshot.map {
             self.widgetUsageRows(provider: provider, snapshot: $0, now: now)
         } ?? preservedClaudeUsage?.usageRows ?? []

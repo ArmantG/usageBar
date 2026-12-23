@@ -15,7 +15,34 @@ extension UsageStore {
         }
     }
 
+    enum LaunchHistories {
+        case waiting, reading, read
+    }
+
+    /// Cost comes from local histories, which can hold thousands of files. A launch shows usage and the saved cost
+    /// first and leaves the histories alone until it is over.
+    private func startHistoriesAfterLaunch() {
+        guard self.launchHistoriesTask == nil else { return }
+        let delay = self.launchHistoriesDelay
+        self.launchHistoriesTask = Task(priority: .utility) { @MainActor [weak self] in
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled else { return }
+            self?.startHistories()
+        }
+    }
+
+    /// Ends the wait early when someone looks at the numbers.
+    func startHistories() {
+        guard self.launchHistories == .waiting else { return }
+        self.launchHistories = .reading
+        self.launchHistoriesTask?.cancel()
+        self.launchHistoriesTask = nil
+        self.startSharedSpendDashboardPublication()
+        self.scheduleStorageFootprintRefreshForOverview()
+        self.scheduleTokenRefresh()
+    }
     func scheduleTokenRefresh() {
+        guard self.launchHistories != .waiting else { return self.startHistoriesAfterLaunch() }
         guard self.tokenRefreshSequenceTask == nil, !self.hasForcedRefreshEnrichmentInFlight else { return }
         guard !self.startPendingForcedTokenRefreshIfPossible(), !self.startPendingTokenRefreshRetryIfPossible()
         else { return }
@@ -118,7 +145,7 @@ extension UsageStore {
         let task = Task(priority: .utility) { @MainActor [weak self] in
             guard let self else { return }
             await self.refreshTokenUsageSequence(providers: providers, force: force)
-            self.completeTokenRefreshSequence(token: token)
+            self.completeTokenRefreshSequence(token: token, allProviders: scope.coversAllProviders)
         }
         self.tokenRefreshSequenceTask = task
         return task
@@ -132,7 +159,7 @@ extension UsageStore {
         }
     }
 
-    private func completeTokenRefreshSequence(token: UUID) {
+    private func completeTokenRefreshSequence(token: UUID, allProviders: Bool) {
         guard self.tokenRefreshSequenceToken == token else { return }
         self.tokenRefreshSequenceTask = nil
         self.tokenRefreshSequenceToken = nil
@@ -140,6 +167,13 @@ extension UsageStore {
         self.tokenRefreshSequenceIsForcedAllPass = false
         guard !self.startPendingForcedTokenRefreshIfPossible() else { return }
         self.startPendingTokenRefreshRetryIfPossible()
+        guard self.launchHistories == .reading, !Task.isCancelled else { return }
+        if allProviders {
+            self.launchHistories = .read
+        } else {
+            // The launch ended while a single provider was refreshing; the others are still unread.
+            self.scheduleTokenRefresh()
+        }
     }
 
     /// A cancelled sequence lost the slot to a serialized replacement pass, so the request stays
