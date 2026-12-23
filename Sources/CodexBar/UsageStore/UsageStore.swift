@@ -805,6 +805,7 @@ final class UsageStore {
             self.scheduleStorageFootprintRefresh(for: displayEnabledProviders.compactMap(\.firstPartyProvider))
 
             await withTaskGroup(of: Void.self) { group in
+                let statusRefresh = ProviderStatusRefresh()
                 for instanceID in refreshProviders {
                     guard let provider = instanceID.firstPartyProvider else {
                         group.addTask { await self.refreshUserPlugin(instanceID) }
@@ -823,7 +824,7 @@ final class UsageStore {
                         }
                     }
                     if availableRefreshProviders.contains(provider.instanceID) {
-                        group.addTask { await self.refreshProviderStatus(provider) }
+                        group.addTask { await self.refreshProviderStatus(provider, refresh: statusRefresh) }
                     }
                 }
                 if enrichmentMode == .forcedForeground {
