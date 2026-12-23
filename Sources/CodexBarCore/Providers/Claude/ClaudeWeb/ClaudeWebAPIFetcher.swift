@@ -17,24 +17,6 @@ enum ClaudeWebHTTPTransport {
         #endif
         return ProviderHTTPClient.shared
     }
-
-    /// For the usage response, whose `cedar_ember` block carries grant identifiers. The shared client's disk
-    /// URLCache would keep the raw body; this client stores nothing.
-    static var uncached: any ProviderHTTPTransport {
-        #if DEBUG
-        if let override = self.overrideForTesting {
-            return override
-        }
-        #endif
-        return self.uncachedClient
-    }
-
-    private static let uncachedClient: ProviderHTTPClient = {
-        let configuration = ProviderHTTPClient.defaultConfiguration()
-        configuration.urlCache = nil
-        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
-        return ProviderHTTPClient(session: ProviderHTTPClient.sharedSession(configuration: configuration))
-    }()
 }
 
 enum ClaudeWebPrepaidCreditsRequest {
@@ -670,7 +652,7 @@ extension ClaudeWebAPIFetcher {
         request.httpMethod = "GET"
         request.timeoutInterval = 15
 
-        let (data, response) = try await ClaudeWebHTTPTransport.uncached.data(for: request)
+        let (data, response) = try await ClaudeWebHTTPTransport.current.data(for: request)
         guard let httpResponse = response as? HTTPURLResponse else {
             throw FetchError.invalidResponse
         }
