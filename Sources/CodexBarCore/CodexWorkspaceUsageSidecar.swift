@@ -285,14 +285,14 @@ struct CodexWorkspaceUsageSidecar: Sendable {
         """
         guard let eventStatement = Self.prepare(db, eventSQL) else { throw SidecarError.statementFailed }
         defer { sqlite3_finalize(eventStatement) }
+        var rowsByPath: [String: [CostUsageScanner.CodexUsageRow]] = [:]
         while sqlite3_step(eventStatement) == SQLITE_ROW {
             guard let path = Self.columnString(eventStatement, at: 0),
-                  var usage = cache.files[path],
+                  cache.files[path] != nil,
                   let day = Self.columnString(eventStatement, at: 1),
                   let canonicalModel = Self.columnString(eventStatement, at: 2)
             else { continue }
-            var rows = usage.codexRows ?? []
-            rows.append(CostUsageScanner.CodexUsageRow(
+            rowsByPath[path, default: []].append(CostUsageScanner.CodexUsageRow(
                 day: day,
                 model: canonicalModel,
                 rawModel: Self.columnString(eventStatement, at: 3),
@@ -307,8 +307,9 @@ struct CodexWorkspaceUsageSidecar: Sendable {
                 unpricedTokens: Self.columnInt64(eventStatement, at: 11).map(Int.init),
                 pricingModel: Self.columnString(eventStatement, at: 12),
                 pricingMode: Self.columnString(eventStatement, at: 13)))
-            usage.codexRows = rows
-            cache.files[path] = usage
+        }
+        for (path, rows) in rowsByPath {
+            cache.files[path]?.codexRequests = .loaded(rows)
         }
         return cache
         #else
@@ -722,7 +723,7 @@ struct CodexWorkspaceUsageSidecar: Sendable {
     }
 
     private static func insertEvents(path: String, usage: CostUsageFileUsage, db: OpaquePointer?) throws {
-        guard self.hasCompleteEventDetail(usage), let rows = usage.codexRows else { return }
+        guard self.hasCompleteEventDetail(usage), let rows = usage.codexRequests?.requiredRows else { return }
         let sql = """
         INSERT INTO usage_events (
             rollout_path, event_index, timestamp_ms, day, canonical_model, raw_model, turn_id,
@@ -780,7 +781,7 @@ struct CodexWorkspaceUsageSidecar: Sendable {
     }
 
     private static func hasCompleteEventDetail(_ usage: CostUsageFileUsage) -> Bool {
-        guard let rows = usage.codexRows, !rows.isEmpty else { return usage.days.isEmpty }
+        guard let rows = usage.codexRequests?.requiredRows, !rows.isEmpty else { return usage.days.isEmpty }
         return rows.allSatisfy { $0.eventIndex != nil && $0.timestampUnixMs != nil }
     }
 
@@ -899,7 +900,7 @@ struct CodexWorkspaceUsageSidecar: Sendable {
             codexStandardTokens: nil,
             codexPriorityTokens: nil,
             codexTurnIDs: nil,
-            codexRows: nil,
+            codexRequests: nil,
             claudeRows: nil)
     }
 

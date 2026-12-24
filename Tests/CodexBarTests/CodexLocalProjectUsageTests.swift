@@ -968,7 +968,7 @@ struct CodexLocalProjectUsageTests {
             codexStandardTokens: nil,
             codexPriorityTokens: nil,
             codexTurnIDs: nil,
-            codexRows: nil,
+            codexRequests: nil,
             claudeRows: nil)
     }
 

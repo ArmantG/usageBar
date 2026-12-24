@@ -66,6 +66,7 @@ enum CodexLocalProjectUsageIndexer {
             until: until,
             now: now,
             options: scannerOptions,
+            buildCodexReport: false,
             checkCancellation: checkCancellation)
         try checkCancellation?()
 
@@ -500,15 +501,15 @@ extension CodexLocalProjectUsageIndexer {
                     catalogModel: catalogEntry?.model,
                     model: model,
                     fileTotals: fileTotals,
-                    usageRows: (usage.codexRows ?? []).filter {
+                    usageRows: (usage.codexRequests?.requiredRows ?? []).filter {
                         CostUsageScanner.CostUsageDayRange.isInRange(
                             dayKey: $0.day,
                             since: range.sinceKey,
                             until: range.untilKey)
                     },
-                    hasCompleteEventRows: usage.days.isEmpty || !(usage.codexRows?.isEmpty ?? true)
+                    hasCompleteEventRows: usage.days.isEmpty || !(usage.codexRequests?.requiredRows?.isEmpty ?? true)
                         &&
-                        (usage.codexRows?
+                        (usage.codexRequests?.requiredRows?
                             .allSatisfy { $0.eventIndex != nil && $0.timestampUnixMs != nil } ?? false)))
             self.reportProgressIfNeeded(
                 progress,
