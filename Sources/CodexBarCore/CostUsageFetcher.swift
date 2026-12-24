@@ -94,8 +94,10 @@ public struct CostUsageFetcher: Sendable {
             ? nil : CostUsageScanner.Options(cacheRoot: cacheRoot, calendar: calendar ?? .current)
     }
 
-    package init(calendar: Calendar, refreshCodexArchives: Bool) {
+    /// For the command line, which prints totals and never compares quota windows.
+    package init(totalsIn calendar: Calendar, refreshCodexArchives: Bool = false) {
         var options = CostUsageScanner.Options(calendar: calendar)
+        options.includeQuotaSlices = false
         if refreshCodexArchives {
             options.readCodexArchives = true
             options.maxCodexSessionFileBytes = 0
@@ -1089,7 +1091,7 @@ public struct CostUsageFetcher: Sendable {
         let range = CostUsageScanner.CostUsageDayRange(since: since, until: now, calendar: scanner.calendar)
         let sources = openCode.scope == nil && !scanner.forceRescan
             ? try CodexHistorySources.read(options: scanner, range: range, checkCancellation: checkCancellation) : nil
-        let needsQuotaSlices = options.reportContext != .spendDashboard
+        let needsQuotaSlices = scanner.includeQuotaSlices && options.reportContext != .spendDashboard
         let store = CostUsageStoreAccess.scanStore(options: scanner)
         if let sources {
             let kept = store.syncKeptCodexHistories()
@@ -1102,7 +1104,7 @@ public struct CostUsageFetcher: Sendable {
                 if let answer { return self.namedCodexReport(answer.report, options: options) }
                 let ledgerStamp = current?.ledgerStamp ?? store.syncDatabaseStamp()
                 let (view, roots, rootsFingerprint) = Self.codexReportView(
-                    options: scanner, range: range, sourceScope: nil)
+                    options: scanner, range: range, sourceScope: nil, includeQuotaSlices: needsQuotaSlices)
                 let coverage = view.historyCoverage(range: range, rootsFingerprint: rootsFingerprint)
                 let report = Self.codexHistoryReport(
                     view,
@@ -1135,7 +1137,7 @@ public struct CostUsageFetcher: Sendable {
         try checkCancellation?()
         let ledgerStamp = store.syncDatabaseStamp()
         let (view, roots, rootsFingerprint) = Self.codexReportView(
-            options: scanner, range: range, sourceScope: openCode.scope)
+            options: scanner, range: range, sourceScope: openCode.scope, includeQuotaSlices: needsQuotaSlices)
         let coverage = openCode.isRefreshed
             ? view.historyCoverage(range: range, rootsFingerprint: rootsFingerprint) : .unavailable
         if coverage == .unavailable,
@@ -1321,8 +1323,9 @@ public struct CostUsageFetcher: Sendable {
     private static func codexReportView(
         options: CostUsageScanner.Options,
         range: CostUsageScanner.CostUsageDayRange,
-        sourceScope: OpenCodeLocalHistoryAdapter.ReadScope? = nil,
-        requireCompleteHistory: Bool = false) -> (view: CostUsageStoreReadView, roots: [URL], rootsFingerprint: String)
+        sourceScope: OpenCodeLocalHistoryAdapter.ReadScope?,
+        includeQuotaSlices: Bool,
+        requireCompleteHistory: Bool = false) -> (CostUsageStoreReadView, [URL], [String: Int64])
     {
         let roots = CostUsageScanner.codexSessionsRoots(options: options)
         let rootsFingerprint = CostUsageScanner.codexRootsFingerprint(options: options)
@@ -1331,11 +1334,13 @@ public struct CostUsageFetcher: Sendable {
             home: CodexHomeCostStoreScope.key(options: options),
             request: CodexReportViewRequest(
                 calendar: options.calendar,
+                cacheRoot: options.cacheRoot,
                 roots: roots,
                 range: range,
                 rootsFingerprint: rootsFingerprint,
                 sourceScope: sourceScope,
-                requireCompleteHistory: requireCompleteHistory))
+                requireCompleteHistory: requireCompleteHistory,
+                includesQuotaSlices: includeQuotaSlices))
         return (view, roots, rootsFingerprint)
     }
 
@@ -1640,6 +1645,7 @@ public struct CostUsageFetcher: Sendable {
                 options: options,
                 range: range,
                 sourceScope: sourceScope,
+                includeQuotaSlices: includeQuotaSlices,
                 requireCompleteHistory: requireCompleteHistory && !allowPartialNativeHistory)
             var reports: [CostUsageDailyReport] = []
             var projects: [CostUsageProjectBreakdown] = []

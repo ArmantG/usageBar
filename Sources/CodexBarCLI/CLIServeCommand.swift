@@ -1490,7 +1490,7 @@ extension CodexBarCLI {
                 message: "cost is only supported for \(Self.costSupportedProviderNames())")
         }
 
-        let fetcher = CostUsageFetcher(calendar: context.collection.calendar)
+        let fetcher = CostUsageFetcher(totalsIn: context.collection.calendar)
         let piSessionProcessContexts = await Self.piSessionProcessContextsForCost(
             providers: providers,
             includePiSessions: true)
