@@ -143,7 +143,7 @@ extension CodexBarCLI {
           Antigravity token history is read locally, with API-price estimates for known models; Muse Code remains
           token-only.
           Local readers need no web or provider CLI access; Cursor uses its authenticated dashboard API.
-          Use --refresh to bypass cached scan results.
+          Use --refresh to check the logs again, even right after another scan.
           Use --breakdown with Claude text output to show daily and model details.
           Experimental: use --provider-native-only to exclude pi and OMP session mirrors.
           Use --provider codex --remote <host> for separate local and SSH-host summaries.
