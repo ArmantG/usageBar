@@ -50,7 +50,7 @@ extension CostUsageTokenSnapshot {
             to: calendar.startOfDay(for: self.updatedAt)) ?? self.updatedAt
         let projectionDays = self.memoizedQuotaProjectionDays(calendar: calendar)
 
-        let count = max(1, min(weekCount, 8))
+        let count = max(1, min(weekCount, Self.maxQuotaWeeks))
         let boundaries = Self.quotaWeekBoundaries(
             currentEnd: currentEnd,
             observed: (observedNextResets + evidence.observations.map(\.resetsAt), evidence),
@@ -113,6 +113,9 @@ extension CostUsageTokenSnapshot {
     }
 
     public static let quotaWeekBoundaryTolerance: TimeInterval = 2 * 60
+    private static let maxQuotaWeeks = 8
+    /// Weeks last up to eight days. The extra one covers snapshots that are a few days old.
+    static let quotaWeekReachDays = (maxQuotaWeeks + 1) * 8
 
     /// Reconstructs quota-window edges from the live next reset plus any previously observed
     /// Weekly `resetsAt` values or known reset instants. Future observed next-reset values
@@ -142,7 +145,7 @@ extension CostUsageTokenSnapshot {
         return self.quotaWeekBoundaries(
             currentEnd: currentEnd,
             observed: (observedNextResets + evidence.observations.map(\.resetsAt), evidence),
-            weekCount: max(1, min(weekCount, 8)),
+            weekCount: max(1, min(weekCount, self.maxQuotaWeeks)),
             now: now,
             stride: QuotaWeekStride(
                 duration: duration,
