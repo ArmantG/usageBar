@@ -125,12 +125,8 @@ for team, configuration, signing, profile_present in itertools.product(
         bundle = 'com.steipete.codexbar' + ('.debug' if configuration == 'debug' else '')
         expected_group = f'{team}.{bundle}'
         app_entitlements = plistlib.loads((root / '.build/entitlements/CodexBar.entitlements').read_bytes())
-        widget_entitlements = plistlib.loads((root / '.build/entitlements/CodexBarWidget.entitlements').read_bytes())
         assert app_entitlements['com.apple.security.application-groups'] == [expected_group]
         assert app_entitlements['com.apple.security.automation.apple-events'] is True
-        assert widget_entitlements['com.apple.security.application-groups'] == [expected_group]
-        assert widget_entitlements['com.apple.security.app-sandbox'] is True
-        assert 'com.apple.security.automation.apple-events' not in widget_entitlements
         embedded = app / 'Contents/embedded.provisionprofile'
         assert embedded.exists() == cloudkit
         if cloudkit:
@@ -216,7 +212,6 @@ printf '%s\n' 'subject=' '    organizationalUnitName = TESTTEAM01'
         assert result.returncode == 0, (label, result.stderr)
         assert result.stdout == (first_hash if development else second_hash), (label, result.stdout)
         app_entitlements = plistlib.loads(app_path.read_bytes())
-        widget_entitlements = plistlib.loads((app_path.parent / 'CodexBarWidget.entitlements').read_bytes())
         suffix = '.debug' if configuration == 'debug' else ''
         expected_group = [f'{expected_team}.com.steipete.codexbar{suffix}']
         expected_app = {
@@ -226,7 +221,6 @@ printf '%s\n' 'subject=' '    organizationalUnitName = TESTTEAM01'
         if lldb == '1':
             expected_app['com.apple.security.get-task-allow'] = True
         assert app_entitlements == expected_app, label
-        assert widget_entitlements['com.apple.security.application-groups'] == expected_group, label
 print(f'{len(cases) * 2} direct identity cases passed without signing or Keychain access.')
 
 release_source = Path(sys.argv[2]).read_text()

@@ -3,7 +3,6 @@ import CodexBarCore
 import Foundation
 import Testing
 @testable import CodexBar
-@testable import CodexBarWidget
 
 struct ProviderPresentationPolicyCharacterizationTests {
     private let now = Date(timeIntervalSince1970: 1_700_000_000)
@@ -248,45 +247,6 @@ struct ProviderPresentationPolicyCharacterizationTests {
         }
     }
 
-    @Test
-    func `widget row caps and burn down global cap providers are pinned`() throws {
-        let antigravityRows = [
-            WidgetSnapshot.WidgetUsageRowSnapshot(
-                id: "antigravity-quota-summary-gemini-session",
-                title: "Gemini",
-                percentLeft: 80),
-        ]
-        let rowFixtures: [(UsageProvider, [WidgetSnapshot.WidgetUsageRowSnapshot]?, Int?, Int?)] = [
-            (.kimi, nil, 3, 3),
-            (.antigravity, antigravityRows, 2, 3),
-            (.antigravity, nil, nil, nil),
-            (.codex, nil, nil, nil),
-        ]
-        for (provider, rows, small, medium) in rowFixtures {
-            let entry = self.widgetEntry(provider: provider, usageRows: rows)
-            #expect(WidgetUsageRow.smallWidgetRowLimit(for: entry) == small)
-            #expect(WidgetUsageRow.mediumWidgetRowLimit(for: entry) == medium)
-        }
-
-        for provider in UsageProvider.allCases
-            where ProviderDescriptorRegistry.descriptor(for: provider).metadata.burnDownWidgetSelectable
-        {
-            let entry = self.widgetEntry(
-                provider: provider,
-                primary: RateWindow(usedPercent: 10, windowMinutes: 300, resetsAt: nil, resetDescription: nil),
-                secondary: RateWindow(usedPercent: 20, windowMinutes: 10080, resetsAt: nil, resetDescription: nil))
-            let state = try #require(BurnDownState(
-                snapshot: WidgetSnapshot(
-                    entries: [entry],
-                    enabledProviders: [provider.instanceID],
-                    generatedAt: self.now),
-                provider: provider,
-                selection: .session,
-                now: self.now))
-            #expect(state.secondaryGloballyCapsPrimary == [.codex, .claude].contains(provider))
-        }
-    }
-
     private func snapshot(
         primary: RateWindow?,
         secondary: RateWindow? = nil,
@@ -304,24 +264,5 @@ struct ProviderPresentationPolicyCharacterizationTests {
             name: name,
             windowMinutes: minutes,
             entries: [PlanUtilizationHistoryEntry(capturedAt: self.now, usedPercent: 10, resetsAt: nil)])
-    }
-
-    private func widgetEntry(
-        provider: UsageProvider,
-        primary: RateWindow? = nil,
-        secondary: RateWindow? = nil,
-        usageRows: [WidgetSnapshot.WidgetUsageRowSnapshot]? = nil) -> WidgetSnapshot.ProviderEntry
-    {
-        WidgetSnapshot.ProviderEntry(
-            provider: provider,
-            updatedAt: self.now,
-            primary: primary,
-            secondary: secondary,
-            tertiary: nil,
-            usageRows: usageRows,
-            creditsRemaining: nil,
-            codeReviewRemainingPercent: nil,
-            tokenUsage: nil,
-            dailyUsage: [])
     }
 }

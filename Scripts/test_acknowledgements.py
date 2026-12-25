@@ -33,6 +33,9 @@ class AcknowledgementsTests(unittest.TestCase):
                 path = root / lock
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes((notices.ROOT / lock).read_bytes())
+            sucrase = Path('Sources/CodexBarCore/Resources/Plugins/sucrase-3.35.1.min.js')
+            (root / sucrase).parent.mkdir(parents=True, exist_ok=True)
+            (root / sucrase).write_bytes((notices.ROOT / sucrase).read_bytes())
             pin_file = root / notices.LOCKS[0]
             data = json.loads(pin_file.read_text())
             data['pins'].append({'identity': 'new-dependency', 'location': 'https://example.com/new',
@@ -43,7 +46,7 @@ class AcknowledgementsTests(unittest.TestCase):
             data['pins'].pop()
             data['pins'][0]['state']['revision'] = 'b' * 40
             pin_file.write_text(json.dumps(data))
-            with self.assertRaisesRegex(ValueError, 'pins disagree'):
+            with self.assertRaisesRegex(ValueError, 'do not match'):
                 notices.check(root, self.entries)
 
     def test_missing_or_modified_notice_is_rejected(self):

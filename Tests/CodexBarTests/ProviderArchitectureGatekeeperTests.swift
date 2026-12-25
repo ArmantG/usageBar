@@ -3,7 +3,6 @@ import Foundation
 import Testing
 @testable import CodexBar
 @testable import CodexBarCore
-@testable import CodexBarWidget
 
 // The exact-anchor catalog intentionally makes this test data file long.
 // swiftlint:disable file_length
@@ -105,21 +104,6 @@ struct ProviderArchitectureGatekeeperTests {
                 "Missing SVG for \(descriptor.id.rawValue): \(resourceName).svg")
             #expect(NSImage(contentsOf: url) != nil, "Could not load \(resourceName).svg as NSImage")
         }
-    }
-
-    @Test
-    func `widget provider choices match selectable descriptor metadata`() {
-        let selectable = Set(ProviderDescriptorRegistry.all.filter(\.metadata.widgetSelectable).map(\.id))
-        let choices = Set(ProviderChoice.allCases.map(\.provider))
-        let missing = selectable.subtracting(choices).map(\.rawValue).sorted()
-        let unexpected = choices.subtracting(selectable).map(\.rawValue).sorted()
-
-        #expect(
-            missing.isEmpty,
-            "Missing ProviderChoice cases for widget-selectable providers: \(missing.joined(separator: ", "))")
-        #expect(
-            unexpected.isEmpty,
-            "ProviderChoice cases marked non-selectable in descriptor metadata: \(unexpected.joined(separator: ", "))")
     }
 
     @Test

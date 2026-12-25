@@ -2,9 +2,6 @@ import AppKit
 import CodexBarCore
 import Observation
 import ServiceManagement
-#if canImport(WidgetKit)
-import WidgetKit
-#endif
 
 enum RefreshFrequency: String, CaseIterable, Identifiable {
     case manual
@@ -1074,11 +1071,7 @@ extension SettingsStore {
         self.providerEnablement = enablement
         // Every config path crosses this method, so the accent palette refreshes from a settings edit,
         // an external edit to the config file, and an inbound iCloud sync alike.
-        if ProviderAccentPalette.apply(config: config) {
-            #if canImport(WidgetKit)
-            WidgetCenter.shared.reloadAllTimelines()
-            #endif
-        }
+        _ = ProviderAccentPalette.apply(config: config)
     }
 
     private static func providerConfigFingerprint(_ config: ProviderConfig) -> Data {

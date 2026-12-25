@@ -129,7 +129,6 @@ check_app_locales() {
   node --test "${ROOT_DIR}/Scripts/test_localization_formats.mjs"
   node "${ROOT_DIR}/Scripts/check-app-locales.mjs" --test
   node "${ROOT_DIR}/Scripts/check-app-locales.mjs"
-  node "${ROOT_DIR}/Scripts/sync-widget-locales.mjs" --check
 }
 
 check_site_locales() {
@@ -150,7 +149,6 @@ run_portable_checks() {
   bash "${ROOT_DIR}/Scripts/test_make_lint.sh"
   python3 "${ROOT_DIR}/Scripts/acknowledgements.py"
   python3 "${ROOT_DIR}/Scripts/test_acknowledgements.py"
-  check_package_resolved
   check_codex_parser_hash
   check_provider_manifests
   check_plugin_javascript

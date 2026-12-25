@@ -3,7 +3,6 @@ import CodexBarCore
 import SwiftUI
 import Testing
 @testable import CodexBar
-@testable import CodexBarWidget
 
 @MainActor
 struct ProviderPaletteRenderingTests {
@@ -50,8 +49,6 @@ struct ProviderPaletteRenderingTests {
                         }.frame(width: 115, alignment: .leading)
                         self.menu(palette, proposed: proposals[index], dark: false)
                         self.menu(palette, proposed: proposals[index], dark: true)
-                        self.widget(palette, dark: false)
-                        self.widget(palette, dark: true)
                     }
                 }
             }
@@ -82,22 +79,6 @@ struct ProviderPaletteRenderingTests {
             }
         }
         .padding(12).frame(width: 235)
-        .background(dark ? Self.color(ProviderColor(hex: 0x222222)) : .white)
-        .foregroundStyle(dark ? .white : .black)
-        .environment(\.colorScheme, dark ? .dark : .light)
-    }
-
-    private func widget(_ palette: ProviderPaletteRegressionTests.Palette, dark: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("\(dark ? "Dark" : "Light") widget").font(.caption)
-            QuotaBar(percent: 62, color: Self.color(ProviderColor(hex: palette.widget))).frame(height: 6)
-            QuotaBar(
-                percent: 62,
-                color: Self.color(ProviderDescriptorRegistry.descriptor(for: palette.provider).branding.widgetColor))
-                .frame(height: 6)
-            Text("Expected / current").font(.caption2)
-        }
-        .padding(12).frame(width: 165)
         .background(dark ? Self.color(ProviderColor(hex: 0x222222)) : .white)
         .foregroundStyle(dark ? .white : .black)
         .environment(\.colorScheme, dark ? .dark : .light)

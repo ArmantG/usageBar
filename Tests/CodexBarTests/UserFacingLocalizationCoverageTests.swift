@@ -127,9 +127,6 @@ struct UserFacingLocalizationCoverageTests {
                 "Text(\"LOCAL SNAPSHOT\")",
                 "Label(\"LOCAL · AGGREGATE ONLY\"",
             ],
-            "Sources/CodexBarWidget/WidgetTiles.swift": [
-                "String(describing: Text(reset, style: .relative))",
-            ],
             "Sources/CodexBar/Settings/PreferencesNotificationsPane.swift": [
                 "\"Credential expiry\"",
                 "\"Notify once when a provider account needs you to sign in again.\"",

@@ -5,7 +5,6 @@ import Testing
 @testable import CodexBar
 @testable import CodexBarCLI
 @testable import CodexBarCore
-@testable import CodexBarWidget
 
 @Suite(.serialized)
 struct UserProviderPluginTests {
@@ -500,7 +499,6 @@ struct UserProviderPluginTests {
         #expect(UserProviderPluginRegistry.plugin(for: unknown) == nil)
         #expect(SettingsPane(persistenceToken: "provider:\(unknown.rawValue)") == nil)
         #expect(ProviderSelection(argument: unknown.rawValue) == nil)
-        #expect(ProviderChoice(rawValue: unknown.rawValue) == nil)
 
         let history = PlanUtilizationHistoryStore(
             directoryURL: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))

@@ -1,9 +1,6 @@
 import CodexBarCore
 import CryptoKit
 import Foundation
-#if canImport(WidgetKit)
-import WidgetKit
-#endif
 
 extension UsageStore {
     /// Tests must never touch the real app-group container: the widget-snapshot
@@ -100,9 +97,7 @@ extension UsageStore {
     }
 
     static func reloadWidgetTimelines() {
-        #if canImport(WidgetKit)
-        WidgetCenter.shared.reloadAllTimelines()
-        #endif
+        // Desktop widget extension is removed in UsageBar.
     }
 
     /// Builds outbound snapshots only from this Mac's UsageStore; remote fleet snapshots live in CloudSyncState.
