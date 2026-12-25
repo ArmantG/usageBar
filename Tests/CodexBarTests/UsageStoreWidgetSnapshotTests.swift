@@ -1194,3 +1194,31 @@ struct UsageStoreWidgetSnapshotAntigravityFamilyTests {
         ])
     }
 }
+
+@MainActor
+private final class WidgetSnapshotFixture {
+    let store: UsageStore
+    private(set) var snapshots: [WidgetSnapshot] = []
+
+    init(config: CodexBarConfig? = nil) {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let settings = testSettingsStore(
+            suiteName: "UsageStoreWidgetSnapshotTests",
+            userDefaults: InMemoryUserDefaults(),
+            config: config)
+        settings.statusChecksEnabled = false
+        self.store = UsageStore(
+            fetcher: UsageFetcher(environment: [:]),
+            browserDetection: BrowserDetection(homeDirectory: root.path, fileExists: { _ in false }),
+            settings: settings,
+            startupBehavior: .testing,
+            environmentBase: [:],
+            widgetSnapshotURL: root.appendingPathComponent("widget.json"))
+        self.store._test_widgetSnapshotSaveOverride = { [weak self] in self?.snapshots.append($0) }
+    }
+
+    func persist(reason: String) async {
+        self.store.persistWidgetSnapshot(reason: reason)
+        await self.store.widgetSnapshotPersistTask?.value
+    }
+}

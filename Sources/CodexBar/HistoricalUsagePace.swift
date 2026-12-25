@@ -587,8 +587,8 @@ actor HistoricalUsageHistoryStore {
 
         // An early reset can end sampling at depletion. The forecast extrapolates from the first 100%,
         // so require an observed rise to the cap with no later drop, even if records arrived out of order.
-        guard let firstCap = samples.lazy.filter({ $0.usedPercent == 100 }).min(by: HistoricalUsageRecord.precedes),
-              let lastBelow = samples.lazy.filter({ $0.usedPercent < 100 }).max(by: HistoricalUsageRecord.precedes),
+        guard let firstCap = samples.lazy.filter({ $0.usedPercent == 100 }).min(by: { $0.sampledAt < $1.sampledAt }),
+              let lastBelow = samples.lazy.filter({ $0.usedPercent < 100 }).max(by: { $0.sampledAt < $1.sampledAt }),
               firstCap.sampledAt > windowStart, lastBelow.sampledAt < firstCap.sampledAt,
               samples.allSatisfy({ $0.source == .live && (earliestStart...resetsAt).contains($0.sampledAt) })
         else { return nil }

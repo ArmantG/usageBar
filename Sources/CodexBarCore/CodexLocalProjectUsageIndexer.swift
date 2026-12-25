@@ -507,9 +507,9 @@ extension CodexLocalProjectUsageIndexer {
                             since: range.sinceKey,
                             until: range.untilKey)
                     },
-                    hasCompleteEventRows: usage.days.isEmpty || !(usage.codexRequests?.requiredRows?.isEmpty ?? true)
+                    hasCompleteEventRows: usage.days.isEmpty || !(usage.codexRequests?.requiredRows.isEmpty ?? true)
                         &&
-                        (usage.codexRequests?.requiredRows?
+                        (usage.codexRequests?.requiredRows
                             .allSatisfy { $0.eventIndex != nil && $0.timestampUnixMs != nil } ?? false)))
             self.reportProgressIfNeeded(
                 progress,

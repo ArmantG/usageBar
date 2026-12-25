@@ -203,6 +203,10 @@ public struct CostUsageTokenSnapshot: Sendable, Equatable {
     /// Exact event-time slices for quota-window projection. Empty for legacy/coarse providers.
     public private(set) var quotaSlices: [CostUsageTimedEntry]
     public let updatedAt: Date
+    /// A projected window's end; the source observation timestamp stays unchanged.
+    public internal(set) var historyEndDate: Date?
+    /// Calendar used for projected day keys or supplied by a native reporting feed.
+    public internal(set) var bucketCalendar: Calendar?
     var quotaProjectionMemo = CostUsageQuotaProjectionMemo()
 
     public init(
