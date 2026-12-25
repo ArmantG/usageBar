@@ -77,8 +77,7 @@ struct PiSessionProcessContextTests {
                 "version": 10,
                 "timeZoneIdentifier": #require(cache.timeZoneIdentifier),
                 "sessionRootsFingerprint": #require(cache.sessionRootsFingerprint),
-            ] as [String: Any]).write(to: PiSessionCostCacheIO.cacheFileURL(cacheRoot: env.cacheRoot, version: 10))
-            try FileManager.default.removeItem(at: current)
+            ] as [String: Any]).write(to: current)
         }
 
         let afterExit = try await CostUsageFetcher.loadTokenSnapshot(

@@ -8,7 +8,12 @@ struct SettingsStoreCoverageTests {
     @Test
     func `unchanged display reads share one enabled order until settings change`() throws {
         let settings = testSettingsStore(suiteName: #function, config: testConfigWithAllProvidersDisabled())
-        let store = testUsageStore(settings: settings, fetcherEnvironment: [:], environmentBase: [:])
+        let store = UsageStore(
+            fetcher: UsageFetcher(environment: [:]),
+            browserDetection: BrowserDetection(cacheTTL: 0),
+            settings: settings,
+            startupBehavior: .testing,
+            environmentBase: [:])
         let metadata = ProviderRegistry.shared.metadata
         let codex = try #require(metadata[.codex])
         settings.setProviderEnabled(provider: .codex, metadata: codex, enabled: true)
