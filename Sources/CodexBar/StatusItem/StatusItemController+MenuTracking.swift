@@ -486,12 +486,7 @@ extension StatusItemController {
         }
         if prunedItems > 0 {
             self.menuCardViewRecyclePool.removeAll(keepingCapacity: false)
-            if releaseMallocPages {
-                Task.detached(priority: .utility) {
-                    try? await Task.sleep(for: .seconds(1))
-                    MemoryPressureRelief.releaseFreeMallocPages()
-                }
-            }
+            _ = releaseMallocPages
         }
         return prunedItems
     }

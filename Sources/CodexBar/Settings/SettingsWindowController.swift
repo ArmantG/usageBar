@@ -49,10 +49,6 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         },
         schedulePostCloseMemoryRelief: @escaping @MainActor () -> Void = {
             ProviderBrandIcon.trimCaches()
-            Task.detached(priority: .utility) {
-                try? await Task.sleep(for: .seconds(1))
-                MemoryPressureRelief.releaseFreeMallocPages()
-            }
         })
     {
         self.selection = selection
