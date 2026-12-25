@@ -569,7 +569,7 @@ public enum CodexOAuthUsageFetcher {
         self.resolveUsageURL(env: env, configContents: nil)
     }
 
-    private static func resolveUsageURL(env: [String: String], configContents: String?) -> URL {
+    static func resolveUsageURL(env: [String: String] = [:], configContents: String? = nil) -> URL {
         let baseURL = self.resolveChatGPTBaseURL(env: env, configContents: configContents)
         let normalized = self.normalizeChatGPTBaseURL(baseURL)
         let path = normalized.contains("/backend-api") ? Self.chatGPTUsagePath : Self.codexUsagePath

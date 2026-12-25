@@ -75,7 +75,7 @@ struct UsageStoreHighestUsageTests {
                 now: { now },
                 fileExists: { _ in false },
                 directoryContents: { _ in [] },
-                applicationURLs: { _ in [] },
+                applicationURLs: { [] },
                 profileAccessIssue: { _ in nil }),
             settings: settings,
             startupBehavior: .testing,
@@ -170,7 +170,7 @@ struct UsageStoreHighestUsageTests {
             now: Date.init,
             fileExists: { _ in false },
             directoryContents: { _ in [] },
-            applicationURLs: { _ in [] },
+            applicationURLs: { [] },
             profileAccessIssue: { _ in nil })
         let store = UsageStore(
             fetcher: UsageFetcher(environment: [:]),

@@ -22,16 +22,16 @@ struct AntigravityWeeklyLayoutTests {
         let data = fixture.data(provider: .antigravity, extraRateWindows: windows.map(MenuBarLayoutRenderExtra.init))
         let now = try Date("2026-09-12T12:00:00Z", strategy: .iso8601)
         let id = "antigravity-quota-summary-3p-5h"
-        let clock = MenuBarLayoutToken.extraResetAbsolute(id: id)
+        let clock = MenuBarLayoutToken.extraResetCountdown(id: id)
         let rendered = MenuBarLayoutRenderer().render(
             layout: MenuBarLayout(lines: [[self.tokens[0], self.tokens[2], self.tokens[3], clock]]),
             data: data,
             icon: nil,
             options: fixture.options(now: now, showUsed: false))
-        let time = UsageFormatter.resetDescription(from: now.addingTimeInterval(3600), now: now)
-        #expect(rendered.attributedTitle.string == "G 5h 90%\u{2009}C 5h 81%\u{2009}C W 87%\u{2009}\(time)")
-        #expect(rendered.accessibilityLabel.contains("Claude 5-hour: \(time)"))
-        #expect(clock.editorLabel(provider: .antigravity, snapshot: snapshot) == "Claude 5-hour: Reset at")
+        let countdown = UsageFormatter.resetCountdownDescription(from: now.addingTimeInterval(3600), now: now)
+        #expect(rendered.attributedTitle.string == "G 5h 90%\u{2009}C 5h 81%\u{2009}C W 87%\u{2009}\(countdown)")
+        #expect(rendered.accessibilityLabel.contains("Claude 5-hour: \(countdown)"))
+        #expect(clock.editorLabel(provider: .antigravity, snapshot: snapshot) == "Claude 5-hour: Resets in")
         #expect(MenuBarPercentWindowPreference.extra(id: id)
             .label(for: .antigravity, snapshot: snapshot) == "Claude 5-hour")
         CodexBarLocalizationOverride.$appLanguage.withValue("it") {
@@ -217,6 +217,20 @@ struct AntigravityWeeklyLayoutTests {
             .extraPercent(id: "antigravity-quota-summary-3p-5h"),
             .extraPercent(id: "antigravity-quota-summary-3p-weekly"),
         ]
+    }
+
+    private static func store() -> UsageStore {
+        let settings = testSettingsStore(
+            suiteName: "AntigravityWeeklyLayoutTests",
+            userDefaults: InMemoryUserDefaults(),
+            config: testConfigWithAllProvidersDisabled())
+        settings.statusChecksEnabled = false
+        return UsageStore(
+            fetcher: UsageFetcher(environment: [:]),
+            browserDetection: BrowserDetection(cacheTTL: 0),
+            settings: settings,
+            startupBehavior: .testing,
+            environmentBase: [:])
     }
 
     private func snapshot() throws -> UsageSnapshot {

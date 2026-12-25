@@ -347,7 +347,11 @@ struct ClaudeBaselineCharacterizationTests {
                     runtime: .cli,
                     sourceMode: .auto,
                     env: ["CLAUDE_CLI_PATH": "/usr/bin/true"],
-                    settings: Self.settings(cookieSource: .auto))
+                    settings: ProviderSettingsSnapshot.make(claude: .init(
+                        usageDataSource: .auto,
+                        webExtrasEnabled: false,
+                        cookieSource: .auto,
+                        manualCookieHeader: nil)))
             }
         }
         guard case let .failure(error) = outcome.result else {

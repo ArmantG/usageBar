@@ -345,6 +345,8 @@ struct CodexHistoryReuseTests {
             now: fixture.day,
             force: false,
             historyDays: 3650,
+            refreshPricingInBackground: false,
+            includePiSessions: false,
             calendar: .current)
         var hooks = CostUsageStoreTestHooks.current
         hooks.scanStoreOverride = fixture.store

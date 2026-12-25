@@ -3,6 +3,10 @@ import Foundation
 import Testing
 @testable import CodexBar
 
+func paceWindow(_ usedPercent: Double, minutes: Int, resetsAt: Date) -> RateWindow {
+    RateWindow(usedPercent: usedPercent, windowMinutes: minutes, resetsAt: resetsAt, resetDescription: nil)
+}
+
 extension HistoricalUsagePaceTests {
     private static let dashboardTimeZone: TimeZone = .current
 

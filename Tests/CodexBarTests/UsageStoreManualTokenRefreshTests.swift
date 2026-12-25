@@ -41,6 +41,12 @@ private actor TokenRefreshGate {
         waiters.forEach { $0.resume() }
     }
 
+    func run(provider: UsageProvider, force: Bool) async {
+        self.start(provider: provider, force: force)
+        await self.waitForRelease()
+        self.finish()
+    }
+
     func finish() {
         self.didFinish = true
         let waiters = self.finishWaiters
@@ -101,13 +107,13 @@ struct UsageStoreManualTokenRefreshTests {
         store._test_tokenUsageRefreshOverride = { _, _ in }
         defer { store.memoryPressureReliefTask?.cancel() }
 
-        await store.refreshTokenUsageNow(force: false)
+        await store.refreshTokenUsageNow(for: .codex, force: false)
         let first = try #require(store.memoryPressureReliefTask)
         store.installCachedTokenSnapshot(nil, for: .codex)
-        await store.refreshTokenUsageNow(force: false)
+        await store.refreshTokenUsageNow(for: .codex, force: false)
         #expect(store.memoryPressureReliefTask == first)
 
-        await store.refreshTokenUsageNow(force: true)
+        await store.refreshTokenUsageNow(for: .codex, force: true)
         #expect(store.memoryPressureReliefTask != first)
     }
 
