@@ -441,6 +441,7 @@ public struct ProviderUsagePresentation: Sendable {
     public typealias SemanticWindowResolver = @Sendable (_ snapshot: UsageSnapshot) -> ProviderSemanticWindows
     public typealias MenuBarWindowResolver = @Sendable (
         ProviderMenuBarWindowContext) -> ProviderMenuBarWindowResolution
+    public typealias SwitcherWindowResolver = @Sendable (_ snapshot: UsageSnapshot, _ now: Date) -> RateWindow?
     public typealias SwitcherUsedPercentFallback = @Sendable (_ snapshot: UsageSnapshot) -> Double?
     public typealias PlanUtilizationSeriesResolver = @Sendable (
         _ snapshot: UsageSnapshot) -> Set<ProviderPlanUtilizationSeries>?
@@ -463,6 +464,7 @@ public struct ProviderUsagePresentation: Sendable {
     private let iconWindowResolver: IconWindowResolver
     private let semanticWindowResolver: SemanticWindowResolver
     private let menuBarWindowResolver: MenuBarWindowResolver
+    private let switcherWindowResolver: SwitcherWindowResolver?
     private let switcherUsedPercentFallback: SwitcherUsedPercentFallback?
     private let planUtilizationSeriesResolver: PlanUtilizationSeriesResolver
     private let planUtilizationSeriesNormalizer: PlanUtilizationSeriesNormalizer
@@ -516,6 +518,7 @@ public struct ProviderUsagePresentation: Sendable {
         automaticSelectionPrioritizesExhaustedWindow: Bool = true,
         switcherUsesAutomaticMenuBarWindow: Bool = false,
         menuBarWindowResolver: @escaping MenuBarWindowResolver = { _ in .unhandled },
+        switcherWindowResolver: SwitcherWindowResolver? = nil,
         switcherUsedPercentFallback: SwitcherUsedPercentFallback? = nil,
         planUtilizationSeriesResolver: @escaping PlanUtilizationSeriesResolver = Self.standardPlanUtilizationSeries,
         planUtilizationSeriesNormalizer: @escaping PlanUtilizationSeriesNormalizer = { series, _ in series },
@@ -549,6 +552,7 @@ public struct ProviderUsagePresentation: Sendable {
         self.automaticSelectionPrioritizesExhaustedWindow = automaticSelectionPrioritizesExhaustedWindow
         self.switcherUsesAutomaticMenuBarWindow = switcherUsesAutomaticMenuBarWindow
         self.menuBarWindowResolver = menuBarWindowResolver
+        self.switcherWindowResolver = switcherWindowResolver
         self.switcherUsedPercentFallback = switcherUsedPercentFallback
         self.planUtilizationSeriesResolver = planUtilizationSeriesResolver
         self.planUtilizationSeriesNormalizer = planUtilizationSeriesNormalizer
@@ -618,6 +622,14 @@ public struct ProviderUsagePresentation: Sendable {
 
     public func menuBarWindow(context: ProviderMenuBarWindowContext) -> ProviderMenuBarWindowResolution {
         self.menuBarWindowResolver(context)
+    }
+
+    public var hasCustomSwitcherWindow: Bool {
+        self.switcherWindowResolver != nil
+    }
+
+    public func switcherWindow(snapshot: UsageSnapshot, now: Date = .now) -> RateWindow? {
+        self.switcherWindowResolver?(snapshot, now)
     }
 
     /// Automatic switcher progress without a rate window; this does not establish a quota cadence.

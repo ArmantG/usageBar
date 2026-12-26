@@ -4,6 +4,11 @@ import Observation
 import SwiftUI
 
 extension StatusItemController {
+    private struct SwitcherAccountEntry {
+        let snapshot: UsageSnapshot?
+        let monthlyCreditWindow: RateWindow?
+    }
+
     func switcherWeeklyRemaining(for instanceID: ProviderInstanceID) -> Double? {
         guard let provider = instanceID.firstPartyProvider else {
             return Self.pluginSwitcherMetricPercent(
@@ -12,19 +17,31 @@ extension StatusItemController {
                 preference: MenuBarPercentWindowPreference.current(
                     in: self.settings.menuBarLayout(forPlugin: instanceID)) ?? .automatic)
         }
-        // The switcher mini-bars mirror the menu-bar indicator, so route through the
-        // same presentation snapshot (claude-swap active-account override, issue #2731).
+        // The switcher mini-bars show the provider's combined available rate limit across accounts
+        // (based on 5-hour usage remaining), falling back to the single presentation snapshot.
         let source = self.menuBarUsageSource(for: provider)
-        let snapshot = source.snapshot
-        if let metric = Self.switcherWeeklyMetricPercent(
-            for: provider,
-            snapshot: snapshot,
-            showUsed: self.settings.usageBarsShowUsed,
-            preference: self.settings.menuBarMetricPreference(for: provider, snapshot: snapshot),
-            percentWindowPreference: MenuBarPercentWindowPreference.current(
-                in: self.settings.menuBarLayout(for: provider)))
-        {
-            return metric
+        let showUsed = self.settings.usageBarsShowUsed
+        let percentWindowPreference = MenuBarPercentWindowPreference.current(
+            in: self.settings.menuBarLayout(for: provider))
+        let entries = self.switcherAccountEntries(for: provider, fallbackSource: source)
+        let metrics = entries.compactMap { entry -> Double? in
+            let preference = self.settings.menuBarMetricPreference(for: provider, snapshot: entry.snapshot)
+            if let metric = Self.switcherWeeklyMetricPercent(
+                for: provider,
+                snapshot: entry.snapshot,
+                showUsed: showUsed,
+                preference: preference,
+                percentWindowPreference: percentWindowPreference)
+            {
+                return metric
+            }
+            if let monthlyCredit = entry.monthlyCreditWindow {
+                return showUsed ? monthlyCredit.usedPercent : monthlyCredit.remainingPercent
+            }
+            return nil
+        }
+        if !metrics.isEmpty {
+            return metrics.reduce(0, +) / Double(metrics.count)
         }
 
         // Business accounts can expose only a monthly credit limit. Keep the existing
@@ -35,9 +52,88 @@ extension StatusItemController {
         guard provider == .codex, !source.isFleet else { return nil }
         let projection = self.store.codexConsumerProjection(
             surface: .menuBar,
-            snapshotOverride: snapshot)
+            snapshotOverride: source.snapshot)
         guard let monthly = projection.sourceRateWindow(for: .monthly) else { return nil }
-        return self.settings.usageBarsShowUsed ? monthly.usedPercent : monthly.remainingPercent
+        return showUsed ? monthly.usedPercent : monthly.remainingPercent
+    }
+
+    private func switcherAccountEntries(
+        for provider: UsageProvider,
+        fallbackSource: MenuBarUsageSource) -> [SwitcherAccountEntry]
+    {
+        if ClaudeSwapMenuPrecedence.prefersClaudeSwap(
+            provider: provider,
+            accountCount: self.store.claudeSwapAccountSnapshots.count,
+            showSingleAccount: self.settings.claudeSwapShowSingleAccount)
+        {
+            let swapEntries = self.store.claudeSwapAccountSnapshots.compactMap { account -> SwitcherAccountEntry? in
+                guard let snapshot = account.snapshot else { return nil }
+                return SwitcherAccountEntry(snapshot: snapshot, monthlyCreditWindow: nil)
+            }
+            if !swapEntries.isEmpty {
+                return swapEntries
+            }
+        }
+
+        // Provider-specific by design: managed Codex profiles use the reconciled visible-account inventory.
+        if provider == .codex,
+           let projection = self.settings.codexVisibleAccountProjectionForMenuDisplay,
+           projection.visibleAccounts.count > 1
+        {
+            let visibleAccounts = self.store.stableLimitedCodexVisibleAccounts(
+                projection.visibleAccounts,
+                activeVisibleAccountID: projection.activeVisibleAccountID)
+            let codexEntries = visibleAccounts.compactMap { account -> SwitcherAccountEntry? in
+                let record = self.store.codexAccountSnapshots.first { snapshot in
+                    snapshot.id == account.id
+                        && UsageStore.codexPriorSnapshotAccountMatches(snapshot.account, account: account)
+                }
+                let snapshot = record?.snapshot
+                    ?? (account.id == projection.activeVisibleAccountID ? fallbackSource.snapshot : nil)
+                let monthlyCredit: RateWindow? = if !fallbackSource.isFleet,
+                                                    let creditLimit = record?.credits?.codexCreditLimit
+                {
+                    RateWindow(
+                        usedPercent: max(0, min(100, 100 - creditLimit.remainingPercent)),
+                        windowMinutes: nil,
+                        resetsAt: creditLimit.resetsAt,
+                        resetDescription: nil)
+                } else {
+                    nil
+                }
+                guard snapshot != nil || monthlyCredit != nil else { return nil }
+                return SwitcherAccountEntry(snapshot: snapshot, monthlyCreditWindow: monthlyCredit)
+            }
+            if !codexEntries.isEmpty {
+                return codexEntries
+            }
+        }
+
+        if TokenAccountSupportCatalog.support(for: provider) != nil,
+           let selectedAccount = self.settings.effectiveSelectedTokenAccount(for: provider)
+        {
+            let accounts = self.settings.tokenAccounts(for: provider)
+            if accounts.count > 1 {
+                let displayAccounts = self.store.limitedTokenAccounts(accounts, selected: selectedAccount)
+                let snapshotsByID = Dictionary(
+                    self.store.validTokenAccountSnapshots(
+                        provider: provider,
+                        accounts: displayAccounts).map { ($0.account.id, $0) },
+                    uniquingKeysWith: { first, _ in first })
+                let tokenEntries = displayAccounts.compactMap { account -> SwitcherAccountEntry? in
+                    let snapshot = snapshotsByID[account.id]?.snapshot
+                        ?? (account.id == selectedAccount.id ? fallbackSource.snapshot : nil)
+                    guard let snapshot else { return nil }
+                    return SwitcherAccountEntry(snapshot: snapshot, monthlyCreditWindow: nil)
+                }
+                if !tokenEntries.isEmpty {
+                    return tokenEntries
+                }
+            }
+        }
+
+        guard let snapshot = fallbackSource.snapshot else { return [] }
+        return [SwitcherAccountEntry(snapshot: snapshot, monthlyCreditWindow: nil)]
     }
 
     func applySubtitle(_ subtitle: String, to item: NSMenuItem, title: String) {

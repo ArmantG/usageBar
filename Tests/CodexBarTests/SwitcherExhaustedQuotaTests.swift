@@ -44,56 +44,61 @@ struct SwitcherExhaustedQuotaTests {
     }
 
     @Test(arguments: [false, true])
-    func `automatic switcher shows the most constrained healthy allowance`(_ showUsed: Bool) {
-        let cases: [(Double, Double?, Double, Int)] = [
-            (20, 40, 90, 43200), (20, nil, 90, 43200), (90, 40, 30, 300), (20, 90, 30, 10080),
+    func `automatic switcher shows five hour availability while weekly and monthly remain healthy`(_ showUsed: Bool) {
+        let cases: [(Double, Double?, Double)] = [
+            (20, 40, 90), (20, nil, 90), (90, 40, 30), (20, 90, 30),
         ]
-        for (rolling, weekly, monthly, minutes) in cases {
+        for (rolling, weekly, monthly) in cases {
             let snapshot = Self.snapshot(rolling: rolling, weekly: weekly, monthly: monthly)
             let percent = StatusItemController.switcherWeeklyMetricPercent(
                 for: .opencodego,
                 snapshot: snapshot,
                 showUsed: showUsed)
-            #expect(percent == (showUsed ? 90 : 10))
-            let metric = MenuBarMetricWindowResolver.rateWindow(
-                preference: .automatic,
-                provider: .opencodego,
-                snapshot: snapshot,
-                supportsAverage: false)
-            #expect(metric?.usedPercent == 90)
-            #expect(metric?.windowMinutes == minutes)
+            #expect(percent == (showUsed ? rolling : 100 - rolling))
         }
     }
 
     @Test
-    func `automatic switcher preserves weekly progress when weekly is most constrained`() {
+    func `automatic switcher uses five hour progress when all allowances are healthy`() {
         let percent = StatusItemController.switcherWeeklyMetricPercent(
             for: .opencodego,
             snapshot: Self.snapshot(monthly: 30),
             showUsed: false)
-        #expect(percent == 60)
+        #expect(percent == 80)
     }
 
     @Test(arguments: [MenuBarMetricPreference.primary, .secondary, .tertiary])
-    func `explicit preferences retain the existing weekly switcher contract`(_ preference: MenuBarMetricPreference) {
+    func `explicit preferences still reflect exhausted monthly cap on five hour switcher`(_ preference: MenuBarMetricPreference) {
         #expect(StatusItemController.switcherWeeklyMetricPercent(
             for: .opencodego,
             snapshot: Self.snapshot(monthly: 100),
             showUsed: false,
-            preference: preference) == 60)
+            preference: preference) == 0)
     }
 
-    @Test(arguments: [UsageProvider.claude, .codex, .factory, .kimi, .litellm])
-    func `provider policies retain separate tertiary pools`(_ provider: UsageProvider) {
+    @Test
+    func `claude switcher ignores exhausted tertiary model carve out while weekly stays healthy`() {
+        #expect(StatusItemController.switcherWeeklyMetricPercent(
+            for: .claude,
+            snapshot: Self.snapshot(monthly: 100),
+            showUsed: false) == 80)
+    }
+
+    @Test(arguments: [UsageProvider.codex, .commandcode, .opencodego])
+    func `five hour switcher drops to zero when a longer account cap exhausts`(_ provider: UsageProvider) {
         #expect(StatusItemController.switcherWeeklyMetricPercent(
             for: provider,
-            snapshot: Self.snapshot(monthly: 100),
-            showUsed: false) == 60)
+            snapshot: Self.snapshot(rolling: 0, weekly: 100, monthly: 30),
+            showUsed: false) == 0)
+        #expect(StatusItemController.switcherWeeklyMetricPercent(
+            for: provider,
+            snapshot: Self.snapshot(rolling: 15, weekly: 40, monthly: 30),
+            showUsed: false) == 85)
     }
 
     @MainActor
     @Test
-    func `native switcher empties the exhausted bar and restores weekly progress after refresh`() throws {
+    func `native switcher empties the exhausted bar and restores five hour progress after refresh`() throws {
         var snapshot = Self.snapshot(monthly: 100)
         let view = Self.switcher(snapshot: { snapshot })
         view.updateConstraintsForSubtreeIfNeeded()
@@ -104,7 +109,7 @@ struct SwitcherExhaustedQuotaTests {
         snapshot = Self.snapshot(monthly: 30)
         view.updateQuotaIndicators()
         view.layoutSubtreeIfNeeded()
-        #expect(view._test_quotaIndicatorFillRatios().last == 0.6)
+        #expect(view._test_quotaIndicatorFillRatios().last == 0.8)
         #expect(try #require(view._test_quotaIndicatorFillFrames().last).width > 0)
     }
 

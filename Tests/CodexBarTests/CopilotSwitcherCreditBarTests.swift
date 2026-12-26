@@ -109,14 +109,25 @@ struct CopilotSwitcherCreditBarTests {
     }
 
     @Test
-    func `weekly quota retains priority over primary and credits`() throws {
+    func `five hour quota drives switcher while weekly stays available and zeroes when weekly exhausts`() throws {
         let primary = RateWindow(usedPercent: 28, windowMinutes: 300, resetsAt: nil, resetDescription: nil)
         let weekly = RateWindow(usedPercent: 76, windowMinutes: 10080, resetsAt: nil, resetDescription: nil)
         let snapshot = try self.makeSnapshot(used: 1351, primary: primary, secondary: weekly)
         #expect(StatusItemController.switcherWeeklyMetricPercent(
             for: .copilot,
             snapshot: snapshot,
-            showUsed: true) == 76)
+            showUsed: true) == 28)
+        #expect(StatusItemController.switcherWeeklyMetricPercent(
+            for: .copilot,
+            snapshot: snapshot,
+            showUsed: false) == 72)
+
+        let exhaustedWeekly = RateWindow(usedPercent: 100, windowMinutes: 10080, resetsAt: nil, resetDescription: nil)
+        let blocked = try self.makeSnapshot(used: 1351, primary: primary, secondary: exhaustedWeekly)
+        #expect(StatusItemController.switcherWeeklyMetricPercent(
+            for: .copilot,
+            snapshot: blocked,
+            showUsed: false) == 0)
     }
 
     @MainActor

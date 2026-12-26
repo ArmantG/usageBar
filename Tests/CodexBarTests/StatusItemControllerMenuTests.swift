@@ -47,7 +47,7 @@ struct StatusItemControllerMenuTests {
     }
 
     @Test
-    func `switcher prefers weekly allowance over primary session allowance`() {
+    func `switcher uses five hour session allowance while weekly remains available`() {
         let session = RateWindow(
             usedPercent: 20,
             windowMinutes: 5 * 60,
@@ -65,33 +65,56 @@ struct StatusItemControllerMenuTests {
             snapshot: snapshot,
             showUsed: false)
 
-        #expect(percent == 35)
+        #expect(percent == 80)
+
+        let exhaustedWeekly = RateWindow(
+            usedPercent: 100,
+            windowMinutes: 7 * 24 * 60,
+            resetsAt: nil,
+            resetDescription: nil)
+        let capped = self.makeSnapshot(primary: session, secondary: exhaustedWeekly)
+        #expect(StatusItemController.switcherWeeklyMetricPercent(
+            for: .claude,
+            snapshot: capped,
+            showUsed: false) == 0)
     }
 
     @Test
-    func `switcher uses most constrained named weekly allowance`() {
-        let session = RateWindow(
-            usedPercent: 10,
-            windowMinutes: 5 * 60,
-            resetsAt: nil,
-            resetDescription: nil)
+    func `antigravity switcher uses gemini quota only and ignores exhausted claude lanes`() {
         let snapshot = self.makeSnapshot(
-            primary: session,
+            primary: nil,
             secondary: nil,
             extraRateWindows: [
+                NamedRateWindow(
+                    id: "antigravity-quota-summary-gemini-5h",
+                    title: "Gemini 5-hour",
+                    window: RateWindow(
+                        usedPercent: 10,
+                        windowMinutes: 5 * 60,
+                        resetsAt: nil,
+                        resetDescription: nil)),
                 NamedRateWindow(
                     id: "antigravity-quota-summary-gemini-weekly",
                     title: "Gemini weekly",
                     window: RateWindow(
-                        usedPercent: 40,
+                        usedPercent: 27,
                         windowMinutes: 7 * 24 * 60,
                         resetsAt: nil,
                         resetDescription: nil)),
                 NamedRateWindow(
-                    id: "antigravity-quota-summary-claude-weekly",
-                    title: "Claude/GPT weekly",
+                    id: "antigravity-quota-summary-3p-5h",
+                    title: "Claude 5-hour",
                     window: RateWindow(
-                        usedPercent: 75,
+                        usedPercent: 0,
+                        windowMinutes: 5 * 60,
+                        resetsAt: nil,
+                        resetDescription: nil),
+                    usageKnown: false),
+                NamedRateWindow(
+                    id: "antigravity-quota-summary-3p-weekly",
+                    title: "Claude weekly",
+                    window: RateWindow(
+                        usedPercent: 100,
                         windowMinutes: 7 * 24 * 60,
                         resetsAt: nil,
                         resetDescription: nil)),
@@ -102,7 +125,53 @@ struct StatusItemControllerMenuTests {
             snapshot: snapshot,
             showUsed: false)
 
-        #expect(percent == 25)
+        #expect(percent == 90)
+
+        // When Gemini weekly itself is exhausted, Gemini is unavailable even if 5-hour is unspent.
+        let geminiExhausted = self.makeSnapshot(
+            primary: nil,
+            secondary: nil,
+            extraRateWindows: [
+                NamedRateWindow(
+                    id: "antigravity-quota-summary-gemini-5h",
+                    title: "Gemini 5-hour",
+                    window: RateWindow(
+                        usedPercent: 0,
+                        windowMinutes: 5 * 60,
+                        resetsAt: nil,
+                        resetDescription: nil)),
+                NamedRateWindow(
+                    id: "antigravity-quota-summary-gemini-weekly",
+                    title: "Gemini weekly",
+                    window: RateWindow(
+                        usedPercent: 100,
+                        windowMinutes: 7 * 24 * 60,
+                        resetsAt: nil,
+                        resetDescription: nil)),
+            ])
+        #expect(StatusItemController.switcherWeeklyMetricPercent(
+            for: .antigravity,
+            snapshot: geminiExhausted,
+            showUsed: false) == 0)
+
+        // Claude-only Antigravity summary must not drive the Gemini switcher bar.
+        let claudeOnly = self.makeSnapshot(
+            primary: nil,
+            secondary: nil,
+            extraRateWindows: [
+                NamedRateWindow(
+                    id: "antigravity-quota-summary-3p-weekly",
+                    title: "Claude weekly",
+                    window: RateWindow(
+                        usedPercent: 25,
+                        windowMinutes: 7 * 24 * 60,
+                        resetsAt: nil,
+                        resetDescription: nil)),
+            ])
+        #expect(StatusItemController.switcherWeeklyMetricPercent(
+            for: .antigravity,
+            snapshot: claudeOnly,
+            showUsed: false) == nil)
     }
 
     @Test
@@ -150,11 +219,11 @@ struct StatusItemControllerMenuTests {
             snapshot: snapshot,
             showUsed: false)
 
-        #expect(percent == 39)
+        #expect(percent == 23)
     }
 
     @Test
-    func `claude switcher keeps account weekly even when scoped carve out remains`() {
+    func `claude switcher keeps five hour session even when scoped carve out remains`() {
         let session = RateWindow(
             usedPercent: 20,
             windowMinutes: 5 * 60,
@@ -184,7 +253,7 @@ struct StatusItemControllerMenuTests {
             snapshot: snapshot,
             showUsed: false)
 
-        #expect(percent == 60)
+        #expect(percent == 80)
     }
 
     @Test
@@ -263,7 +332,7 @@ struct StatusItemControllerMenuTests {
             showUsed: false,
             preference: .secondary)
 
-        #expect(percent == 35)
+        #expect(percent == 80)
     }
 
     @Test

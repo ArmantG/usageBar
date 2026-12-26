@@ -104,6 +104,7 @@ public enum AntigravityProviderDescriptor {
                 ],
                 automaticSelectionPrioritizesExhaustedWindow: false,
                 menuBarWindowResolver: self.menuBarWindow,
+                switcherWindowResolver: self.switcherWindow,
                 widgetRowLimitResolver: { rows, family in
                     guard rows?.contains(where: { $0.id.hasPrefix(Self.quotaSummaryPrefix) }) == true else {
                         return nil
@@ -158,6 +159,68 @@ public enum AntigravityProviderDescriptor {
         return ProviderUsageWindowPair(
             primary: self.mostConstrained(windows: windows, minutes: 300),
             secondary: self.mostConstrained(windows: windows, minutes: 7 * 24 * 60))
+    }
+
+    private static func switcherWindow(snapshot: UsageSnapshot, now: Date) -> RateWindow? {
+        let summaryRows = (snapshot.extraRateWindows ?? []).filter {
+            AntigravityStatusSnapshot.isQuotaSummaryWindowID($0.id)
+        }
+        guard !summaryRows.isEmpty else {
+            guard let primary = snapshot.primary,
+                  primary.usedPercent.isFinite,
+                  !primary.isSyntheticPlaceholder
+            else { return nil }
+            return primary
+        }
+
+        // Provider-specific by design: Antigravity's switcher tracks its Gemini quota family only.
+        let geminiRows = summaryRows.filter { row in
+            row.usageKnown
+                && row.window.usedPercent.isFinite
+                && !row.window.isSyntheticPlaceholder
+                && AntigravityQuotaFamilyVisibility.knownFamily(windowID: row.id, title: row.title) == .gemini
+        }
+        guard !geminiRows.isEmpty else { return nil }
+
+        let ordinaryIDs: Set<String> = [
+            "antigravity-quota-summary-gemini-5h",
+            "antigravity-quota-summary-gemini-session",
+            "antigravity-quota-summary-gemini-5-hour",
+            "antigravity-quota-summary-gemini-five-hour",
+            "antigravity-quota-summary-gemini-weekly",
+        ]
+        let ordinaryRows = geminiRows.filter { row in
+            var normalized = row.id.lowercased().replacingOccurrences(of: "_", with: "-")
+            if normalized.hasSuffix(" limit") {
+                normalized.removeLast(" limit".count)
+            }
+            return ordinaryIDs.contains(normalized)
+        }
+        let candidates = ordinaryRows.isEmpty ? geminiRows : ordinaryRows
+
+        let exhaustedLonger = candidates
+            .map(\.window)
+            .filter { window in
+                guard let minutes = window.windowMinutes, minutes > 5 * 60 else { return false }
+                guard window.remainingPercent <= 0 else { return false }
+                return window.resetsAt.map { $0 > now } ?? true
+            }
+            .max { $0.usedPercent < $1.usedPercent }
+        if let exhaustedLonger {
+            return exhaustedLonger
+        }
+
+        if let fiveHour = candidates
+            .map(\.window)
+            .filter({ $0.windowMinutes == 5 * 60 })
+            .max(by: { $0.usedPercent < $1.usedPercent })
+        {
+            return fiveHour
+        }
+
+        return candidates
+            .map(\.window)
+            .max(by: { $0.usedPercent < $1.usedPercent })
     }
 
     private static func mostConstrained(windows: [NamedRateWindow], minutes: Int) -> RateWindow? {

@@ -1,4 +1,5 @@
 import CodexBarCore
+import Foundation
 
 extension StatusItemController {
     nonisolated static func pluginMeterPercents(snapshot: UsageSnapshot?, showUsed: Bool)
@@ -25,7 +26,8 @@ extension StatusItemController {
 
     nonisolated static func pluginMetricWindow(
         snapshot: UsageSnapshot?,
-        preference: MenuBarPercentWindowPreference = .automatic) -> RateWindow?
+        preference: MenuBarPercentWindowPreference = .automatic,
+        now: Date = Date()) -> RateWindow?
     {
         let selected: RateWindow? = switch preference {
         case .session: snapshot?.primary
@@ -37,12 +39,23 @@ extension StatusItemController {
         let availableSelection = selected.flatMap {
             $0.usedPercent.isFinite && !$0.isSyntheticPlaceholder ? $0 : nil
         }
+        if let availableSelection {
+            return availableSelection
+        }
         let windows = ([snapshot?.primary, snapshot?.secondary, snapshot?.tertiary].compactMap(\.self) +
             (snapshot?.extraRateWindows ?? []).filter(\.usageKnown).map(\.window))
             .filter { $0.usedPercent.isFinite && !$0.isSyntheticPlaceholder }
-        let weekly = windows.filter { $0.windowMinutes == 7 * 24 * 60 }
-            .max { $0.usedPercent < $1.usedPercent }
-        return availableSelection ?? weekly ?? windows.first
+        if let fiveHour = windows.first(where: { $0.windowMinutes == 5 * 60 }) {
+            let exhaustedCap = windows
+                .filter { window in
+                    guard let minutes = window.windowMinutes, minutes > 5 * 60 else { return false }
+                    guard window.remainingPercent <= 0 else { return false }
+                    return window.resetsAt.map { $0 > now } ?? true
+                }
+                .max { $0.usedPercent < $1.usedPercent }
+            return exhaustedCap ?? fiveHour
+        }
+        return windows.first
     }
 
     nonisolated static func switcherWeeklyMetricPercent(
@@ -50,7 +63,8 @@ extension StatusItemController {
         snapshot: UsageSnapshot?,
         showUsed: Bool,
         preference: MenuBarMetricPreference = .automatic,
-        percentWindowPreference: MenuBarPercentWindowPreference? = nil) -> Double?
+        percentWindowPreference: MenuBarPercentWindowPreference? = nil,
+        now: Date = Date()) -> Double?
     {
         guard !IconRemainingResolver.usesNeutralGlyph(provider: provider, snapshot: snapshot) else { return nil }
         let descriptor = ProviderDescriptorRegistry.descriptor(for: provider)
@@ -66,26 +80,31 @@ extension StatusItemController {
             let used = min(100, max(0, named.window.usedPercent))
             return showUsed ? used : 100 - used
         }
-        let metric = preference == .automatic || preference == .monthlyPlan
+        let presentation = descriptor.presentation
+        let hasFiveHourWindow = [snapshot?.primary, snapshot?.secondary, snapshot?.tertiary]
+            .compactMap(\.self)
+            .contains { $0.windowMinutes == 5 * 60 && $0.usedPercent.isFinite && !$0.isSyntheticPlaceholder }
+        let metric = preference == .monthlyPlan
+            || (preference == .automatic && presentation.switcherUsesAutomaticMenuBarWindow && !hasFiveHourWindow)
             ? MenuBarMetricWindowResolver.rateWindow(
                 preference: preference,
                 provider: provider,
                 snapshot: snapshot,
-                supportsAverage: false)
+                supportsAverage: false,
+                now: now)
             : nil
-        let presentation = descriptor.presentation
         let window: RateWindow? = if preference == .monthlyPlan {
             metric
         } else if provider == .mistral {
             nil
         } else if preference == .automatic,
                   let metric,
-                  presentation.switcherUsesAutomaticMenuBarWindow
-                  || (presentation.automaticSelectionPrioritizesExhaustedWindow && metric.usedPercent >= 100)
+                  presentation.switcherUsesAutomaticMenuBarWindow,
+                  !hasFiveHourWindow
         {
             metric
         } else {
-            snapshot?.switcherWeeklyWindow(for: provider, showUsed: showUsed)
+            snapshot?.switcherWeeklyWindow(for: provider, showUsed: showUsed, now: now)
         }
         // Provider-specific by design: Claude's enterprise/extra-usage spend limit can be its only real metric.
         let displayWindow: RateWindow? = if let window, !window.isSyntheticPlaceholder {

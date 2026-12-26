@@ -1,16 +1,35 @@
+import Foundation
+
 extension UsageSnapshot {
-    public func switcherWeeklyWindow(for provider: UsageProvider, showUsed: Bool) -> RateWindow? {
-        // This surface is labelled "Weekly progress", so prefer a real 7-day lane when one is
-        // available. Some providers publish model-specific weekly lanes in extraRateWindows.
-        if let weekly = self.mostConstrainedSwitcherWeeklyWindow(for: provider) {
-            return weekly
+    private static let switcherSessionWindowMinutes = 5 * 60
+
+    public func switcherWeeklyWindow(
+        for provider: UsageProvider,
+        showUsed: Bool,
+        now: Date = Date()) -> RateWindow?
+    {
+        let presentation = ProviderDescriptorRegistry.descriptor(for: provider).presentation
+        if presentation.hasCustomSwitcherWindow {
+            return presentation.switcherWindow(snapshot: self, now: now)
         }
 
-        // Keep the existing provider-specific fallback for providers without a weekly allowance.
+        let validPrimary = Self.validSwitcherWindow(self.primary)
+        let validSecondary = Self.validSwitcherWindow(self.secondary)
+        let validTertiary = Self.validSwitcherWindow(self.tertiary)
+
+        // Keep provider-specific non-session fallbacks when no 5-hour session lane applies.
         switch provider {
         case .factory:
-            // Factory prefers secondary window
-            return self.secondary ?? self.primary
+            if let fiveHour = self.switcherFiveHourAvailabilityWindow(
+                for: provider,
+                primary: validPrimary,
+                secondary: validSecondary,
+                tertiary: validTertiary,
+                now: now)
+            {
+                return fiveHour
+            }
+            return validSecondary ?? validPrimary
         case .perplexity:
             return self.automaticPerplexityWindow()
         case .cursor:
@@ -18,38 +37,71 @@ extension UsageSnapshot {
             // "show remaining" mode). The secondary/tertiary lanes are Total/Auto/API breakdowns,
             // not extra capacity, so they should not replace the remaining paid quota indicator.
             if !showUsed,
-               let primary = self.primary,
+               let primary = validPrimary,
                primary.remainingPercent <= 0,
                let providerCost = self.providerCost,
                providerCost.limit > 0
             {
                 return providerCost.spendLimitWindow
             }
-            return self.primary ?? self.secondary
+            return validPrimary ?? validSecondary
         default:
-            return self.primary ?? self.secondary
+            break
         }
+
+        if let fiveHour = self.switcherFiveHourAvailabilityWindow(
+            for: provider,
+            primary: validPrimary,
+            secondary: validSecondary,
+            tertiary: validTertiary,
+            now: now)
+        {
+            return fiveHour
+        }
+
+        return validPrimary ?? validSecondary ?? validTertiary
     }
 
-    private func mostConstrainedSwitcherWeeklyWindow(for provider: UsageProvider) -> RateWindow? {
-        // Claude's Sonnet/Opus tertiary and model-scoped extras (Fable, Daily Routines) belong on
-        // the detail card. The overview switcher should track account Weekly so an exhausted
-        // carve-out does not empty the bar while Weekly still has quota left.
-        let standardWindows: [RateWindow] = switch provider {
-        case .claude:
-            [self.primary, self.secondary].compactMap(\.self)
-        default:
-            [self.primary, self.secondary, self.tertiary].compactMap(\.self)
+    private func switcherFiveHourAvailabilityWindow(
+        for provider: UsageProvider,
+        primary: RateWindow?,
+        secondary: RateWindow?,
+        tertiary: RateWindow?,
+        now: Date) -> RateWindow?
+    {
+        let standardWindows = [primary, secondary, tertiary].compactMap(\.self)
+        guard let sessionWindow = (primary?.windowMinutes == Self.switcherSessionWindowMinutes ? primary : nil)
+            ?? standardWindows.first(where: { $0.windowMinutes == Self.switcherSessionWindowMinutes })
+        else {
+            return nil
         }
-        let namedWindows = (self.extraRateWindows ?? [])
-            .filter(\.usageKnown)
-            .filter { named in
-                guard provider == .claude else { return true }
-                return !named.id.hasPrefix("claude-weekly-scoped-") && named.id != "claude-routines"
-            }
-            .map(\.window)
-        return (standardWindows + namedWindows)
-            .filter { $0.windowMinutes == 7 * 24 * 60 }
-            .max { $0.usedPercent < $1.usedPercent }
+
+        // Claude's Sonnet/Opus tertiary is a model-specific carve-out rather than an account-wide cap;
+        // only account-level longer lanes should zero out the 5-hour switcher bar when exhausted.
+        let longerCandidates: [RateWindow] = switch provider {
+        case .claude:
+            [secondary].compactMap(\.self)
+        default:
+            [secondary, tertiary].compactMap(\.self)
+        }
+        if let exhaustedCap = longerCandidates
+            .filter({ window in
+                guard let minutes = window.windowMinutes,
+                      minutes > Self.switcherSessionWindowMinutes
+                else { return false }
+                guard window.remainingPercent <= 0 else { return false }
+                return window.resetsAt.map { $0 > now } ?? true
+            })
+            .max(by: { $0.usedPercent < $1.usedPercent })
+        {
+            return exhaustedCap
+        }
+
+        return sessionWindow
+    }
+
+    private static func validSwitcherWindow(_ window: RateWindow?) -> RateWindow? {
+        guard let window, window.usedPercent.isFinite, !window.isSyntheticPlaceholder else { return nil }
+        return window
     }
 }
