@@ -1,5 +1,10 @@
 import SwiftUI
 
+enum UsageProgressBarStyle: String, CaseIterable, Sendable {
+    case segmented
+    case smooth
+}
+
 /// Static progress fill with no implicit animations, used inside the menu card.
 struct UsageProgressBar: View {
     enum MarkerKind: Equatable {
@@ -12,6 +17,8 @@ struct UsageProgressBar: View {
         let kind: MarkerKind
     }
 
+    private static let cellCount = 20
+    private static let cellGap: CGFloat = 1.5
     private static let paceStripeCount = 3
     private static let stripePunchOpacity = 0.9
 
@@ -40,6 +47,7 @@ struct UsageProgressBar: View {
     let warningMarkerPercents: [Double]
     let workdayMarkerPercents: [Double]
     let workdayTickAppearance: WorkdayTickAppearance
+    let style: UsageProgressBarStyle
     @Environment(\.menuItemHighlighted) private var isHighlighted
     @Environment(\.displayScale) private var displayScale
 
@@ -51,7 +59,8 @@ struct UsageProgressBar: View {
         paceOnTop: Bool = true,
         warningMarkerPercents: [Double] = [],
         workdayMarkerPercents: [Double] = [],
-        workdayTickAppearance: WorkdayTickAppearance = .subtle)
+        workdayTickAppearance: WorkdayTickAppearance = .subtle,
+        style: UsageProgressBarStyle = .segmented)
     {
         self.percent = percent
         self.tint = tint
@@ -61,6 +70,7 @@ struct UsageProgressBar: View {
         self.warningMarkerPercents = warningMarkerPercents
         self.workdayMarkerPercents = workdayMarkerPercents
         self.workdayTickAppearance = workdayTickAppearance
+        self.style = style
     }
 
     private var clamped: Double {
@@ -86,23 +96,19 @@ struct UsageProgressBar: View {
                 workdayPercents: self.workdayMarkerPercents,
                 workdayAppearance: self.workdayTickAppearance)
 
-            let cornerRadius = size.height / 2
-            let cornerSize = CGSize(width: cornerRadius, height: cornerRadius)
             let rect = CGRect(origin: .zero, size: size)
-
             context.clip(to: Path(rect))
-
-            // Track
-            let trackPath = Path { p in p.addRoundedRect(in: rect, cornerSize: cornerSize) }
-            context.fill(trackPath, with: .color(MenuHighlightStyle.progressTrack(self.isHighlighted)))
-
-            // Fill
-            if fillWidth > 0 {
-                let fillRect = CGRect(x: 0, y: 0, width: min(fillWidth, size.width), height: size.height)
-                let fillPath = Path { p in p.addRoundedRect(in: fillRect, cornerSize: cornerSize) }
-                context.fill(
-                    fillPath,
-                    with: .color(MenuHighlightStyle.progressTint(self.isHighlighted, fallback: self.tint)))
+            let track = MenuHighlightStyle.progressTrack(self.isHighlighted)
+            let tint = MenuHighlightStyle.progressTint(self.isHighlighted, fallback: self.tint)
+            if self.style == .segmented, size.width > CGFloat(Self.cellCount - 1) * Self.cellGap {
+                Self.drawCells(in: context, size: size, fillPercent: fillPercent, track: track, tint: tint)
+            } else {
+                let radius = size.height / 2
+                context.fill(Path(roundedRect: rect, cornerRadius: radius), with: .color(track))
+                if fillWidth > 0 {
+                    let fillRect = CGRect(x: 0, y: 0, width: min(fillWidth, size.width), height: size.height)
+                    context.fill(Path(roundedRect: fillRect, cornerRadius: radius), with: .color(tint))
+                }
             }
 
             for marker in markers {
@@ -164,9 +170,38 @@ struct UsageProgressBar: View {
                 context.fill(stripes.center.applying(shift), with: .color(stripeColor))
             }
         }
-        .frame(height: 6)
+        .frame(height: 7)
         .accessibilityLabel(self.accessibilityLabel)
         .accessibilityValue(self.markerAccessibilityValue)
+    }
+
+    private static func drawCells(
+        in context: GraphicsContext,
+        size: CGSize,
+        fillPercent: Double,
+        track: Color,
+        tint: Color)
+    {
+        let count = Self.cellCount
+        let gap = Self.cellGap
+        let width = (size.width - CGFloat(count - 1) * gap) / CGFloat(count)
+        let radius = min(2, size.height / 2)
+        var cells = Path()
+        for index in 0..<count {
+            let x = CGFloat(index) * (width + gap)
+            let rect = CGRect(x: x, y: 0, width: width, height: size.height)
+            cells.addRoundedRect(in: rect, cornerSize: CGSize(width: radius, height: radius))
+        }
+        var clipped = context
+        clipped.fill(cells, with: .color(track))
+        guard fillPercent > 0 else { return }
+        clipped.clip(to: cells)
+        // Count gaps only between painted cells so each 1% advances by exactly a fifth of a cell.
+        let units = CGFloat(count) * fillPercent / 100
+        let fillWidth = units * width + max(0, ceil(units) - 1) * gap
+        let fill = CGRect(x: 0, y: 0, width: fillWidth, height: size.height)
+        clipped.fill(Path(fill), with: .color(tint))
+        clipped.fill(Path(CGRect(x: 0, y: 0, width: fillWidth, height: 1)), with: .color(.white.opacity(0.16)))
     }
 
     private var markerAccessibilityValue: String {

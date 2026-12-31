@@ -79,6 +79,11 @@ struct OverviewMenuCardRowView: View {
             }
         }
         .frame(width: self.width, alignment: .leading)
+        .overlay(alignment: .leading) {
+            if !self.usesFullCard {
+                ProviderCardAccentEdge(color: self.model.progressColor)
+            }
+        }
     }
 
     var usesFullCard: Bool {

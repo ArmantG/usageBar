@@ -201,7 +201,8 @@ extension StatusItemController {
             colorByProvider: self.settings.menuBarColorByProvider,
             forceStackedStyle: forceStackedStyle,
             monospacedDigits: self.settings.menuBarLayoutMonospacedDigits,
-            showWindowLabels: self.settings.menuBarLayoutShowWindowLabels)
+            showWindowLabels: self.settings.menuBarLayoutShowWindowLabels,
+            showsResetTimeWhenExhausted: self.settings.menuBarShowsResetTimeWhenExhausted)
     }
 
     func menuBarLayoutRenderData(
@@ -304,8 +305,14 @@ extension StatusItemController {
                 MenuBarLayoutRenderer.resolvedDisplayToken(
                     $0, data: data, conditionals: conditionals, outcomes: outcomes)
             }
-        return tokens.filter { absolute == nil || $0.resetIsAbsolute == absolute }.compactMap {
-            MenuBarLayoutRenderer.resetWindow(for: $0, data: data)?.resetsAt
+        return tokens.filter { absolute == nil || $0.resetIsAbsolute == absolute }.compactMap { token in
+            if self.settings.menuBarShowsResetTimeWhenExhausted,
+               let window = MenuBarLayoutRenderer.percentWindow(for: token, data: data),
+               MenuBarLayoutRenderer.exhaustedCountdownText(window: window, now: now) != nil
+            {
+                return window.resetsAt
+            }
+            return MenuBarLayoutRenderer.resetWindow(for: token, data: data)?.resetsAt
         }
     }
 

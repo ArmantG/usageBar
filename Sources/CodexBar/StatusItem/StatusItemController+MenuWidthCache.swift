@@ -172,6 +172,10 @@ extension StatusItemController {
             "loginToProvider:\(url)"
         case .openCodexWorkspaces, .openOpenAILiveUsage:
             self.windowMenuAction(for: action).1
+        case .openFloatingMonitor:
+            "openFloatingMonitor"
+        case .openUsageAnalytics:
+            "openUsageAnalytics"
         case .settings:
             "settings"
         case let .providerSettings(provider):

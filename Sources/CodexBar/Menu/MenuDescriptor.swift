@@ -47,6 +47,8 @@ struct MenuDescriptor {
         case systemAccount = "person.crop.circle"
         case workspaces = "folder"
         case liveUsage = "chart.bar.xaxis"
+        case floatingMonitor = "macwindow.on.rectangle"
+        case usageAnalytics = "chart.bar.doc.horizontal"
         case switchAccount = "key"
         case openTerminal = "terminal"
         case loginToProvider = "arrow.right.square"
@@ -78,6 +80,8 @@ struct MenuDescriptor {
         case loginToProvider(url: String)
         case openCodexWorkspaces
         case openOpenAILiveUsage
+        case openFloatingMonitor
+        case openUsageAnalytics
         case settings
         case providerSettings(UsageProvider)
         case about
@@ -484,6 +488,8 @@ struct MenuDescriptor {
         }
         let aboutLabel = L("About UsageBar") + (versionText.isEmpty ? "" : " (v\(versionText))")
         entries.append(contentsOf: [
+            .action(L("Floating Monitor"), .openFloatingMonitor),
+            .action(L("Usage Analytics…"), .openUsageAnalytics),
             .action(L("Refresh"), .refresh),
             .action(L("Settings..."), .settings),
             .action(aboutLabel, .about),
@@ -649,6 +655,8 @@ extension MenuDescriptor.MenuAction {
         case .loginToProvider: MenuDescriptor.MenuActionSystemImage.loginToProvider.rawValue
         case .openCodexWorkspaces: MenuDescriptor.MenuActionSystemImage.workspaces.rawValue
         case .openOpenAILiveUsage: MenuDescriptor.MenuActionSystemImage.liveUsage.rawValue
+        case .openFloatingMonitor: MenuDescriptor.MenuActionSystemImage.floatingMonitor.rawValue
+        case .openUsageAnalytics: MenuDescriptor.MenuActionSystemImage.usageAnalytics.rawValue
         case .copyError: MenuDescriptor.MenuActionSystemImage.copyError.rawValue
         case .focusAgentSession:
             nil

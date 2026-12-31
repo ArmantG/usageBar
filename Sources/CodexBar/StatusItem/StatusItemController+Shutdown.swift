@@ -19,6 +19,8 @@ extension StatusItemController {
         self.removeShutdownStatusItems()
         self.creditsPurchaseWindow?.close()
         self.creditsPurchaseWindow = nil
+        FloatingMonitorPresenter.shared.closeForShutdown()
+        UsageAnalyticsPresenter.shared.closeForShutdown()
     }
 
     private func cancelShutdownTasks() {

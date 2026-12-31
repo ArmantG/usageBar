@@ -589,6 +589,24 @@ extension StatusItemController {
             menu.addItem(.separator())
         }
 
+        if let summary = OverviewUpcomingResetsSummary.build(
+            rows: rows,
+            store: self.store,
+            claudeSwapInspectedAccountID: self.claudeSwapInspectedAccountID)
+        {
+            let fingerprint = summary.entries.map { entry in
+                let label = entry.accountLabel ?? entry.providerName
+                return "\(entry.id):\(label):\(entry.badgeText(now: summary.now)):\(entry.isExhausted)"
+            }.joined(separator: "|")
+            menu.addItem(self.makeMenuCardItem(
+                OverviewUpcomingResetsStripView(summary: summary, width: menuWidth),
+                id: "overviewUpcomingResets",
+                width: menuWidth,
+                heightCacheScope: "overviewUpcomingResets",
+                heightCacheFingerprint: fingerprint))
+            menu.addItem(.separator())
+        }
+
         for (index, row) in rows.enumerated() {
             let instanceID = row.provider
             if index > 0 { menu.addItem(.separator()) }

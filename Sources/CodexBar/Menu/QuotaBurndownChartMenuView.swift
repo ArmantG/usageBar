@@ -1,4 +1,3 @@
-import Charts
 import CodexBarCore
 import SwiftUI
 
@@ -14,6 +13,7 @@ struct QuotaBurndownChartMenuView: View {
     private let series: [Series]
     private let width: CGFloat
     private let color: Color
+    private let referenceDate: Date
 
     @State private var selectedSeriesID: String?
 
@@ -65,6 +65,7 @@ struct QuotaBurndownChartMenuView: View {
         self.width = width
         let accent = ProviderAccentPalette.color(for: provider)
         self.color = Color(red: accent.red, green: accent.green, blue: accent.blue)
+        self.referenceDate = referenceDate
     }
 
     var body: some View {
@@ -88,54 +89,11 @@ struct QuotaBurndownChartMenuView: View {
             }
 
             if let selected {
-                Chart {
-                    ForEach(selected.model.ideal, id: \.date) { point in
-                        LineMark(
-                            x: .value("Time", point.date),
-                            y: .value(L("Usage remaining"), point.remainingPercent),
-                            series: .value("Series", "Ideal"))
-                            .foregroundStyle(Color(nsColor: .secondaryLabelColor))
-                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                    }
-                    ForEach(selected.model.samples, id: \.date) { point in
-                        LineMark(
-                            x: .value("Time", point.date),
-                            y: .value(L("Usage remaining"), point.remainingPercent),
-                            series: .value("Series", "Observed"))
-                            .foregroundStyle(self.color)
-                            .lineStyle(StrokeStyle(lineWidth: 2))
-                    }
-                    if let current = selected.model.samples.last {
-                        PointMark(
-                            x: .value("Time", current.date),
-                            y: .value(L("Usage remaining"), current.remainingPercent))
-                            .foregroundStyle(self.color)
-                            .symbolSize(35)
-                    }
-                }
-                .chartXScale(domain: selected.model.start...selected.model.reset)
-                .chartYScale(domain: 0...100)
-                .chartYAxis {
-                    AxisMarks(values: [0, 50, 100])
-                }
-                .chartXAxis(.hidden)
-                .chartLegend(.hidden)
-                .frame(height: 130)
-                .accessibilityLabel(L("Usage remaining"))
-
-                HStack {
-                    self.axisLabel(for: selected.model.start, model: selected.model, alignment: .leading)
-                    Spacer()
-                    self.axisLabel(for: selected.model.reset, model: selected.model, alignment: .trailing)
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-                if let remaining = selected.model.samples.last?.remainingPercent {
-                    Text("\(remaining.formatted(.number.precision(.fractionLength(0))))% \(L("Usage remaining"))")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+                GlidePathBurndownChartView(
+                    model: selected.model,
+                    color: self.color,
+                    referenceDate: self.referenceDate)
+                    .id(selected.id)
                 Text(selected.lastKnownUsageMessage)
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -156,21 +114,6 @@ struct QuotaBurndownChartMenuView: View {
 
     var hasSeries: Bool {
         !self.series.isEmpty
-    }
-
-    private func axisLabel(
-        for date: Date,
-        model: QuotaBurndownModel,
-        alignment: HorizontalAlignment) -> some View
-    {
-        VStack(alignment: alignment, spacing: 2) {
-            if model.reset.timeIntervalSince(model.start) >= 86400 {
-                Text(date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()
-                        .locale(codexBarLocalizedLocale())))
-            }
-            Text(date.formatted(.dateTime.hour().minute().locale(codexBarLocalizedLocale())))
-        }
-        .accessibilityElement(children: .combine)
     }
 
     #if DEBUG

@@ -631,6 +631,44 @@ extension StatusItemController: StatusItemMenuPersistentActionDelegate {
         self.openSettings(pane: .about)
     }
 
+    @objc func openFloatingMonitor(_: Any?) {
+        _ = self.closeOpenMenusFromShortcutIfNeeded()
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            FloatingMonitorPresenter.shared.toggle(
+                store: self.store,
+                settings: self.settings,
+                openAnalytics: { [weak self] in
+                    self?.presentUsageAnalyticsWindow(initialTab: nil)
+                })
+        }
+    }
+
+    @objc func openUsageAnalytics(_: Any?) {
+        _ = self.closeOpenMenusFromShortcutIfNeeded()
+        DispatchQueue.main.async { [weak self] in
+            self?.presentUsageAnalyticsWindow(initialTab: nil)
+        }
+    }
+
+    func presentUsageAnalyticsWindow(initialTab: UsageAnalyticsTab?) {
+        UsageAnalyticsPresenter.shared.present(
+            store: self.store,
+            settings: self.settings,
+            agentSessions: self.agentSessions,
+            initialTab: initialTab,
+            openFloatingMonitor: { [weak self] target in
+                guard let self else { return }
+                FloatingMonitorPresenter.shared.present(
+                    store: self.store,
+                    settings: self.settings,
+                    initialTarget: target,
+                    openAnalytics: { [weak self] in
+                        self?.presentUsageAnalyticsWindow(initialTab: nil)
+                    })
+            })
+    }
+
     func openMenuFromShortcut() {
         if self.closeOpenMenusFromShortcutIfNeeded() {
             return

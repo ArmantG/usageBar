@@ -2,6 +2,25 @@ import AppKit
 import CodexBarCore
 import SwiftUI
 
+struct ProviderCardAccentEdge: View {
+    let color: Color
+    @Environment(\.menuItemHighlighted) private var isHighlighted
+
+    var body: some View {
+        let tint = self.isHighlighted ? MenuHighlightStyle.selectionText : self.color
+        Capsule()
+            .fill(LinearGradient(
+                colors: [tint.opacity(self.isHighlighted ? 0.65 : 0.88), tint.opacity(0.45)],
+                startPoint: .top,
+                endPoint: .bottom))
+            .frame(width: 3)
+            .padding(.leading, 5)
+            .padding(.vertical, 6)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 /// SwiftUI card used inside the NSMenu to mirror Apple's rich menu panels.
 struct UsageMenuCardView: View {
     struct Model {
@@ -327,6 +346,9 @@ struct UsageMenuCardView: View {
                 ? UsageMenuCardLayout.sectionBottomPadding
                 : UsageMenuCardLayout.headerOnlyVerticalPadding)
         .frame(width: self.width, alignment: .leading)
+        .overlay(alignment: .leading) {
+            ProviderCardAccentEdge(color: liveModel.progressColor)
+        }
     }
 
     private var liveModel: Model {

@@ -120,7 +120,14 @@ struct MenuBarLayoutRenderData: Hashable {
     }
 }
 
+private extension MenuBarLayoutResetText {
+    init(exhaustedCountdown: String) {
+        self.value = exhaustedCountdown
+    }
+}
+
 struct MenuBarLayoutRenderOptions: Hashable {
+    let showsResetTimeWhenExhausted: Bool
     let size: MenuBarLayoutSize
     let monospacedDigits: Bool
     let showWindowLabels: Bool
@@ -162,8 +169,10 @@ struct MenuBarLayoutRenderOptions: Hashable {
         colorByProvider: Bool = false,
         forceStackedStyle: Bool = false,
         monospacedDigits: Bool = false,
-        showWindowLabels: Bool = true)
+        showWindowLabels: Bool = true,
+        showsResetTimeWhenExhausted: Bool = false)
     {
+        self.showsResetTimeWhenExhausted = showsResetTimeWhenExhausted
         self.size = size
         self.monospacedDigits = monospacedDigits
         self.showWindowLabels = showWindowLabels
@@ -183,6 +192,7 @@ struct MenuBarLayoutRenderOptions: Hashable {
 }
 
 struct MenuBarLayoutRenderKey: Hashable {
+    let showsResetTimeWhenExhausted: Bool
     let layout: MenuBarLayout
     let data: MenuBarLayoutRenderData
     let size: MenuBarLayoutSize
@@ -315,8 +325,14 @@ final class MenuBarLayoutRenderer {
         var seenResetTokens: Set<MenuBarLayoutToken> = []
         let resetText = layout.flattenedTokens(conditionals: options.conditionals)
             .compactMap { token -> MenuBarLayoutResetText? in
-                guard let window = Self.resetWindow(for: token, data: data),
-                      seenResetTokens.insert(token).inserted else { return nil }
+                guard seenResetTokens.insert(token).inserted else { return nil }
+                if options.showsResetTimeWhenExhausted,
+                   let text = Self.exhaustedCountdownText(
+                       window: Self.percentWindow(for: token, data: data), now: options.now)
+                {
+                    return MenuBarLayoutResetText(exhaustedCountdown: text)
+                }
+                guard let window = Self.resetWindow(for: token, data: data) else { return nil }
                 return MenuBarLayoutResetText(
                     window: window,
                     provider: data.provider,
@@ -331,6 +347,7 @@ final class MenuBarLayoutRenderer {
         let accentColor = options.colorByProvider
             ? data.provider.firstPartyProvider.map { ProviderAccentPalette.color(for: $0).hexString } : nil
         let key = MenuBarLayoutRenderKey(
+            showsResetTimeWhenExhausted: options.showsResetTimeWhenExhausted,
             layout: layout,
             data: data,
             size: options.size,
@@ -969,6 +986,70 @@ final class MenuBarLayoutRenderer {
         }
     }
 
+    static func percentWindow(
+        for token: MenuBarLayoutToken,
+        data: MenuBarLayoutRenderData) -> MenuBarLayoutRenderWindow?
+    {
+        // A plugin without a requested lane falls back to its automatic percentage at render time.
+        let resolved = data.provider.firstPartyProvider == nil
+            ? self.resolvedDisplayToken(token, data: data, conditionals: [:], outcomes: [:]) : token
+        return switch resolved {
+        case let .percent(window):
+            self.exhaustionEligiblePercentWindow(window, data: data)
+        case let .lanePercent(lane):
+            self.laneWindow(lane, data: data)
+        case let .extraPercent(id):
+            data.extraWindow(id)?.window
+        default:
+            nil
+        }
+    }
+
+    private static func exhaustionEligiblePercentWindow(
+        _ window: PercentWindow,
+        data: MenuBarLayoutRenderData) -> MenuBarLayoutRenderWindow?
+    {
+        // Balance-only automatic text and monetary spend tokens should never be replaced with a quota countdown.
+        if window == .spend { return nil }
+        if window == .automatic, data.automaticText != nil { return nil }
+        return self.window(window, data: data)
+    }
+
+    nonisolated static func exhaustedCountdownText(window: MenuBarLayoutRenderWindow?, now: Date) -> String? {
+        guard let window, window.usedPercent.isFinite, window.remainingPercent <= 0,
+              let reset = window.resetsAt, reset.timeIntervalSinceReferenceDate.isFinite,
+              now.timeIntervalSinceReferenceDate.isFinite, reset > now
+        else { return nil }
+        return "× \(UsageFormatter.resetCountdownDuration(from: reset, now: now))"
+    }
+
+    private static func exhaustedToken(
+        window: MenuBarLayoutRenderWindow?,
+        prefix: String,
+        label: String,
+        attributes: [NSAttributedString.Key: Any],
+        options: MenuBarLayoutRenderOptions)
+        -> (value: NSAttributedString, accessibilityText: String?)?
+    {
+        guard options.showsResetTimeWhenExhausted,
+              let text = self.exhaustedCountdownText(window: window, now: options.now),
+              let reset = window?.resetsAt
+        else { return nil }
+
+        var alert = attributes
+        if options.colorPace || options.colorByProvider,
+           !options.isHighlighted, !options.isStale, !options.highContrast,
+           !options.appearanceName.localizedCaseInsensitiveContains("accessibility")
+        {
+            alert[.foregroundColor] = NSColor.systemRed
+        }
+        let value = NSAttributedString(string: text, attributes: alert)
+        let countdown = UsageFormatter.resetCountdownDescription(from: reset, now: options.now)
+        return (
+            self.prefixedValue(prefix, value: value, attributes: attributes),
+            L("%@, Exhausted, resets %@", label, countdown))
+    }
+
     private static func renderPercent(
         _ window: PercentWindow,
         data: MenuBarLayoutRenderData,
@@ -977,14 +1058,21 @@ final class MenuBarLayoutRenderer {
         -> (value: NSAttributedString, accessibilityText: String?)
     {
         let rateWindow = Self.window(window, data: data)
+        let prefix = self.windowPrefix(window, data: data, showWindowLabels: options.showWindowLabels)
+        let accessibilityPrefix = Self.windowAccessibilityLabel(window, data: data)
+        if let eligibleWindow = self.exhaustionEligiblePercentWindow(window, data: data),
+           let countdown = self.exhaustedToken(
+               window: eligibleWindow, prefix: prefix, label: accessibilityPrefix,
+               attributes: style.attributes, options: options)
+        {
+            return countdown
+        }
         let resolvedValue = Self.percentValue(
             window: window,
             rateWindow: rateWindow,
             automaticText: data.automaticText,
             estimated: data.quotaIsEstimated,
             showUsed: options.showUsed)
-        let prefix = self.windowPrefix(window, data: data, showWindowLabels: options.showWindowLabels)
-        let accessibilityPrefix = Self.windowAccessibilityLabel(window, data: data)
         let accessibility = resolvedValue.isAvailable
             ? L("%@ %@", accessibilityPrefix, resolvedValue.text)
             : L("%@ unavailable", accessibilityPrefix)
@@ -1103,13 +1191,13 @@ final class MenuBarLayoutRenderer {
             self.lanePercentToken(
                 lane,
                 data: data,
-                showUsed: options.showUsed,
+                options: options,
                 attributes: attributes)
         case let .extraPercent(id):
             self.extraPercentToken(
                 id,
                 data: data,
-                showUsed: options.showUsed,
+                options: options,
                 showsFamilyTag: style.showsExtraFamilyTags,
                 attributes: attributes)
         case .spendAmount, .spendBudget:
@@ -1133,22 +1221,28 @@ final class MenuBarLayoutRenderer {
     private static func lanePercentToken(
         _ lane: MenuBarLayoutLane,
         data: MenuBarLayoutRenderData,
-        showUsed: Bool,
+        options: MenuBarLayoutRenderOptions,
         attributes: [NSAttributedString.Key: Any])
         -> (value: NSAttributedString, accessibilityText: String?)
     {
         let rateWindow = Self.laneWindow(lane, data: data)
+        let label = data.laneLabels.label(for: lane)
+        let shortLabel = Self.laneShortLabel(lane, data: data)
+        if let countdown = self.exhaustedToken(
+            window: rateWindow, prefix: shortLabel ?? "", label: label, attributes: attributes, options: options)
+        {
+            return countdown
+        }
         let resolvedValue = Self.percentValue(
             window: .automatic,
             rateWindow: rateWindow,
             automaticText: nil,
             estimated: data.quotaIsEstimated,
-            showUsed: showUsed)
-        let label = data.laneLabels.label(for: lane)
+            showUsed: options.showUsed)
         let accessibility = resolvedValue.isAvailable
             ? L("%@ %@", label, resolvedValue.text)
             : L("%@ unavailable", label)
-        let display = Self.laneShortLabel(lane, data: data)
+        let display = shortLabel
             .map { "\($0) \(resolvedValue.text)" } ?? resolvedValue.text
         return self.textToken(display, accessibilityText: accessibility, attributes: attributes)
     }
@@ -1156,22 +1250,28 @@ final class MenuBarLayoutRenderer {
     private static func extraPercentToken(
         _ id: String,
         data: MenuBarLayoutRenderData,
-        showUsed: Bool,
+        options: MenuBarLayoutRenderOptions,
         showsFamilyTag: Bool,
         attributes: [NSAttributedString.Key: Any])
         -> (value: NSAttributedString, accessibilityText: String?)
     {
         let title = data.extraTitle(id) ?? L("Usage")
+        let shortLabel = Self.namedExtraShortLabel(id, data: data, showsFamilyTag: showsFamilyTag)
+        let window = data.extraWindow(id)?.window
+        if let countdown = self.exhaustedToken(
+            window: window, prefix: shortLabel ?? title, label: title, attributes: attributes, options: options)
+        {
+            return countdown
+        }
         let resolvedValue = self.percentValue(
             window: .automatic,
-            rateWindow: data.extraWindow(id)?.window,
+            rateWindow: window,
             automaticText: nil,
             estimated: data.quotaIsEstimated,
-            showUsed: showUsed)
+            showUsed: options.showUsed)
         let accessibility = resolvedValue.isAvailable
             ? L("%@ %@", title, resolvedValue.text)
             : L("%@ unavailable", title)
-        let shortLabel = Self.namedExtraShortLabel(id, data: data, showsFamilyTag: showsFamilyTag)
         return self.textToken(
             L("%@ %@", shortLabel ?? title, resolvedValue.text),
             accessibilityText: accessibility,

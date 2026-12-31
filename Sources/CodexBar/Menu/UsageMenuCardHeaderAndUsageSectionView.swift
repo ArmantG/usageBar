@@ -20,6 +20,9 @@ struct UsageMenuCardHeaderAndUsageSectionView: View {
                 width: self.width)
         }
         .frame(width: self.width, alignment: .leading)
+        .overlay(alignment: .leading) {
+            ProviderCardAccentEdge(color: self.model.progressColor)
+        }
     }
 }
 

@@ -17,6 +17,14 @@ struct DockIconWindowDescriptor: Equatable, Sendable {
         self.isKnownSettingsWindow || self.identifier == SettingsWindowIdentity.identifier
     }
 
+    var isAnalyticsWindow: Bool {
+        self.identifier == UsageAnalyticsWindowIdentity.identifier
+    }
+
+    var isFloatingMonitorWindow: Bool {
+        self.identifier == FloatingMonitorWindowIdentity.identifier
+    }
+
     var isPlaceholderSettingsWindow: Bool {
         PlaceholderSettingsWindowDecision.shouldClose(
             identifier: self.identifier,
@@ -31,7 +39,7 @@ struct DockIconWindowDescriptor: Equatable, Sendable {
     }
 
     var isRealWindow: Bool {
-        guard !self.isPlaceholderSettingsWindow else { return false }
+        guard !self.isPlaceholderSettingsWindow, !self.isFloatingMonitorWindow else { return false }
         guard self.isVisible, !self.isMiniaturized, self.canBecomeKey else { return false }
         guard !self.isTinyWindow, !self.isStatusBarWindow else { return false }
         return true
@@ -75,12 +83,15 @@ struct DockIconWindowDescriptor: Equatable, Sendable {
 enum DockIconPolicyDecision {
     static func shouldUseRegularActivationPolicy(windows: [DockIconWindowDescriptor]) -> Bool {
         windows.contains { window in
-            window.isRealWindow || (window.isSettingsWindow && window.isMiniaturized)
+            window.isRealWindow
+                || ((window.isSettingsWindow || window.isAnalyticsWindow) && window.isMiniaturized)
         }
     }
 
     static func shouldPromoteForPresentedWindow(_ window: DockIconWindowDescriptor) -> Bool {
-        window.isVisible && !window.isPlaceholderSettingsWindow && (window.isSettingsWindow || window.isSparkleWindow)
+        window.isVisible
+            && !window.isPlaceholderSettingsWindow
+            && (window.isSettingsWindow || window.isAnalyticsWindow || window.isSparkleWindow)
     }
 
     /// Windows that became eligible for Dock promotion since the last evaluation.

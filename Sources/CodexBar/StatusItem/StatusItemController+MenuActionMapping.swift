@@ -19,6 +19,8 @@ extension StatusItemController {
         case let .loginToProvider(url): (#selector(self.openLoginToProvider(_:)), url)
         case .openCodexWorkspaces, .openOpenAILiveUsage:
             self.windowMenuAction(for: action)
+        case .openFloatingMonitor: (#selector(self.openFloatingMonitor(_:)), nil)
+        case .openUsageAnalytics: (#selector(self.openUsageAnalytics(_:)), nil)
         case .settings: (#selector(self.showSettingsGeneral), nil)
         case let .providerSettings(provider): (#selector(self.showProviderSettings(_:)), provider.rawValue)
         case .about: (#selector(self.showSettingsAbout), nil)
